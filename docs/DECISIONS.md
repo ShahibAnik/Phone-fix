@@ -56,7 +56,7 @@ Re-apply the previous `audit_change` from `database/` history and `permission-aw
 ## D022 — Paid/Due stamps on the label, queue reprint, shuffled loading animations, storage bar
 
 **Date:** 2026-11-28
-**Status:** Proposed (waiting for preview approval; storage SQL not yet applied)
+**Status:** Accepted (owner approved, merged as #9 on 2026-11-28; storage SQL not yet applied)
 
 ### Why
 The owner asked for a reprint button on the queue, a Paid/Due mark that staff and customers notice, loading animations in the app's theme, and a simple storage percent for the owner and developer.
@@ -87,7 +87,7 @@ Promote the previous production deployment in Vercel. The storage function can s
 ## D023 — Partial payments (deposit at intake, balance at pickup)
 
 **Date:** 2026-11-28
-**Status:** Proposed (waiting for preview approval)
+**Status:** Accepted (owner approved 2026-11-28, PR #10)
 
 ### Why
 Customers often pay part of the bill at drop-off and the rest at pickup. Tickets could only be fully PAID or fully DUE.

@@ -4,7 +4,7 @@ Newest first. Each entry says what changed, where it stands, and how it was chec
 
 ## 2026-11-28 — Partial payments (D023)
 
-Branch `feature/partial-payments`, built on `feature/receipt-stamps-loaders` (PR #9). Goes live only after a Vercel preview is approved.
+Branch `feature/partial-payments` (PR #10). Owner approved the preview on 2026-11-28. Full write-up: `docs/2026-11-28-work-log.md`.
 
 - **Intake:** Due / Partial / Paid with amount and Cash/Card method; live "Paid · Balance" line.
 - **Queue and ticket window:** Take payment button; balance pre-filled; fully paid tickets switch to PAID.
@@ -20,7 +20,7 @@ Checks:
 
 ## 2026-11-28 — Label stamps, queue reprint, loading animations, storage bar (D022)
 
-Branch `feature/receipt-stamps-loaders`. Goes live only after a Vercel preview is approved.
+Branch `feature/receipt-stamps-loaders` (PR #9), merged by the owner on 2026-11-28. Full write-up: `docs/2026-11-28-work-log.md`.
 
 - **Label:** big PAID stamp or DUE box on both copies; small badge hidden; "TOTAL" instead of "TOTAL DUE".
 - **Queue:** 🖨 Print receipt button in each card's actions.
