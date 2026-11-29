@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-11-28 — Fix: workspace.js version not bumped in #10
+
+Branch `fix/workspace-asset-version`. PR #10 changed `workspace.js` (it points at the new legacy module version `20261128b`) but left its own `?v=` at `20261128a`. Browsers that cached the #9 copy keep loading the older repair modules, without partial payments. This bumps `workspace.js` to `20261128b`. No code change.
+
+Checks: live `index.html` lists `workspace.js?v=20261128a` while the file served at that URL already points at modules `20261128b`.
+
 ## 2026-11-28 — Partial payments (D023)
 
 Branch `feature/partial-payments` (PR #10). Owner approved the preview on 2026-11-28. Full write-up: `docs/2026-11-28-work-log.md`.
