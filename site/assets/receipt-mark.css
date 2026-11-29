@@ -20,3 +20,8 @@
 #printLabel .pl-badge{display:none!important}
 /* Queue card print button */
 .qv-print{margin-left:auto}
+/* Partial payment: "Paid $50.00" above "Bal $58.00" inside the DUE box */
+#printLabel .pl-due-paid{font-family:'JetBrains Mono',monospace;font-size:6pt;font-weight:700;margin-top:.3mm}
+#printLabel .pl-pay-row-top .pl-due-paid,#printLabel .pl-pay-row-top .pl-due-amt{font-size:5.5pt}
+#printLabel .pl-due-stamp:has(.pl-due-paid){margin-block:0;padding-top:0}
+#printLabel .pl-due-stamp:has(.pl-due-paid) .pl-due-word{font-size:15pt}

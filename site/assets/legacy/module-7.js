@@ -43,7 +43,8 @@
     records.forEach(function(r){
       var p = parseFloat(r.price) || 0;
       totalRevenue += p;
-      if (r.isPaid) collected += p; else { dueAmt += p; dueCount++; }
+      if (window.PhoneFixPayments) { var pd = PhoneFixPayments.paid(r), bl = PhoneFixPayments.balance(r); collected += pd; if (bl > 0) { dueAmt += bl; dueCount++; } }
+      else if (r.isPaid) collected += p; else { dueAmt += p; dueCount++; }
       if (r.customerId) custSet[r.customerId] = 1;
       if (r.isDelivered) delivered++;
       else { inShop++; if (r.queueStatus === 'ready') ready++; }

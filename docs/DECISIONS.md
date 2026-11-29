@@ -83,3 +83,24 @@ The owner asked for a reprint button on the queue, a Paid/Due mark that staff an
 
 ### Rollback
 Promote the previous production deployment in Vercel. The storage function can stay; nothing else reads it.
+
+## D023 — Partial payments (deposit at intake, balance at pickup)
+
+**Date:** 2026-11-28
+**Status:** Proposed (waiting for preview approval)
+
+### Why
+Customers often pay part of the bill at drop-off and the rest at pickup. Tickets could only be fully PAID or fully DUE.
+
+### How it works
+- Tickets keep `isPaid` (true once fully paid) and gain a `payments` list: `{ amount, method, at, by }`. Methods are **Cash** and **Card** only (owner's choice).
+- Intake: "Payment" is Due / Partial / Paid. Partial asks for the amount paid now and the method, and shows "Paid $X · Balance $Y". An amount equal to or above the total saves as Paid; $0 is refused.
+- Queue cards (when not fully paid) and the ticket window have **Take payment**: pre-filled with the balance, refuses more than the balance, and marks the ticket PAID when the balance reaches $0.
+- Taking a payment changes only `payments` and `isPaid`, which the existing server rule (`granular-permissions.sql`) already allows for staff with payment permission. No database change.
+- Label: a partial ticket's DUE box shows "Paid $X" and "Bal $Y" on both copies. Measured at 100 × 150 mm with no added length.
+- Money figures: "Still due" and the Home due total use the balance; "Collected" and customer spend use the amount paid.
+- Google Sheet: the existing Payment column shows `PARTIAL – $50.00 of $108.00` (owner approved). No new column and no Apps Script change. Reading the sheet back treats it as not fully paid and never removes the payment list.
+- Older tickets without a list keep working: PAID counts as fully paid, DUE as nothing paid.
+
+### Rollback
+Promote the previous production deployment in Vercel. Payment lists already saved on tickets are ignored by the older version (it reads only `isPaid`).

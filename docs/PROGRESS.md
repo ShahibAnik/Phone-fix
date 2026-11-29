@@ -2,6 +2,22 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-11-28 — Partial payments (D023)
+
+Branch `feature/partial-payments`, built on `feature/receipt-stamps-loaders` (PR #9). Goes live only after a Vercel preview is approved.
+
+- **Intake:** Due / Partial / Paid with amount and Cash/Card method; live "Paid · Balance" line.
+- **Queue and ticket window:** Take payment button; balance pre-filled; fully paid tickets switch to PAID.
+- **Label:** DUE box shows "Paid" and "Bal" for partial tickets.
+- **Totals, history badges ("Partial · $58.00 due"), CSV export and Sheet Payment column** use the paid amount and balance.
+- **Asset versions** bumped to `20261128b` for changed files; new `payments.js`.
+
+Checks:
+- Node tests: apps-script 4/4, commerce 6/6, operations-sheet 2/2, operations 4/4, public-checkin 1/1, save-print-database 1/1, sync 7/7, workspace 47/47 (with a locally built `deliverables/index.html`).
+- New tests: payment math ($100 + 8% with $50 paid leaves $58), intake deposit through printed DUE box, Take payment refusing too much then completing the ticket, Take payment hidden without payment permission.
+- Print check in Chrome print mode at 100 × 150 mm: partial labels fit on both copies, including long device names and notes.
+- Visual check at 1280 px and 390 px: intake payment section and Take payment window, no horizontal scroll, no script errors.
+
 ## 2026-11-28 — Label stamps, queue reprint, loading animations, storage bar (D022)
 
 Branch `feature/receipt-stamps-loaders`. Goes live only after a Vercel preview is approved.

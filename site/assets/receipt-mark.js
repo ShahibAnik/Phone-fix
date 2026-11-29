@@ -21,6 +21,7 @@
 </g></svg>`;
   return paidSvg;
  }
- function due(amount){return `<div class="pl-due-stamp"><div class="pl-due-word">DUE</div><div class="pl-due-amt">${esc(amount||'')}</div></div>`;}
+ // amount: what is still owed. paidLine (optional): e.g. "Paid $50.00" for a partial payment.
+ function due(amount,paidLine){return `<div class="pl-due-stamp"><div class="pl-due-word">DUE</div>${paidLine?`<div class="pl-due-paid">${esc(paidLine)}</div>`:''}<div class="pl-due-amt">${paidLine?'Bal ':''}${esc(amount||'')}</div></div>`;}
  window.PhoneFixReceiptMark={paid,due};
 })();
