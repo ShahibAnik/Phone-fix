@@ -9,10 +9,10 @@
 <title>Phone Fix — Store Workspace</title>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" integrity="sha384-tOUygabpHGzWXpKv3qJM5f9tSgU6p5f4ooCayrNDwzm3/3/CDMzgHMLQZiMMGghV" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/legacy.css?v=20261026a">
 
-<link rel="stylesheet" href="/assets/workspace.css?v=20261027a"><link rel="stylesheet" href="/assets/orange.css?v=20261026a"><link rel="stylesheet" href="/assets/access.css?v=20261026a"><link rel="stylesheet" href="/assets/operations.css?v=20261124a"></head>
+<link rel="stylesheet" href="/assets/workspace.css?v=20261128a"><link rel="stylesheet" href="/assets/orange.css?v=20261026a"><link rel="stylesheet" href="/assets/access.css?v=20261026a"><link rel="stylesheet" href="/assets/operations.css?v=20261124a"><link rel="stylesheet" href="/assets/receipt-mark.css?v=20261128a"><link rel="stylesheet" href="/assets/loaders.css?v=20261128a"></head>
 <body class="paper-grain pf-locked">
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
@@ -690,11 +690,16 @@
       <div class="pl-row" style="margin-top:1.5pt;"><div class="pl-name" id="prNameTop">—</div><div class="pl-badge" id="prStatusTop">DUE</div></div>
       <div class="pl-meta">
         <div class="pl-device-highlight"><b>Device:</b> <span id="prDeviceTop">—</span></div>
-        <div><b>Phone:</b> <span id="prPhoneTop">—</span> | <b>Price:</b> <span id="prPriceTop">$0.00</span></div>
-        <div><b>Passcode:</b> <span id="prCodeTop">—</span></div>
-        <div><b>Fixed By:</b> <span id="prFixedByTop">—</span></div>
-        <div><b>Notes:</b> <span id="prNotesTop">—</span></div>
-        <div><b>Warranty:</b> <span id="prWarrantyTop">—</span></div>
+      </div>
+      <div class="pl-pay-row pl-pay-row-top">
+        <div class="pl-meta pl-pay-lines">
+          <div><b>Phone:</b> <span id="prPhoneTop">—</span> | <b>Price:</b> <span id="prPriceTop">$0.00</span></div>
+          <div><b>Passcode:</b> <span id="prCodeTop">—</span></div>
+          <div><b>Fixed By:</b> <span id="prFixedByTop">—</span></div>
+          <div><b>Notes:</b> <span id="prNotesTop">—</span></div>
+          <div><b>Warranty:</b> <span id="prWarrantyTop">—</span></div>
+        </div>
+        <div class="pl-pay-mark" id="prPayMarkTop" aria-hidden="true"></div>
       </div>
       <div class="pl-barcode-wrap"><svg class="pl-barcode" id="prBarcodeTop"></svg><div class="pl-foot">STORE / DEVICE COPY</div></div>
     </div>
@@ -718,10 +723,15 @@
       <div class="pl-row" style="margin-top:1.5pt;"><div class="pl-name" id="prNameBtm">—</div><div class="pl-badge" id="prStatusBtm">DUE</div></div>
       <div class="pl-meta">
         <div class="pl-device-highlight"><b>Device:</b> <span id="prDeviceBtm">—</span></div>
-        <div><b>Phone:</b> <span id="prPhoneBtm">—</span></div>
-        <div id="prBreakBtm" hidden style="font-weight:700;"></div>
-        <div><b>Subtotal:</b> <span id="prSubtotalBtm">$0.00</span> | <b>Tax (8%):</b> <span id="prTaxBtm">$0.00</span></div>
-        <div style="font-size:8.5pt;font-weight:900;margin-top:2pt;"><b>TOTAL DUE:</b> <span id="prTotalBtm">$0.00</span></div>
+      </div>
+      <div class="pl-pay-row">
+        <div class="pl-meta pl-pay-lines">
+          <div><b>Phone:</b> <span id="prPhoneBtm">—</span></div>
+          <div id="prBreakBtm" hidden style="font-weight:700;"></div>
+          <div><b>Subtotal:</b> <span id="prSubtotalBtm">$0.00</span> | <b>Tax (8%):</b> <span id="prTaxBtm">$0.00</span></div>
+          <div style="font-size:8.5pt;font-weight:900;margin-top:2pt;"><b>TOTAL:</b> <span id="prTotalBtm">$0.00</span></div>
+        </div>
+        <div class="pl-pay-mark" id="prPayMarkBtm" aria-hidden="true"></div>
       </div>
       <div class="pl-instructions">We will hold your phone not more than 14 days. After 14 days, if it is lost we are not responsible. Present this receipt to claim your device.</div>
       <div class="pl-warranty" id="prWarrantyBtm">Warranty: 7 days</div>
@@ -986,20 +996,8 @@
     <div id="invPhonesView">
     <div class="inv-stats" id="invStats"></div>
     <button type="button" class="inv-dead-banner" id="invDeadBanner" hidden></button>
-    <section class="inv-analytics">
-      <div class="inv-an-head">
-        <div class="inv-an-title">&#128202; Analytics</div>
-        <div class="inv-seg" id="invChartTabs">
-          <button type="button" data-mode="profit" class="on">Profit</button>
-          <button type="button" data-mode="models">Models</button>
-          <button type="button" data-mode="dealers">Dealers</button>
-          <button type="button" data-mode="margins">Dealer margins</button>
-        </div>
-      </div>
-      <div id="invChart"></div>
-    </section>
     <div class="inv-filters">
-      <input type="search" id="invSearch" class="inv-in inv-search" placeholder="Search IMEI or product name&hellip;" autocomplete="off">
+      <label class="inv-search-wrap" for="invSearch"><svg class="inv-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="invSearch" class="inv-in inv-search" placeholder="Search inventory by IMEI, product name or model&hellip;" autocomplete="off" aria-label="Search inventory"></label>
       <div class="inv-chipbar" id="invChips"></div>
     </div>
     <div class="inv-advanced" id="invAdvanced">
@@ -1169,5 +1167,5 @@
 
 
 
-<script src="/assets/access.js?v=20261112a"></script><script src="/assets/permissions.js?v=20261124a"></script><script src="/assets/team.js?v=20261124a"></script><script src="/assets/identity.js?v=20261124a"></script><script src="/assets/sync.js?v=20261112a"></script><script src="/assets/manager.js?v=20261124b"></script><script src="/assets/operations-core.js?v=20261112a"></script><script src="/assets/operations.js?v=20261124a"></script><script src="/assets/commerce.js?v=20261124a"></script><script src="/assets/customization.js?v=20261112a"></script><script src="/assets/workspace.js?v=20261124a"></script><script src="/assets/auth.js?v=20261112a"></script></body>
+<script src="/assets/loaders.js?v=20261128a"></script><script src="/assets/receipt-mark.js?v=20261128a"></script><script src="/assets/access.js?v=20261112a"></script><script src="/assets/permissions.js?v=20261128a"></script><script src="/assets/team.js?v=20261124a"></script><script src="/assets/identity.js?v=20261124a"></script><script src="/assets/sync.js?v=20261112a"></script><script src="/assets/manager.js?v=20261128a"></script><script src="/assets/operations-core.js?v=20261112a"></script><script src="/assets/operations.js?v=20261128a"></script><script src="/assets/commerce.js?v=20261128a"></script><script src="/assets/customization.js?v=20261112a"></script><script src="/assets/workspace.js?v=20261128a"></script><script src="/assets/auth.js?v=20261128a"></script></body>
 </html>

@@ -2,6 +2,23 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-11-28 — Label stamps, queue reprint, loading animations, storage bar (D022)
+
+Branch `feature/receipt-stamps-loaders`. Goes live only after a Vercel preview is approved.
+
+- **Label:** big PAID stamp or DUE box on both copies; small badge hidden; "TOTAL" instead of "TOTAL DUE".
+- **Queue:** 🖨 Print receipt button in each card's actions.
+- **Loading:** three shuffled opening screens and four shuffled page loaders (`loaders.js`, `loaders.css`).
+- **Inventory:** Analytics box removed; larger search bar.
+- **Billing:** searchable Item list on the sale form.
+- **Storage bar (owner/developer):** `database/storage-meter.sql`, **not yet applied**.
+- **Asset versions** bumped to `20261128a`, including the legacy modules.
+
+Checks:
+- Node tests: apps-script 4/4, commerce 6/6, operations-sheet 2/2, operations 4/4, public-checkin 1/1, save-print-database 1/1, sync 7/7, workspace 45/45 (with a locally built `deliverables/index.html`).
+- New tests: queue reprint with the PAID/DUE mark and "TOTAL" wording, mark escaping, opening screen closes and loaders never repeat, storage bar visible to owner/developer only, searchable sale item list.
+- Print check in Chrome print mode at 100 × 150 mm: paid, due and long-text labels fit with no overlap (the known store-copy overflow with very long notes is unchanged).
+
 ## 2026-11-24 — Lean activity log, skip unchanged sync writes (D021)
 
 Branch `fix/lean-audit-and-mirror`. Site change goes live only after a Vercel preview is approved.

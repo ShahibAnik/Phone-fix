@@ -1,0 +1,22 @@
+/* Customer copy: totals on the left, PAID stamp or DUE stamp box centered in the free space on the right. */
+#printLabel .pl-pay-row{display:flex;align-items:center;gap:2.5mm}
+#printLabel .pl-pay-lines{flex:none;margin-top:0}
+#printLabel .pl-pay-mark{flex:1;min-width:0;display:grid;place-items:center}
+#printLabel .pl-pay-mark:empty{display:none}
+#printLabel .pl-paid-stamp{display:block;width:22mm;height:auto;margin-top:-6mm;margin-bottom:-1mm;transform:rotate(-12deg)}
+#printLabel .pl-due-stamp{color:#000;background:#fff;border:2pt solid #000;outline:.8pt solid #000;outline-offset:1.2pt;padding:.2mm 2.5mm .5mm;text-align:center;line-height:1;transform:rotate(-4deg);margin-block:1mm}
+#printLabel .pl-due-word{font-family:'Alfa Slab One',Rockwell,Georgia,serif;font-size:18pt;letter-spacing:.06em;line-height:1}
+#printLabel .pl-due-amt{font-family:'JetBrains Mono',monospace;font-size:6.5pt;font-weight:700;border-top:1pt solid #000;padding-top:.3mm;margin-top:.4mm}
+/* Store copy: the stamp gets a fixed column on the right so long notes wrap beside it instead of under it. */
+#printLabel .pl-pay-row-top{align-items:center}
+#printLabel .pl-pay-row-top .pl-pay-lines{flex:1 1 auto;min-width:0}
+#printLabel .pl-pay-row-top .pl-pay-mark{flex:0 0 19mm}
+#printLabel .pl-pay-row-top .pl-paid-stamp{width:17mm;margin:0}
+#printLabel .pl-pay-row-top .pl-due-stamp{padding:.2mm 1.6mm .4mm}
+#printLabel .pl-pay-row-top .pl-due-word{font-size:14pt}
+/* Long device name on the customer copy: keep the stamp level with the totals so it cannot cover the name. */
+#printLabel .pl-pay-mark.compact .pl-paid-stamp{width:15mm;margin:-1mm 0}
+/* The big stamp replaces the small PAID / DUE badge next to the name on both copies. */
+#printLabel .pl-badge{display:none!important}
+/* Queue card print button */
+.qv-print{margin-left:auto}

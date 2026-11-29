@@ -1027,6 +1027,13 @@
     }
     $('prWarrantyBtm').innerHTML = 'Warranty: ' + (wDays === 0 ? 'No warranty' : warrantyText(wDays) + ' (valid until ' + warrantyEndStr(record) + ')') + '<br>' + escapeHtml("Warranty doesn't cover any physical damage and water damage.");
     renderBarcode('prBarcodeBtm', record.id);
+    const markEl = $('prPayMarkBtm');
+    const markTop = $('prPayMarkTop');
+    if (window.PhoneFixReceiptMark){
+      const mark = record.isPaid ? PhoneFixReceiptMark.paid() : PhoneFixReceiptMark.due(totalStr);
+      if (markEl){ markEl.innerHTML = mark; markEl.classList.toggle('compact', String(record.device || '').length > 20); }
+      if (markTop) markTop.innerHTML = mark;
+    }
     fillQueueOnLabel(record);
   }
 
@@ -2152,6 +2159,7 @@
           ${st !== 'queued' ? '<button type="button" class="qv-iconbtn" data-act="back" title="Step back one status" aria-label="Step back one status">&#8630;</button>' : ''}
           <button type="button" class="qv-prio-btn${pri ? ' on' : ''}" data-act="priority" aria-pressed="${pri}">${pri ? '&#9733; PRIORITY' : '&#9734; Priority'}</button>
           ${onToday || r.isDelivered ? '' : '<button type="button" class="qv-carry-btn" data-act="carry">&rarr; Carry to today</button>'}
+          <button type="button" class="qv-iconbtn qv-print" data-act="print" title="Print receipt" aria-label="Print receipt">&#128424;</button>
         </div>
       </div>
     </article>`;
@@ -2501,6 +2509,7 @@
       case 'review': openReview(id); break;
       case 'dossier': openDossierFor(id); break;
       case 'ticket': openHistoryModal('edit', id); break;
+      case 'print': reprintTicket(id); break;
     }
   });
   // Paid/Due tick on queue cards: same save and permission as the Repair history tick.

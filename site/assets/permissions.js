@@ -34,7 +34,6 @@
   document.querySelectorAll('.inv-info>div').forEach(el=>{if(/profit|buying|bought|cost/i.test(el.textContent))el.classList.add('pf-cost-field');});
   document.querySelectorAll('table').forEach(table=>{const headers=[...table.querySelectorAll('thead th')];headers.forEach((th,i)=>{if(/buying|unit cost|total cost|profit|margin/i.test(th.textContent)){th.classList.add('pf-cost-field');table.querySelectorAll('tbody tr').forEach(tr=>tr.children[i]?.classList.add('pf-cost-field'));}});});
   document.querySelectorAll('label').forEach(el=>{if(/^(buying price|unit cost|cost|profit)(\s|\(|$)/i.test(el.textContent.trim())){el.classList.add('pf-cost-field');const id=el.htmlFor;if(id)document.getElementById(id)?.classList.add('pf-cost-field');}});
-  document.querySelectorAll('.inv-analytics').forEach(el=>el.hidden=!A().can('costs_view'));
   document.querySelectorAll('[data-cost-sort]').forEach(el=>{el.disabled=!A().can('costs_view');el.hidden=!A().can('costs_view');});
   const invSort=document.getElementById('invSort');if(invSort&&!A().can('costs_view')&&['cost-asc','cost-desc','value-desc'].includes(invSort.value)){invSort.value='date-desc';invSort.dispatchEvent(new Event('change',{bubbles:true}));}
  }

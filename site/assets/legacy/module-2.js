@@ -373,6 +373,7 @@
     return s;
   }
   function renderChart(){
+    if (!$('invChart')) return;
     var sold = items.filter(function(it){ return it.status === 'Sold'; });
     var html;
     if (chartMode === 'profit') {
@@ -635,7 +636,7 @@
     $('invSearch').value='';['invDealerFilter','invCategoryFilter','invDateFrom','invDateTo','invStockFilter'].forEach(function(id){if($(id))$(id).value='';});$('invSort').value=advanced.sort;render();
   });
   $('invChips').addEventListener('click', function(e){ var b = e.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; render(); } });
-  $('invChartTabs').addEventListener('click', function(e){ var b = e.target.closest('[data-mode]'); if (b) { chartMode = b.dataset.mode; renderChart(); } });
+  if ($('invChartTabs')) $('invChartTabs').addEventListener('click', function(e){ var b = e.target.closest('[data-mode]'); if (b) { chartMode = b.dataset.mode; renderChart(); } });
   $('invDeadBanner').addEventListener('click', function(){ filter = 'dead'; render(); $('invChips').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   $('invList').addEventListener('keydown', function(e){
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('inv-head')) { e.preventDefault(); e.target.click(); }
