@@ -68,3 +68,16 @@ Checks:
 - The one failure, "single-file deliverable boots all seven original modules", was already failing: it needs `deliverables/index.html`, which is gitignored and not in the repository.
 - New tests: provider-name guard, sync status wording, compact queue (open/close, persists across refresh, Paid tick save, permission denial), team privacy (visibility, role limits, Activity log label).
 - Visual check in headless Chrome at 1440×900 and 390×844 (sample workspace): no page-level horizontal scroll and no script errors.
+
+## 2026-11-28 — Self check-in: price reset and slow check-ins
+
+Branch `fix/checkin-price-and-speed`. Goes live only after a Vercel preview is approved.
+
+- **Price reset fixed:** when staff approved a self check-in (price + technician), a sheet download that had started a moment earlier could finish afterwards and put the old $0.00 total back on the ticket, so the label and the saved amount came out wrong. Downloads now skip any ticket changed on this device after the download started, or still being sent.
+- **Faster check-ins:** the customer check-in page no longer downloads the store's full repair list before submitting (it grew every day). It submits straight to the check-in service, which already limits repeat check-ins per phone. The done screen says staff confirm the queue number at the counter. The old cached list is removed from customer devices.
+- Trade-off until a database update is approved: the page no longer warns about a same-day duplicate check-in or shows how many people are ahead.
+- **Asset versions:** legacy modules and `workspace.js` bumped to `20261128c`.
+
+Checks:
+- Node tests: apps-script 4/4, commerce 6/6, operations-sheet 2/2, operations 4/4, public-checkin 1/1, save-print-database 1/1, sync 7/7, workspace 46/47 (known deliverables failure), new checkin-no-repair-list 2/2.
+- Check-in page in headless Chrome at 390 px (preview mode): submits, no script errors, no request to the repair list, old cache cleared.

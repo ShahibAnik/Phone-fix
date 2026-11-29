@@ -168,7 +168,6 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
 
 (function(){
   'use strict';
-  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzLGnaehuE8rrtr2vL_cjOpaxedw5IS8NXD-zEWJdsUGgYYljToLY0ZjBgKVm7vosmn/exec';
   var SUPABASE_URL = 'https://nqmpplbddzigosyzwmbt.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_6LnFNGQR3dGBDWOGjF1ubg_pM3QODMl';
   var IS_PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
@@ -243,7 +242,13 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
     if (info){
       q.style.display = 'block';
       q.classList.toggle('prio-yes', !!info.priority);
-      if (info.priority){
+      if (info.ahead == null){
+        // Line position is unknown here; staff confirm it when they print the label.
+        $('doneQueueBig').textContent = info.priority ? '⭐ Priority requested' : 'You\'re checked in';
+        $('doneQueueSub').textContent = info.priority
+          ? 'Show your ticket at the counter — staff will confirm your priority (+$10) and your repair goes next.'
+          : 'Show your ticket at the counter. We\'ll give you your printed queue number there.';
+      } else if (info.priority){
         $('doneQueueBig').textContent = '⭐ Priority requested — you\'re next in line!';
         $('doneQueueSub').textContent = 'People ahead of you: 0.'
           + (info.ahead > 0 ? ' You skip the ' + info.ahead + ' repair' + (info.ahead === 1 ? '' : 's') + ' waiting right now.' : ' Nobody else is waiting right now.')
@@ -270,6 +275,7 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
     window.scrollTo(0, 0);
   }
   $('againBtn').addEventListener('click', function(){ location.reload(); });
+  try { localStorage.removeItem('pfSelfIntakeCache'); } catch(err){}
   var forceNew = false;
   var submissionId = null, submissionInput = null;
   $('dupeAgainBtn').addEventListener('click', function(){
@@ -319,7 +325,7 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
 
     // IDs are issued only as part of a durable, validated public submission.
     function buildAndPost(arr, t, ticketId){
-      showDone(ticketId, device, { priority: prioOn, ahead: lineAhead(arr) });
+      showDone(ticketId, device, { priority: prioOn, ahead: arr ? lineAhead(arr) : null });
       var when=document.createElement('p');when.className='fineprint';when.textContent='Submitted '+new Date(t.ms).toLocaleString();$('doneCard').appendChild(when);
     }
     function reserveTicket(arr, t){
@@ -335,52 +341,12 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
         .then(function(data){if(!data||!data.id)throw new Error('Check-in confirmation missing');return data.id;});
     }
 
-    function handleRepairs(data){
-      var arr = Array.isArray(data) ? data : (data && (data.data || data.rows)) || [];
-      var t = shopNow();
-      // duplicate guard: same phone + same model within 24h
-      if (!forceNew){
-        var dupe = null;
-        arr.forEach(function(o){
-          if (!o || !o.ticketId) return;
-          if (cleanPhone(o.phone) !== phone) return;
-          if (normModel(o.deviceModel) !== normModel(device)) return;
-          var created = Number(o.createdAtMs) || 0;
-          if (created && t.ms - created < 86400000 && t.ms - created > -300000) dupe = o;
-        });
-        if (dupe){
-          btn.disabled = false;
-          btn.textContent = btnLabel();
-          showDupe(String(dupe.ticketId), String(dupe.deviceModel || device), isPrioRow(dupe));
-          return;
-        }
-      }
-      reserveTicket(arr,t).then(function(ticketId){ buildAndPost(arr,t,ticketId,null); })
-        .catch(function(err){ fail('Check-in submission failed: '+err.message+'. Please retry or visit the counter.'); });
-    }
-
-    function loadAndSubmit(attempt){
-      fetch(ENDPOINT + '?action=repairs&_=' + Date.now())
-        .then(function(r){ if (!r.ok) throw new Error('http'); return r.json(); })
-        .then(function(data){
-          // Cache the list so the next check-in within 10 minutes skips the
-          // ~8s download entirely and submits almost instantly.
-          try { localStorage.setItem('pfSelfIntakeCache', JSON.stringify({ t: Date.now(), data: data })); } catch(err){}
-          handleRepairs(data);
-        })
-        .catch(function(){
-          if (attempt < 1){ setTimeout(function(){ loadAndSubmit(attempt + 1); }, 1200); return; }
-          // Supabase can still issue a collision-proof ID when the Sheet list is unavailable.
-          var t = shopNow();
-          reserveTicket([],t).then(function(ticketId){ buildAndPost([],t,ticketId,'The repair list was slow, but your Ticket ID was safely reserved. Please show it at the counter.'); })
-            .catch(function(err){ fail('Check-in submission failed: '+err.message+'. Please retry or visit the counter.'); });
-        });
-    }
-    // Fast path: a fresh cached list (under 10 minutes old) skips the download.
-    var cached = null;
-    try { cached = JSON.parse(localStorage.getItem('pfSelfIntakeCache') || 'null'); } catch(err){}
-    if (cached && cached.data && (Date.now() - Number(cached.t || 0)) < 600000) handleRepairs(cached.data);
-    else loadAndSubmit(0);
+    // Submit straight to the check-in service. The page no longer downloads the
+    // store's whole repair list: it grew every day (slow check-ins) and it held
+    // other customers' details. The service limits repeat check-ins per phone.
+    var t = shopNow();
+    reserveTicket(null,t).then(function(ticketId){ buildAndPost(null,t,ticketId); })
+      .catch(function(err){ fail('Check-in submission failed: '+err.message+'. Please retry or visit the counter.'); });
   });
 })();
 </script>
