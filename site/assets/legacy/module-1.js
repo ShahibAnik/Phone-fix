@@ -119,7 +119,7 @@
     var now = new Date();
     var body = { recordType:'repair', ticketId: rec.id, customerName: rec.name, phone: rec.phone,
       deviceModel: rec.device, passcode: rec.code, price: rec.price, priceFormatted: rec.priceFormatted,
-      paymentStatus: rec.isPaid ? 'PAID' : 'DUE', fixedBy: rec.fixedBy, notes: rec.notes,
+      paymentStatus: window.PhoneFixPayments ? PhoneFixPayments.sheetStatus(rec) : (rec.isPaid ? 'PAID' : 'DUE'), fixedBy: rec.fixedBy, notes: rec.notes,
       dateTime: rec.dateDisplay, createdAtMs: rec.createdAt, status: repairStatusFor(rec),
       statusChangedAt: rec.statusChangedAt || (niceDate(now) + ' ' + niceTime(now)),
       customerId: rec.customerId || '', subtotal: rec.subtotal, taxAmount: rec.taxAmount,
@@ -382,8 +382,7 @@
     const visits = records.length;
     let spend = 0;
     records.forEach(r => {
-      const val = parseFloat(r.totalAmount || r.price) || 0;
-      if(r.isPaid) spend += val;
+      spend += window.PhoneFixPayments ? PhoneFixPayments.paid(r) : (r.isPaid ? (parseFloat(r.totalAmount || r.price) || 0) : 0);
     });
     return { visits, spend, records };
   }
@@ -609,20 +608,42 @@
     $('pvFixedBy').textContent = fixedBy;
     $('pvNotes').textContent = notes;
 
-    const statusTxt = isPaid ? 'PAID' : 'DUE';
+    const mode = payMode();
+    const partialPaid = mode === 'partial' ? Math.max(0, Math.min(pricing.total, Math.round((parseFloat($('partialAmount').value) || 0) * 100) / 100)) : 0;
+    const statusTxt = isPaid ? 'PAID' : (mode === 'partial' ? 'PARTIAL' : 'DUE');
     $('paymentStatusText').textContent = statusTxt;
-    $('paymentStatusText').style.color = isPaid ? 'var(--green)' : 'var(--amber)';
+    $('payDetail').hidden = mode === 'due';
+    $('partialAmountWrap').hidden = mode !== 'partial';
+    $('payBalanceLine').textContent = mode === 'partial'
+      ? 'Paid ' + formatMoney(partialPaid) + ' · Balance ' + formatMoney(Math.max(0, pricing.total - partialPaid))
+      : (mode === 'paid' ? 'Paid in full · ' + pricing.totalFormatted : '');
 
     $('pvStatusBadge').textContent = statusTxt;
-    $('pvStatusBadge').className = 'badge ' + (isPaid ? 'badge-paid' : 'badge-due');
+    $('pvStatusBadge').className = 'badge ' + (isPaid ? 'badge-paid' : (mode === 'partial' ? 'badge-partial' : 'badge-due'));
 
     const ltv = computeCustomerLTV(custId);
-    const tier = getLtvTier(ltv.visits + 1, ltv.spend + (isPaid ? pricing.total : 0));
+    const tier = getLtvTier(ltv.visits + 1, ltv.spend + (isPaid ? pricing.total : partialPaid));
     $('pvLtvBadge').textContent = tier.label;
     $('pvLtvBadge').className = `badge-ltv ${tier.cls}`;
 
     renderBarcode('barcodeSvg', id);
   }
+
+  function payMode(){ const el = document.querySelector('input[name="payMode"]:checked'); return el ? el.value : 'due'; }
+  function payMethod(){ const el = document.querySelector('input[name="payMethod"]:checked'); return el ? el.value : 'Cash'; }
+  function resetPayment(){
+    const due = document.querySelector('input[name="payMode"][value="due"]'); if (due) due.checked = true;
+    const cash = document.querySelector('input[name="payMethod"][value="Cash"]'); if (cash) cash.checked = true;
+    if ($('partialAmount')) $('partialAmount').value = '';
+    fields.isPaid.checked = false;
+    updatePreview();
+  }
+  document.querySelectorAll('input[name="payMode"]').forEach(r => r.addEventListener('change', () => {
+    fields.isPaid.checked = payMode() === 'paid';
+    if (payMode() === 'partial') setTimeout(() => $('partialAmount').focus(), 0);
+    updatePreview();
+  }));
+  ['input','change'].forEach(evt => $('partialAmount').addEventListener(evt, updatePreview));
 
   function renderBarcode(elId, value){
     try{
@@ -695,6 +716,36 @@
     }
   }
 
+  // Take a payment toward a ticket. Only `payments` and `isPaid` change, which the
+  // server allows for staff with payment permission.
+  function takePayment(id){
+    if(!PhoneFixAccess.can('ticket_pay')) { alert("You don't have permission for this."); return; }
+    const rec = getRecords().find(r => r.id === id);
+    if (!rec || !window.PhoneFixPayments) return;
+    PhoneFixPayments.take(rec, patch => {
+      const records = getRecords();
+      const idx = records.findIndex(r => r.id === id);
+      if (idx < 0) return;
+      records[idx].payments = patch.payments;
+      records[idx].isPaid = patch.isPaid;
+      saveRecords(records);
+      pushRepair(records[idx]);
+      renderHistory($('searchHistory').value);
+      if (typeof renderQueue === 'function') renderQueue();
+      if (hm.recordId.value === id) { hm.isPaid.checked = patch.isPaid; hm.isPaid.dispatchEvent(new Event('change')); refreshHmPay(); }
+    });
+  }
+  function refreshHmPay(){
+    const box = $('hmPayInfo'); if (!box) return;
+    const rec = hm.recordId.value ? getRecords().find(r => r.id === hm.recordId.value) : null;
+    if (!rec || !window.PhoneFixPayments) { box.hidden = true; return; }
+    const st = PhoneFixPayments.status(rec);
+    box.hidden = false;
+    $('hmPaySummary').textContent = st === 'PAID' ? 'Paid in full · ' + PhoneFixPayments.money(PhoneFixPayments.total(rec)) : PhoneFixPayments.summary(rec);
+    $('hmTakePay').hidden = st === 'PAID' || !PhoneFixAccess.can('ticket_pay');
+  }
+  $('hmTakePay').addEventListener('click', () => { if (hm.recordId.value) takePayment(hm.recordId.value); });
+
   function deleteTicket(id){
     if(!PhoneFixAccess.can('ticket_delete')) { alert("You don't have permission for this."); return; }
     if(!confirm(`Are you sure you want to delete ticket ${id}?`)) return;
@@ -751,7 +802,7 @@
 
     $('historyCount').textContent = records.length;
     const ltvMap = {};
-    records.forEach(x => { if (!x.customerId) return; const m = ltvMap[x.customerId] || (ltvMap[x.customerId] = { visits: 0, spend: 0 }); m.visits++; if (x.isPaid) m.spend += parseFloat(x.totalAmount || x.price) || 0; });
+    records.forEach(x => { if (!x.customerId) return; const m = ltvMap[x.customerId] || (ltvMap[x.customerId] = { visits: 0, spend: 0 }); m.visits++; m.spend += window.PhoneFixPayments ? PhoneFixPayments.paid(x) : (x.isPaid ? parseFloat(x.totalAmount || x.price) || 0 : 0); });
     const body = $('historyBody');
     const mobileList = $('historyMobileList');
     body.innerHTML = '';
@@ -799,7 +850,7 @@
           <div class="mono" style="font-weight:700;">${escapeHtml(dispTotal)}</div>
           <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;margin-top:0.25rem;">
             <input type="checkbox" data-id="${escapeHtml(r.id)}" class="paid-toggle" style="width:14px;height:14px;accent-color:var(--green);" ${isPaid ? 'checked' : ''}>
-            <span class="badge ${isPaid ? 'badge-paid' : 'badge-due'}">${isPaid ? 'Paid' : 'Due'}</span>
+            ${payBadge(r)}
           </label>
         </td>
         <td class="col-tech" style="color:var(--ink-soft);">${escapeHtml(r.fixedBy || '—')}</td>
@@ -831,7 +882,7 @@
           </div>
           <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
             <input type="checkbox" data-id="${escapeHtml(r.id)}" class="paid-toggle" style="width:14px;height:14px;accent-color:var(--green);" ${isPaid ? 'checked' : ''}>
-            <span class="badge ${isPaid ? 'badge-paid' : 'badge-due'}">${isPaid ? 'Paid' : 'Due'}</span>
+            ${payBadge(r)}
           </label>
         </div>
         <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-top:0.4rem;">
@@ -921,7 +972,7 @@
     records.forEach(r => {
       const price = parseFloat(r.totalAmount || r.price) || 0;
       totalValue += price;
-      if(!r.isPaid) totalDue += price;
+      totalDue += window.PhoneFixPayments ? PhoneFixPayments.balance(r) : (r.isPaid ? 0 : price);
     });
 
     $('ndCount').textContent = records.length;
@@ -948,7 +999,7 @@
         <div class="nd-item-right">
           <span class="nd-item-days ${r.__days >= 7 ? 'warn' : ''}">${daysLabel(r.__days)}</span>
           <span class="nd-item-amount">${formatMoney(price)}</span>
-          <span class="badge ${r.isPaid ? 'badge-paid' : 'badge-due'}" style="margin-top:0.2rem;">${r.isPaid ? 'Paid' : 'Due'}</span>
+          <span style="margin-top:0.2rem;display:inline-block;">${payBadge(r)}</span>
         </div>
       `;
       list.appendChild(item);
@@ -989,7 +1040,7 @@
   }
 
   function populatePrintLabel(record){
-    const statusTxt = record.isPaid ? 'PAID' : 'DUE';
+    const statusTxt = window.PhoneFixPayments ? PhoneFixPayments.status(record) : (record.isPaid ? 'PAID' : 'DUE');
     const totalStr = record.totalFormatted || record.priceFormatted || '$0.00';
     const subStr = record.subtotalFormatted || record.priceFormatted || '$0.00';
     const taxStr = record.taxFormatted || '$0.00';
@@ -1030,7 +1081,8 @@
     const markEl = $('prPayMarkBtm');
     const markTop = $('prPayMarkTop');
     if (window.PhoneFixReceiptMark){
-      const mark = record.isPaid ? PhoneFixReceiptMark.paid() : PhoneFixReceiptMark.due(totalStr);
+      const P = window.PhoneFixPayments, st = P ? P.status(record) : (record.isPaid ? 'PAID' : 'DUE');
+      const mark = st === 'PAID' ? PhoneFixReceiptMark.paid() : st === 'PARTIAL' ? PhoneFixReceiptMark.due(P.money(P.balance(record)), 'Paid ' + P.money(P.paid(record))) : PhoneFixReceiptMark.due(totalStr);
       if (markEl){ markEl.innerHTML = mark; markEl.classList.toggle('compact', String(record.device || '').length > 20); }
       if (markTop) markTop.innerHTML = mark;
     }
@@ -1316,6 +1368,9 @@
     if(!PhoneFixAccess.can('repair_create')){e.preventDefault();alert('Ticket creation denied: repair creation permission is required.');return;}
     e.preventDefault();
     if(!form.reportValidity()) return;
+    let intakePayment;
+    try { intakePayment = PhoneFixPayments.intake(payMode(), calculatePricing(fields.price.value, fields.taxToggle.checked).total, $('partialAmount').value, payMethod()); }
+    catch (err) { alert(err.message); $('partialAmount').focus(); return; }
     const submitButton = e.submitter;
     if (submitButton) submitButton.disabled = true;
     let intakeOperation = 'Ticket ID reservation';
@@ -1370,7 +1425,8 @@
       isTaxable: fields.taxToggle.checked,
       price: pricing.total,
       priceFormatted: pricing.totalFormatted,
-      isPaid: fields.isPaid.checked,
+      isPaid: intakePayment.isPaid,
+      payments: intakePayment.payments,
       isDelivered: false,
       deliveredAt: null,
       fixedBy: fields.fixedBy.value.trim(),
@@ -1413,7 +1469,7 @@
     try { window.print(); } catch(err) { alert('Receipt printing failed: the ticket was saved. Reprint its receipt instead of saving another ticket. ' + (err.message || '')); }
 
     form.reset();
-    fields.isPaid.checked = false;
+    resetPayment();
     fields.taxToggle.checked = true;
     fields.boundCustId.value = '';
     setIntakeWarranty(7);
@@ -1432,7 +1488,7 @@
 
   $('resetBtn').addEventListener('click', () => {
     form.reset();
-    fields.isPaid.checked = false;
+    resetPayment();
     fields.taxToggle.checked = true;
     fields.boundCustId.value = '';
     setIntakeWarranty(7);
@@ -1459,7 +1515,7 @@
       taxFormatted: pricing.taxFormatted,
       totalFormatted: pricing.totalFormatted,
       priceFormatted: pricing.totalFormatted,
-      isPaid: fields.isPaid.checked,
+      ...(() => { try { return PhoneFixPayments.intake(payMode(), pricing.total, $('partialAmount').value, payMethod()); } catch (_) { return { isPaid: false, payments: [] }; } })(),
       fixedBy: fields.fixedBy.value.trim() || '—',
       notes: fields.notes.value.trim() || '—',
       warrantyDays: intakeWarranty,
@@ -1487,7 +1543,7 @@
       r.taxFormatted || '$0.00',
       r.totalFormatted || r.priceFormatted,
       r.isTaxable ? 'YES' : 'NO',
-      r.isPaid ? 'PAID' : 'DUE', r.fixedBy, r.rating || 0, r.reviewText || '', r.notes
+      (window.PhoneFixPayments ? PhoneFixPayments.sheetStatus(r) : (r.isPaid ? 'PAID' : 'DUE')), r.fixedBy, r.rating || 0, r.reviewText || '', r.notes
     ]);
 
     const csvEscape = (val) => { let s = String(val ?? ''); if (/^[=+@\-]/.test(s) && isNaN(Number(s))) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
@@ -1710,6 +1766,7 @@
     }
     $('hmIsPaidText').textContent = hm.isPaid.checked ? 'PAID' : 'DUE';
     $('hmIsPaidText').style.color = hm.isPaid.checked ? 'var(--green)' : 'var(--amber)';
+    refreshHmPay();
     updateHmPricing();
     updateHmDeliveredUI();
 
@@ -2116,9 +2173,14 @@
     const arrow = card.querySelector('[data-act="expand"]');
     if (arrow){ arrow.setAttribute('aria-expanded', String(open)); arrow.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' ticket details'); }
   }
+  function payBadge(r){
+    const P = window.PhoneFixPayments, st = P ? P.status(r) : (r.isPaid ? 'PAID' : 'DUE');
+    if (st === 'PARTIAL') return `<span class="badge badge-partial" title="${escapeHtml(P.summary(r))}">Partial · ${escapeHtml(P.money(P.balance(r)))} due</span>`;
+    return `<span class="badge ${st === 'PAID' ? 'badge-paid' : 'badge-due'}">${st === 'PAID' ? 'Paid' : 'Due'}</span>`;
+  }
   function paidTickHtml(r){
-    const paid = !!r.isPaid, id = escapeHtml(r.id);
-    return `<label class="qv-paid" title="Payment status"><input type="checkbox" class="qv-paid-toggle" data-id="${id}" aria-label="Paid" ${paid ? 'checked' : ''}><span class="badge ${paid ? 'badge-paid' : 'badge-due'}">${paid ? 'Paid' : 'Due'}</span></label>`;
+    const paid = (window.PhoneFixPayments ? PhoneFixPayments.status(r) === 'PAID' : !!r.isPaid), id = escapeHtml(r.id);
+    return `<label class="qv-paid" title="Payment status"><input type="checkbox" class="qv-paid-toggle" data-id="${id}" aria-label="Paid" ${paid ? 'checked' : ''}>${paid ? '<span class="badge badge-paid">Paid</span>' : payBadge(r)}</label>`;
   }
   function cardHtml(r, onToday, now){
     const st = r.isDelivered ? 'delivered' : normQueueStatus(r);
@@ -2159,6 +2221,7 @@
           ${st !== 'queued' ? '<button type="button" class="qv-iconbtn" data-act="back" title="Step back one status" aria-label="Step back one status">&#8630;</button>' : ''}
           <button type="button" class="qv-prio-btn${pri ? ' on' : ''}" data-act="priority" aria-pressed="${pri}">${pri ? '&#9733; PRIORITY' : '&#9734; Priority'}</button>
           ${onToday || r.isDelivered ? '' : '<button type="button" class="qv-carry-btn" data-act="carry">&rarr; Carry to today</button>'}
+          ${window.PhoneFixPayments && PhoneFixPayments.status(r) !== 'PAID' ? '<button type="button" class="qv-btn qv-pay" data-act="pay">&#128181; Take payment</button>' : ''}
           <button type="button" class="qv-iconbtn qv-print" data-act="print" title="Print receipt" aria-label="Print receipt">&#128424;</button>
         </div>
       </div>
@@ -2510,6 +2573,7 @@
       case 'dossier': openDossierFor(id); break;
       case 'ticket': openHistoryModal('edit', id); break;
       case 'print': reprintTicket(id); break;
+      case 'pay': takePayment(id); break;
     }
   });
   // Paid/Due tick on queue cards: same save and permission as the Repair history tick.
