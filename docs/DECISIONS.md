@@ -52,3 +52,34 @@ Promote the previous production deployment in Vercel. No data migration is invol
 
 ### Rollback
 Re-apply the previous `audit_change` from `database/` history and `permission-aware-mirror.sql`. Cleared history cannot be restored.
+
+## D022 — Paid/Due stamps on the label, queue reprint, shuffled loading animations, storage bar
+
+**Date:** 2026-11-28
+**Status:** Proposed (waiting for preview approval; storage SQL not yet applied)
+
+### Why
+The owner asked for a reprint button on the queue, a Paid/Due mark that staff and customers notice, loading animations in the app's theme, and a simple storage percent for the owner and developer.
+
+### Label (owner-requested print change)
+- The small PAID/DUE badge next to the name is hidden on both copies. Each copy shows a big mark instead: a round "PAID · THANK YOU" stamp, or a "DUE" box with the amount in small type.
+- Customer copy: the mark is centered in the free space to the right of the totals. Store copy: the mark sits in a 19 mm column beside Phone, Passcode, Fixed By, Notes and Warranty.
+- The totals line reads "TOTAL" instead of "TOTAL DUE", because it also printed on paid tickets.
+- Device names over 20 characters use a smaller customer-copy stamp so it cannot cover the name.
+- Measured in Chrome print mode at 100 × 150 mm: no added length and no overlap. Very long notes plus a long device name already overflowed the store copy by about 2 mm before this change; that is unchanged.
+
+### Loading animations
+- Opening screen: one of three stories (broken phone gets fixed, repair line, heartbeat), with the logo and name always visible. It shows while signing in and closes on `pf:ready`, on the PIN gate, or on a sign-in error.
+- Page loading: one of four robot animations (magnifying glass, drone, radar, scanner gate) replaces "Loading…" on Billing, Team, Attendance, Activity and the operations pages.
+- Never the same animation twice in a row (last pick kept in `localStorage`). CSS only, about 15 kB, and they never add waiting time. Reduced-motion users see a still frame.
+
+### Storage bar
+- Sidebar bar showing only a percent, for owner and developer roles. Red at 85% or more.
+- Reads `pf_storage_percent()` from `database/storage-meter.sql`: database size against the Free plan's 500 MB. Hidden until that SQL is applied.
+
+### Also in this change
+- Inventory: the Analytics box is removed and the search bar is larger.
+- Billing sale form: the Item list is searchable (name, model, brand, IMEI, ID). Enter picks the first match.
+
+### Rollback
+Promote the previous production deployment in Vercel. The storage function can stay; nothing else reads it.

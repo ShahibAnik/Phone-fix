@@ -41,6 +41,10 @@
   }
   async function request(path, options) { return raw(path, options, await token()); }
   async function enter() {
+    window.PhoneFixLoaders?.showBoot();
+    try { await enterWorkspace(); } finally { window.PhoneFixLoaders?.hideBoot(); }
+  }
+  async function enterWorkspace() {
     const user = await request('/auth/v1/user');
     const members = await request('/rest/v1/rpc/pf_claim_membership', { method: 'POST', body: '{}' });
     if (!members?.length) throw new Error('Your email is confirmed. Ask your store manager to allow this email in Team access, then sign in again.');
@@ -75,7 +79,7 @@
     saveSession(null); location.href = location.pathname;
   }
   window.PhoneFixAuth = { request, logout, token, remember: checked => { if(checked)localStorage.setItem(REMEMBER,String(Date.now()+30*86400000));else localStorage.removeItem(REMEMBER); if(session)saveSession(session); } };
-  if (preview) { window.PhoneFixWorkspace.boot({ preview: true }).then(()=>window.PhoneFixAccess.attachProfile()); return; }
+  if (preview) { window.PhoneFixLoaders?.showBoot(); window.PhoneFixWorkspace.boot({ preview: true }).then(()=>window.PhoneFixAccess.attachProfile()); return; }
   const login = document.createElement('div'); login.id = 'pfLogin';
   login.innerHTML = `<section class="pf-login-brand">
     <div class="pf-brand"><span class="pf-brand-mark">${PhoneFixWorkspace.icon('phone',22)}</span><div><b>phonefix<span style="color:#72936d">.</span></b><small>Store workspace</small></div></div>

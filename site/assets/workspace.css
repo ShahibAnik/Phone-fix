@@ -7,7 +7,7 @@
   button:focus-visible,a:focus-visible{outline:3px solid #75b59d;outline-offset:3px}input:focus,textarea:focus,select:focus{outline:0;border-color:#3d936f!important;box-shadow:0 0 0 3px #16745112!important}
   [hidden]{display:none!important}header.top{display:none!important}
   #fixedPanel{position:static;transform:none;width:auto;max-height:360px;margin:0 34px 30px;box-shadow:none;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-  body.pf-locked{padding:0}body.pf-locked>:not(#pfLogin):not(#pfAccessGate):not(script):not(style):not(link){display:none!important}
+  body.pf-locked{padding:0}body.pf-locked>:not(#pfLogin):not(#pfAccessGate):not(#pfBoot):not(script):not(style):not(link){display:none!important}
   .pf-sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar);background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:100;padding:29px 16px 18px}
   .pf-brand{display:flex;align-items:center;gap:11px;padding:0 13px 25px}.pf-brand-mark{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#175e45;color:white}.pf-brand b{display:block;font-size:19px;letter-spacing:-.06em}.pf-brand small{display:block;font-size:10px;color:#82908f;letter-spacing:.13em;text-transform:uppercase}
   .pf-store{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fafbfb;border-radius:9px;margin:0 5px 25px;padding:11px}.pf-store svg{color:#7b8b85}.pf-store b{font-size:11px;display:block}.pf-store small{font-size:10px;color:#83908a}
@@ -36,3 +36,14 @@
   @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 }
 @media print{.pf-sidebar,.pf-topbar,.pf-page-heading,#pfStats,.pf-demo-banner,.pf-toast,.pf-nav-backdrop,.pf-content,#pfLogin,.pf-modal{display:none!important}body{padding:0!important}}
+/* ===== Inventory search: larger and easier to spot ===== */
+.inv-filters .inv-search-wrap{position:relative;flex:1 1 100%;display:flex;align-items:center}
+.inv-search-icon{position:absolute;left:16px;color:#cf4d0c;pointer-events:none}
+.inv-filters .inv-search{flex:1;width:100%;font-size:16px!important;padding:15px 16px 15px 48px!important;border:2px solid #f0b98d!important;border-radius:14px!important;background:#fffdfa!important;box-shadow:0 6px 18px #cf4d0c14}
+.inv-filters .inv-search:focus{border-color:#de6b24!important;box-shadow:0 0 0 4px #ed8b4530!important;outline:none}
+.inv-filters .inv-search::placeholder{color:#a8846a}
+/* Billing sale form: searchable inventory list */
+#tradeSource{width:100%;min-height:150px;margin-top:8px;padding:6px;border:1px solid #e5d3c0;border-radius:10px;background:#fff;font-size:13px;color:#48301d}
+#tradeSource option{padding:7px 8px;border-radius:6px}
+#tradeSource option:checked{background:#fde3cf;color:#7a2f06}
+#tradeSourceHint{margin:4px 0 10px}
