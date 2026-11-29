@@ -129,9 +129,13 @@
     if (deleted) body.deleted = true;
     return body;
   }
+  // Last time each ticket was changed on this device. A sheet download that
+  // started before that moment carries old values, so it must not overwrite them.
+  var localPushAt = {};
   function pushRepair(rec, deleted){
     if(!GOOGLE_SHEET_URL || !rec) return;
     var body = repairBody(rec, deleted);
+    localPushAt[rec.id] = Date.now();
     var dm = rdDirty(); dm[rec.id] = { t: Date.now(), del: !!deleted }; wrDirty(dm);
     var t0 = Date.now(), rid = rec.id;
     if (!deleted) pushWarranty(rec.id, rec.warrantyDays, false);
@@ -286,6 +290,7 @@
     try { if(!navigator.onLine) return; } catch(e){}
     var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 15000);
+    var pullStartedAt = Date.now();
     fetch(GOOGLE_SHEET_URL + '?action=repairs', ctl ? { signal: ctl.signal } : {})
       .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function(data){
@@ -296,9 +301,13 @@
         var byId = {};
         records.forEach(function(r){ if(r && r.id) byId[r.id] = r; });
         var changed = false;
+        var dirtyNow = rdDirty();
         arr.forEach(function(o){
           if(!o || !o.ticketId) return;
           var id = String(o.ticketId);
+          // Skip tickets changed here after this download started (or still being
+          // sent): the sheet copy is older, e.g. a self check-in's $0.00 price.
+          if (dirtyNow[id] || (localPushAt[id] || 0) >= pullStartedAt) return;
           var m = id.match(/FIX-(\d{8})-(\d{4})/);
           if(m) commitTicketCounter(m[1], parseInt(m[2], 10));
           var st = String(o.status || '').toLowerCase();
