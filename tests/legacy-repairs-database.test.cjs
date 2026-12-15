@@ -40,11 +40,12 @@ test('local PostgreSQL: old records lookup is staff-only, read-only, cut off at 
    (6,'5550002222','Ben','2024-01-15','Pixel 7','Screen','')`);
   for(const q of ['(555) 000-1111','+1 555 000 1111','5550001111']){
    const r=await lookup(db,OWNER,q);
-   assert.equal(r.count,3);assert.equal(r.phone,'5550001111');
+   assert.equal(r.count,3);assert.deepEqual(Object.keys(r).sort(),['count','ok','rows']);
    assert.deepEqual(r.rows.map(x=>x.date),['2026-03-09','2026-03-09','2025-01-02']);
    assert.equal(r.rows[0].service,'Battery\nand back glass');
+   for(const row of r.rows)assert.deepEqual(Object.keys(row).sort(),['date','paid','service']);
   }
-  assert.deepEqual((await lookup(db,VIEWER,'5550002222')).rows,[{date:'2024-01-15',name:'Ben',device:'Pixel 7',service:'Screen',paid:''}]);
+  assert.deepEqual((await lookup(db,VIEWER,'5550002222')).rows,[{date:'2024-01-15',service:'Screen',paid:''}]);
   assert.equal((await lookup(db,OWNER,'5559999999')).count,0);
   await assert.rejects(lookup(db,OWNER,'555000111'),/10-digit/);
   await assert.rejects(lookup(db,CLERK,'5550001111'),/cannot view customer history/);

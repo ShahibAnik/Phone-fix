@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-12-16 — Fix: Old Records always failed to load
+
+Branch `fix/old-records-lookup`. Not merged or deployed.
+
+- Cause: `pf_legacy_lookup` was never created in the live database. The API answered "could not find the function" (HTTP 404) while existing functions answered normally. The site sends `p_phone`, which matches the function.
+- `database/legacy-repairs.sql`: now returns only date, what was fixed and amount paid (plus the visit count), and ends with `notify pgrst, 'reload schema'`. Safe to run again.
+- Panel rows show date · what was fixed · $paid.
+- Repair history: a search with no results now says "No matches for this search" instead of "No repairs logged yet".
+- Asset versions bumped to `20261216a` (old-records.js/.css, workspace.js, legacy modules).
+
+Checks: legacy-repairs-database 2/2 with the real files (4,961 rows, only date/service/paid returned); all other suites pass (workspace 46/47, expected); sample workspace in the browser.
+
 ## 2026-12-15 — Old Records lookup (D024), preview only
 
 Branch `feature/old-records-lookup`, from `origin/main` 180a7de (the live production commit). Not merged or deployed.
