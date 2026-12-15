@@ -22,7 +22,7 @@ alter table phonefix_private.legacy_repairs enable row level security;
 revoke all on phonefix_private.legacy_repairs from public, anon, authenticated;
 
 -- Staff who may view customer history look up ONE phone number at a time.
--- Returns only the repair date, what was fixed and the amount paid, newest first.
+-- Returns the repair date, customer name, phone model, what was fixed and the amount paid, newest first.
 -- Rows dated on or after 2026-08-01 are left out: those jobs belong to the current data.
 create or replace function public.pf_legacy_lookup(p_phone text)
 returns jsonb
@@ -40,7 +40,8 @@ begin
     raise exception 'Enter a 10-digit phone number' using errcode='22023';
   end if;
   select coalesce(jsonb_agg(jsonb_build_object(
-           'date', to_char(r.repair_date,'YYYY-MM-DD'), 'service', r.service, 'paid', r.paid)
+           'date', to_char(r.repair_date,'YYYY-MM-DD'), 'name', r.name, 'device', r.device,
+           'service', r.service, 'paid', r.paid)
          order by r.repair_date desc, r.row_no), '[]'::jsonb)
     into found
     from phonefix_private.legacy_repairs r

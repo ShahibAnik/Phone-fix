@@ -1,5 +1,5 @@
 /* Old Records (before Aug 2026): read-only lookup of the old shop's repair log.
-   Each row shows only the repair date, what was fixed and the amount paid.
+   Each row shows the repair date, customer name, phone model, what was fixed and the amount paid.
    Shown below current results when staff search history by phone or type a phone at intake.
    Rows are plain text: no edit, delete or ticket buttons, and nothing is ever written back. */
 (function(){
@@ -8,9 +8,9 @@
   var PREVIEW=new URLSearchParams(location.search).get('preview')==='1';
   // Fictional rows for the sample workspace (?preview=1), which never reads live data.
   var SAMPLE={'2155550142':[
-    {date:'2026-05-18',service:'Screen\nclear protector added',paid:'110'},
-    {date:'2025-11-02',service:'Battery',paid:'70'},
-    {date:'2024-03-09',service:'Charging port',paid:''}
+    {date:'2026-05-18',name:'Jordan',device:'iPhone 13',service:'Screen\nclear protector added',paid:'110'},
+    {date:'2025-11-02',name:'Jordan',device:'iPhone 13',service:'Battery',paid:'70'},
+    {date:'2024-03-09',name:'Jordan',device:'Galaxy A14',service:'Charging port',paid:''}
   ]};
   var cache={};
 
@@ -57,6 +57,8 @@
     data.rows.forEach(function(r){
       var li=el('li','or-row');
       li.appendChild(el('span','or-date',niceDate(r.date)));
+      li.appendChild(el('span','or-name',r.name||'—'));
+      li.appendChild(el('span','or-device',r.device||'—'));
       li.appendChild(el('span','or-service',r.service||'—'));
       li.appendChild(el('span','or-paid',money(r.paid)));
       list.appendChild(li);

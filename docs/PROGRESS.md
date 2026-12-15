@@ -7,8 +7,8 @@ Newest first. Each entry says what changed, where it stands, and how it was chec
 Branch `fix/old-records-lookup`. Not merged or deployed.
 
 - Cause: `pf_legacy_lookup` was never created in the live database. The API answered "could not find the function" (HTTP 404) while existing functions answered normally. The site sends `p_phone`, which matches the function.
-- `database/legacy-repairs.sql`: now returns only date, what was fixed and amount paid (plus the visit count), and ends with `notify pgrst, 'reload schema'`. Safe to run again.
-- Panel rows show date · what was fixed · $paid.
+- `database/legacy-repairs.sql`: returns date, name, phone model, what was fixed and amount paid (plus the visit count), and ends with `notify pgrst, 'reload schema'`. Safe to run again.
+- Panel rows show date · name · phone model · what was fixed · $paid.
 - Repair history: a search with no results now says "No matches for this search" instead of "No repairs logged yet".
 - Asset versions bumped to `20261216a` (old-records.js/.css, workspace.js, legacy modules).
 
