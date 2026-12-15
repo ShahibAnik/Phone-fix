@@ -2,6 +2,19 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-12-15 — Old Records lookup (D024), preview only
+
+Branch `feature/old-records-lookup`, from `origin/main` 180a7de (the live production commit). Not merged or deployed.
+
+- New `database/legacy-repairs.sql`: private read-only table and `pf_legacy_lookup`. **Not applied to Supabase yet.** The data load files are kept outside the repository.
+- New `site/assets/old-records.js` / `old-records.css`, loaded from `index.html`. No existing site file changed apart from those two tags.
+- An earlier Google Sheets / Apps Script version was replaced by Supabase at the owner's request and was never installed.
+
+Checks:
+- Node tests: legacy-repairs-database 2/2 (new; the second loads the real files when `LEGACY_LOAD_DIR` is set), plus the existing suites.
+- Real data in local PostgreSQL: 4,961 rows load (re-running is safe); 3,519 phone numbers; 4,761 rows visible to the lookup; staff without the history permission, removed staff and signed-out visitors are refused; direct reads, updates and deletes are refused.
+- Visual check in the sample workspace at 1280 px and 390 px: history search and intake, no horizontal scroll.
+
 ## 2026-11-28 — Fix: workspace.js version not bumped in #10
 
 Branch `fix/workspace-asset-version`. PR #10 changed `workspace.js` (it points at the new legacy module version `20261128b`) but left its own `?v=` at `20261128a`. Browsers that cached the #9 copy keep loading the older repair modules, without partial payments. This bumps `workspace.js` to `20261128b`. No code change.
