@@ -818,6 +818,8 @@
     mobileList.innerHTML = '';
 
     $('emptyState').style.display = filtered.length === 0 ? 'block' : 'none';
+    const emptyMsg = $('emptyState').querySelector('p');
+    if (emptyMsg) emptyMsg.textContent = tokens.length > 0 ? 'No matches for this search' : 'No repairs logged yet — saved intakes will appear here.';
 
     filtered.forEach(r => {
       const isPaid = r.isPaid;

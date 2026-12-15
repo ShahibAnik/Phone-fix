@@ -1,4 +1,5 @@
 /* Old Records (before Aug 2026): read-only lookup of the old shop's repair log.
+   Each row shows the repair date, customer name, phone model, what was fixed and the amount paid.
    Shown below current results when staff search history by phone or type a phone at intake.
    Rows are plain text: no edit, delete or ticket buttons, and nothing is ever written back. */
 (function(){
