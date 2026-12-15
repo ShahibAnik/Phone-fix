@@ -104,3 +104,20 @@ Customers often pay part of the bill at drop-off and the rest at pickup. Tickets
 
 ### Rollback
 Promote the previous production deployment in Vercel. Payment lists already saved on tickets are ignored by the older version (it reads only `isPaid`).
+
+## D024 — Old Records lookup (read-only, before Aug 2026)
+
+### Why
+The old shop's repair log (4,961 rows, Nov 2023 – Dec 2026) is not in the current Repairs data. Staff need to see a returning customer's earlier visits when they search or type a phone number.
+
+### How it works
+- Storage: Supabase table `phonefix_private.legacy_repairs` (owner's choice, instead of Google Sheets). Source was the Google Sheet `penrose_legacy_repairs`. The rows are loaded once with separate files kept outside this repository, because they hold customer names and phone numbers.
+- Read-only: row level security is on and nobody, signed in or not, can read, change or delete the table directly. The only way in is `public.pf_legacy_lookup(p_phone)`, which reads one phone number at a time.
+- Access: only staff with the customer history permission (`phonefix_private.can('customer_history_view')`). The website checks the same permission before showing the panel.
+- Phone matching: digits only; an 11-digit number starting with 1 drops the 1; anything else that is not 10 digits is refused. Rows with no phone (114) never match.
+- Cutoff: rows dated **on or after 2026-08-01** are left out (87 rows, owner's choice), so the "before Aug 2026" label stays true and current jobs are not counted twice.
+- Duplicates: exact duplicate rows (25) are shown and counted as stored (owner's choice).
+- Website: `site/assets/old-records.js` and `old-records.css`. The "Old Records (before Aug 2026)" panel appears below Intake history results when the search box holds only a phone number, and below the phone/name row at intake. It shows the visit count and rows (date · name · device · service · $paid), newest first. Service text keeps its line breaks. There are no edit, delete or ticket buttons. The sample workspace (`?preview=1`) uses fictional rows.
+
+### Rollback
+Promote the previous production deployment in Vercel. The table and function can stay (nothing else uses them), or run `drop function public.pf_legacy_lookup(text); drop table phonefix_private.legacy_repairs;`.

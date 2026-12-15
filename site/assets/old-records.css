@@ -1,0 +1,22 @@
+/* Old Records (before Aug 2026): read-only panel. Theme colors come from the shared variables. */
+.old-records{margin:1rem;border:1px dashed var(--line);border-radius:10px;background:var(--line-soft);padding:.75rem .9rem;color:var(--ink);font-size:.78rem;min-width:0}
+#oldRecordsIntake{margin:.75rem 0 1rem}
+.old-records[hidden]{display:none}
+.or-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.or-title{font-weight:700;font-size:.8rem}
+.or-count{font-size:.72rem;font-weight:600;color:var(--ink-soft)}
+.or-note{margin:.4rem 0 0;color:var(--ink-soft)}
+.or-list{list-style:none;margin:.55rem 0 0;padding:0;display:flex;flex-direction:column;gap:.35rem;max-height:22rem;overflow-y:auto}
+.or-row{display:grid;grid-template-columns:7.2rem minmax(5rem,1fr) minmax(6rem,1.2fr) minmax(8rem,2.4fr) 5rem;gap:.6rem;align-items:start;padding:.45rem .55rem;border-radius:7px;background:var(--card);border:1px solid var(--line)}
+.or-date{font-variant-numeric:tabular-nums;color:var(--ink-soft);white-space:nowrap}
+.or-name{font-weight:600}
+.or-name,.or-device,.or-service{overflow-wrap:anywhere;min-width:0}
+.or-service{white-space:pre-wrap}
+.or-paid{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:640px){
+  .old-records{margin:.75rem .5rem}
+  .or-row{grid-template-columns:1fr auto;gap:.15rem .6rem}
+  .or-date{grid-column:1}.or-paid{grid-column:2;grid-row:1}
+  .or-name,.or-device,.or-service{grid-column:1 / -1}
+  .or-device{color:var(--ink-soft)}
+}
