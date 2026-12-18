@@ -136,3 +136,20 @@ Ticking Paid or Delivered got slower as tickets grew. Each tick redrew the whole
 
 ### Rollback
 Promote the previous production deployment in Vercel. No data or database change.
+
+## D026 — Phone models card and model details (Home)
+
+### Why
+The owner wants to see which phone models are fixed most and least, and for any model how often it was fixed, the usual and average price, and every past ticket, to help quote.
+
+### How it works
+- `site/assets/model-stats.js` replaces the "Most repaired devices" card with **Phone models**: Most fixed / Least fixed switch, period (last 30 days, last 90 days, this year, all time), and a model search. The top 8 are shown, with "Show all".
+- Models are grouped regardless of spaces, punctuation and capitals ("iPhone 13", "iphone13"); the most used spelling is shown.
+- Clicking a model (or searching and pressing Enter) opens **model details** below: times fixed, average price, most common price (a tie goes to the price charged most recently), lowest–highest, total charged, every price charged with its count, and the full ticket history (date, ticket, customer, what was fixed from the notes, tech, price, Paid/Due). Clicking a ticket opens it.
+- Prices are **before tax** (owner's choice): the ticket's `subtotal`; older tickets without it use the price minus 8% tax unless they were not taxed. Tickets with no price count as fixed but are left out of the price figures.
+- Tickets have no repair-type field, so there is no per-repair price breakdown; "what was fixed" comes from the ticket notes.
+- Visible only to **owner, manager and developer** roles (owner's choice), on top of the Home page's existing access.
+- Old Records (D024) are not included.
+
+### Rollback
+Promote the previous production deployment in Vercel. No data or database change.

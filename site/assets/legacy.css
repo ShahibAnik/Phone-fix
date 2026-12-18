@@ -1024,3 +1024,44 @@
     .field-row.cols-3{ grid-template-columns:1fr 1fr; }
     .modal-box{ max-width:34rem; }
   }
+
+  /* Phone models card + model details (model-stats.js) */
+  .hm-models-head{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
+  .hm-seg{ display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:2px; background:var(--paper-dim); }
+  .hm-seg button{ border:0; background:transparent; border-radius:999px; padding:.3rem .75rem; font:inherit; font-size:.74rem; font-weight:650; color:var(--ink-soft); cursor:pointer; }
+  .hm-seg button.on{ background:var(--card,#fff); color:var(--ink); box-shadow:0 1px 3px rgba(20,26,33,.15); }
+  .hm-models-tools{ display:flex; gap:.5rem; margin:0 0 .4rem; }
+  .hm-models-tools input{ flex:1; min-width:0; }
+  .hm-models-tools input,.hm-models-tools select{ font:inherit; font-size:.8rem; padding:.45rem .6rem; border:1px solid var(--line); border-radius:8px; background:var(--card,#fff); color:var(--ink); }
+  .hm-model-row{ width:100%; background:none; border-left:0; border-right:0; border-top:0; font:inherit; color:inherit; text-align:left; cursor:pointer; border-radius:0; }
+  .hm-model-row:hover,.hm-model-row.on{ background:var(--paper-dim); }
+  .hm-model-row:focus-visible{ outline:2px solid var(--orange); outline-offset:-2px; }
+  .hm-mrank{ display:inline-block; min-width:1.6em; color:var(--ink-soft); font-weight:600; }
+  .hm-models-more{ margin-top:.6rem; border:1px solid var(--line); background:var(--card,#fff); border-radius:8px; padding:.4rem .8rem; font:inherit; font-size:.76rem; font-weight:600; color:var(--ink-soft); cursor:pointer; }
+  .hm-models-more[hidden],.hm-models[hidden],.hm-model-detail[hidden]{ display:none; }
+  .hm-model-detail{ margin-top:1rem; }
+  .hm-md-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:.6rem; }
+  .hm-md-close{ border:1px solid var(--line); background:var(--card,#fff); border-radius:8px; width:2rem; height:2rem; cursor:pointer; color:var(--ink-soft); font:inherit; flex:0 0 auto; }
+  .hm-md-tiles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.6rem; margin:.2rem 0 1rem; }
+  .hm-md-tile{ border:1px solid var(--line); border-radius:10px; padding:.6rem .75rem; background:var(--paper-dim); min-width:0; }
+  .hm-md-tile span{ display:block; font-size:.66rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .hm-md-tile b{ display:block; font-size:1.05rem; margin-top:.2rem; overflow-wrap:anywhere; }
+  .hm-md-tile small,.hm-md-chip small,.hm-md-h small{ font-weight:500; color:var(--ink-soft); }
+  .hm-md-h{ margin:.4rem 0 .5rem; font-size:.8rem; }
+  .hm-md-chips{ display:flex; flex-wrap:wrap; gap:.35rem; margin-bottom:1rem; }
+  .hm-md-chip{ border:1px solid var(--line); border-radius:999px; padding:.2rem .6rem; font-size:.76rem; font-weight:650; font-family:'JetBrains Mono',monospace; }
+  .hm-md-list{ font-size:.8rem; }
+  .hm-md-row{ display:grid; grid-template-columns:7.5rem 8.5rem minmax(0,1fr) minmax(0,1.6fr) 6rem 8rem; gap:.6rem; align-items:start; padding:.5rem 0; border-bottom:1px dashed var(--line); }
+  .hm-md-headrow{ font-size:.66rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); border-bottom-style:solid; }
+  .hm-md-row .num{ text-align:right; font-family:'JetBrains Mono',monospace; font-weight:700; white-space:nowrap; }
+  .hm-md-row .n{ overflow-wrap:anywhere; color:var(--ink-soft); }
+  .hm-md-ticket{ border:0; background:none; padding:0; font:inherit; font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--blue,#2C5C8A); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+  .hm-mpay{ display:inline-block; font-family:Inter,sans-serif; font-size:.62rem; font-weight:700; text-transform:uppercase; border-radius:999px; padding:.05rem .4rem; margin-left:.25rem; }
+  .hm-mpay.paid{ background:#E6F3EC; color:#1F6F5C; } .hm-mpay.due{ background:#FCF3E0; color:#9C6B12; } .hm-mpay.part{ background:#E8EEF6; color:#2C5C8A; }
+  @media (max-width:760px){
+    .hm-md-headrow{ display:none; }
+    .hm-md-row{ grid-template-columns:minmax(0,1fr) auto; gap:.15rem .6rem; }
+    .hm-md-row .d{ grid-column:1; color:var(--ink-soft); }
+    .hm-md-row .num{ grid-column:2; grid-row:1 / span 2; }
+    .hm-md-row .n{ grid-column:1 / -1; }
+  }

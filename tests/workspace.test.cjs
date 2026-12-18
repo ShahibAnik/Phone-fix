@@ -187,3 +187,18 @@ test('history ticks redraw only that ticket, rows share listeners, Show more pag
  more.click();assert.equal(d.querySelectorAll('#historyBody tr').length,130);assert.equal(more.hidden,true);
  w.PhoneFixAccess.setPreview({role:'employee',email:'fixture@example.invalid',permissions:['repair_view']});w.PhoneFixPermissions.render();const locked=d.querySelector('#historyBody tr[data-row-id="PF-H7"] .paid-toggle');locked.hidden=false;locked.checked=true;locked.dispatchEvent(new w.Event('change',{bubbles:true}));assert.equal(read('PF-H7').isPaid,false,'no payment permission: unchanged');
  }finally{dom.window.close();}});
+
+test('phone models card: most/least, search + Enter opens details with before-tax prices and history; employees cannot see it',async()=>{const{dom,w}=await boot();try{const d=w.document,now=Date.now(),recs=[];const add=(i,device,sub,days,notes)=>recs.push({id:'PF-M'+i,customerId:'CUST-'+(7000+i),name:'Model '+i,phone:'(215) 555-'+(4000+i),device,subtotal:sub,price:Math.round(sub*108)/100,totalAmount:Math.round(sub*108)/100,isTaxable:true,isPaid:i%2===0,isDelivered:true,notes,createdAt:now-days*86400000,dateDisplay:'x'});
+ add(1,'Zeta Phone 9',120,1,'Screen');add(2,'zeta phone 9',120,2,'Screen');add(3,'Zeta Phone 9',90,3,'Battery');add(4,'Omega Tab',200,1,'Glass');w.localStorage.setItem('phoneRepairIntakes',JSON.stringify(recs));
+ w.document.getElementById('tabHome').click();await new Promise(r=>setTimeout(r,60));
+ const card=d.getElementById('hmModelsCard');assert.equal(card.hidden,false);
+ const names=()=>[...d.querySelectorAll('#hmDevices [data-model]')].map(b=>b.textContent);assert.match(names()[0],/Zeta Phone 9.*3 fixed · avg \$110\.00/);
+ d.querySelector('#hmModelSort [data-msort=least]').click();assert.match(names()[0],/Omega Tab.*1 fixed/);
+ const s=d.getElementById('hmModelSearch');s.value='zeta';s.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+ const det=d.getElementById('hmModelDetail');assert.equal(det.hidden,false);assert.equal(d.getElementById('hmMdTitle').textContent,'Zeta Phone 9');
+ const body=d.getElementById('hmMdBody').textContent;assert.match(body,/Times fixed3/);assert.match(body,/Average price\$110\.00/);assert.match(body,/Most common price\$120\.00 × 2/);assert.match(body,/\$90\.00 – \$120\.00/);
+ assert.equal(d.querySelectorAll('#hmMdBody .hm-md-row:not(.hm-md-headrow)').length,3);assert.match(body,/Battery/);assert.doesNotMatch(body,/\$129\.60/,'prices are before tax');
+ d.getElementById('hmMdClose').click();assert.equal(det.hidden,true);
+ w.PhoneFixAccess.setPreview({role:'employee',email:'fixture@example.invalid',permissions:['financial_reports_view']});w.PhoneFixModelStats.render();assert.equal(card.hidden,true);assert.equal(det.hidden,true);
+ w.PhoneFixAccess.setPreview({role:'manager',email:'fixture@example.invalid',permissions:null});w.PhoneFixModelStats.render();assert.equal(card.hidden,false);
+ }finally{dom.window.close();}});

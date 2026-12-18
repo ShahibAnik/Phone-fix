@@ -118,3 +118,15 @@ Branch `fix/fast-checkboxes`. Goes live only after a Vercel preview is approved.
 Checks:
 - Node tests: all suites pass; workspace 47/48 (known deliverables failure). New test: a tick redraws only that ticket, both lists save, Show more pages, repeat badge still shown, no-permission tick refused.
 - Headless Chrome at 1280 px and 390 px (sample workspace): Show more button centered, no page-level horizontal scroll.
+
+## 2026-12-18 — Phone models card and model details (D026)
+
+Branch `feature/model-stats` (built on `fix/fast-checkboxes`). Goes live only after a Vercel preview is approved.
+
+- Home: "Most repaired devices" becomes **Phone models** with Most / Least fixed, period choice, model search and Show all.
+- Clicking a model opens its details: times fixed, average, most common price, range, total, prices charged and full ticket history. Prices are before tax. Owner, manager and developer only.
+- **Asset versions:** legacy modules and `workspace.js` → `20261218b`, `legacy.css` → `20261218b`, new `model-stats.js` `20261218a`.
+
+Checks:
+- Node tests: all suites pass; workspace 48/49 (known deliverables failure). New: `model-stats.test.cjs` (before-tax price, grouping, most/least, periods, stats and tie rule) and a workspace test (sort, search + Enter, details, close, employee hidden, manager shown).
+- Headless Chrome at 1280 px and 390 px (sample workspace): no page-level horizontal scroll, no script errors.

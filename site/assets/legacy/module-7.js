@@ -39,7 +39,7 @@
       dayIdx[key] = days.length;
       days.push({ n: 0, label: (dt.getMonth() + 1) + '/' + dt.getDate() });
     }
-    var techs = {}, devices = {};
+    var techs = {};
     records.forEach(function(r){
       var p = parseFloat(r.price) || 0;
       totalRevenue += p;
@@ -56,8 +56,6 @@
       }
       var tb = (r.fixedBy || '').trim();
       if (tb){ if (!techs[tb]) techs[tb] = { n: 0, rev: 0 }; techs[tb].n++; techs[tb].rev += p; }
-      var dv = (r.device || '').trim();
-      if (dv){ devices[dv] = (devices[dv] || 0) + 1; }
     });
     var custCount = Object.keys(profiles).length || Object.keys(custSet).length;
 
@@ -110,12 +108,8 @@
       return '<div class="hm-row"><span class="l">' + esc(t.name) + '</span><span class="r">' + t.n + ' phones · ' + money(t.rev) + '</span></div>';
     }).join('') : '<div class="hm-empty">No technician data yet.</div>';
 
-    // devices
-    var dArr = Object.keys(devices).map(function(k){ return { name: k, n: devices[k] }; })
-      .sort(function(a, b){ return b.n - a.n; }).slice(0, 6);
-    $('hmDevices').innerHTML = dArr.length ? dArr.map(function(t){
-      return '<div class="hm-row"><span class="l">' + esc(t.name) + '</span><span class="r">' + t.n + ' repairs</span></div>';
-    }).join('') : '<div class="hm-empty">No device data yet.</div>';
+    // phone models card (most / least fixed, details): see model-stats.js
+    if (window.PhoneFixModelStats) window.PhoneFixModelStats.render();
 
     // inventory
     var units = 0, stockValue = 0, soldN = 0, profit = 0;

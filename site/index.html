@@ -10,7 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" integrity="sha384-tOUygabpHGzWXpKv3qJM5f9tSgU6p5f4ooCayrNDwzm3/3/CDMzgHMLQZiMMGghV" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/legacy.css?v=20261218a">
+<link rel="stylesheet" href="/assets/legacy.css?v=20261218b">
 
 <link rel="stylesheet" href="/assets/workspace.css?v=20261128b"><link rel="stylesheet" href="/assets/old-records.css?v=20261216b"><link rel="stylesheet" href="/assets/orange.css?v=20261026a"><link rel="stylesheet" href="/assets/access.css?v=20261026a"><link rel="stylesheet" href="/assets/operations.css?v=20261124a"><link rel="stylesheet" href="/assets/receipt-mark.css?v=20261128b"><link rel="stylesheet" href="/assets/loaders.css?v=20261128a"></head>
 <body class="paper-grain pf-locked">
@@ -544,12 +544,36 @@
         <p>Phones fixed and revenue per technician.</p>
         <div id="hmTechs"></div>
       </div>
-      <div class="hm-card">
-        <h3>📱 Most repaired devices</h3>
-        <p>Top device models across all tickets.</p>
+      <div class="hm-card hm-models" id="hmModelsCard" hidden>
+        <div class="hm-models-head">
+          <h3>📱 Phone models</h3>
+          <div class="hm-seg" id="hmModelSort" role="group" aria-label="Sort phone models">
+            <button type="button" data-msort="most" class="on" aria-pressed="true">Most fixed</button>
+            <button type="button" data-msort="least" aria-pressed="false">Least fixed</button>
+          </div>
+        </div>
+        <p>Click a model, or search and press Enter, to see its prices and full history.</p>
+        <div class="hm-models-tools">
+          <input type="search" id="hmModelSearch" placeholder="Search a model, e.g. iPhone 13" autocomplete="off" aria-label="Search a phone model">
+          <select id="hmModelPeriod" aria-label="Period">
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="year">This year</option>
+            <option value="all" selected>All time</option>
+          </select>
+        </div>
         <div id="hmDevices"></div>
+        <button type="button" id="hmModelsMore" class="hm-models-more" hidden></button>
       </div>
     </div>
+
+    <section class="hm-card hm-model-detail" id="hmModelDetail" hidden aria-live="polite">
+      <div class="hm-md-head">
+        <div><h3 id="hmMdTitle">Model</h3><p id="hmMdSub"></p></div>
+        <button type="button" id="hmMdClose" class="hm-md-close" aria-label="Close model details">✕</button>
+      </div>
+      <div id="hmMdBody"></div>
+    </section>
 
     <div class="hm-grid2">
       <div class="hm-card">
@@ -1177,5 +1201,5 @@
 
 
 
-<script src="/assets/loaders.js?v=20261128a"></script><script src="/assets/receipt-mark.js?v=20261128b"></script><script src="/assets/payments.js?v=20261128b"></script><script src="/assets/access.js?v=20261112a"></script><script src="/assets/permissions.js?v=20261128b"></script><script src="/assets/team.js?v=20261124a"></script><script src="/assets/identity.js?v=20261124a"></script><script src="/assets/sync.js?v=20261112a"></script><script src="/assets/manager.js?v=20261128a"></script><script src="/assets/operations-core.js?v=20261112a"></script><script src="/assets/operations.js?v=20261128a"></script><script src="/assets/commerce.js?v=20261128a"></script><script src="/assets/customization.js?v=20261112a"></script><script src="/assets/workspace.js?v=20261218a"></script><script src="/assets/auth.js?v=20261128a"></script><script src="/assets/old-records.js?v=20261216b"></script></body>
+<script src="/assets/loaders.js?v=20261128a"></script><script src="/assets/receipt-mark.js?v=20261128b"></script><script src="/assets/payments.js?v=20261128b"></script><script src="/assets/access.js?v=20261112a"></script><script src="/assets/permissions.js?v=20261128b"></script><script src="/assets/team.js?v=20261124a"></script><script src="/assets/identity.js?v=20261124a"></script><script src="/assets/sync.js?v=20261112a"></script><script src="/assets/manager.js?v=20261128a"></script><script src="/assets/operations-core.js?v=20261112a"></script><script src="/assets/operations.js?v=20261128a"></script><script src="/assets/commerce.js?v=20261128a"></script><script src="/assets/customization.js?v=20261112a"></script><script src="/assets/workspace.js?v=20261218b"></script><script src="/assets/auth.js?v=20261128a"></script><script src="/assets/old-records.js?v=20261216b"></script><script src="/assets/model-stats.js?v=20261218a"></script></body>
 </html>
