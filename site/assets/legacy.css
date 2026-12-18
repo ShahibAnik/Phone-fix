@@ -329,6 +329,8 @@
     text-align:center; display:block; width:100%;
   }
   .row-btn:hover{ background:var(--paper-dim); }
+  .history-more{ width:auto; margin:0.8rem auto 0; padding:0.5rem 1rem; font-size:0.78rem; }
+  .history-more[hidden]{ display:none; }
   .row-btn.edit{ color:var(--orange-dark); border-color:#F0C7B4; background:var(--orange-tint); }
   .row-btn.del{ color:#B5342A; border-color:#F0C2BC; background:#FCEBE9; }
   .row-btn.rate{ color:var(--gold); border-color:#EAD9AC; background:#FCF6E6; }

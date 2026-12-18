@@ -121,3 +121,18 @@ The old shop's repair log (4,961 rows, Nov 2023 – Dec 2026) is not in the curr
 
 ### Rollback
 Promote the previous production deployment in Vercel. The table and function can stay (nothing else uses them), or run `drop function public.pf_legacy_lookup(text); drop table phonefix_private.legacy_repairs;`.
+
+## D025 — Fast Paid / Delivered ticks and a paged Repair history
+
+### Why
+Ticking Paid or Delivered got slower as tickets grew. Each tick redrew the whole Repair history, and every row's repeat-repair check re-read and re-parsed every ticket, so the cost grew with the square of the ticket count: about 0.9 s per tick at 300 tickets in the test browser, and minutes at 1,500.
+
+### How it works
+- Repeat check (`findRepeat`, used by history rows, queue cards and intake): tickets are grouped by phone + model once, and the groups are reused until a ticket is saved or synced (or the current task ends). Same rule as before: same phone and model within the last 30 days.
+- A Paid or Delivered tick saves the ticket, then redraws only that ticket's desktop row and phone card. "Not delivered yet" updates a moment later. Permission checks are unchanged (browser guard in `permissions.js`, server RPCs).
+- History rows share one click listener and one change listener per list instead of one per button.
+- Repair history shows the newest 100 matches with a "Show more" button (100 at a time). Search still covers every ticket; a new search starts again at 100.
+- Model and technician suggestions rebuild 0.4 s after a change instead of during the tick.
+
+### Rollback
+Promote the previous production deployment in Vercel. No data or database change.

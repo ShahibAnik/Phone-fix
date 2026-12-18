@@ -84,7 +84,7 @@
   }
 
   function getRecords(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){ return []; } }
-  function saveRecords(records){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); return true; } catch(e){ alert('Storage is full. Export CSV and clear old delivered tickets, then retry.'); return false; } }
+  function saveRecords(records){ repeatIndex_ = null; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); return true; } catch(e){ alert('Storage is full. Export CSV and clear old delivered tickets, then retry.'); return false; } }
 
   function getProfiles(){ try { return JSON.parse(localStorage.getItem(PROFILES_KEY) || '{}'); } catch(e){ return {}; } }
   function saveProfiles(profiles){ localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); }
@@ -165,15 +165,33 @@
 
   /* ---- repeat-issue detection: same phone + same model in within the last 30 days ---- */
   function normModel_(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  // Tickets grouped by phone + model. Rebuilt lazily after any ticket change, so
+  // drawing a list calls findRepeat per row without re-reading every ticket each time.
+  var repeatIndex_ = null;
+  function dropRepeatIndex(){ repeatIndex_ = null; }
+  window.addEventListener('pf:data', dropRepeatIndex);
+  window.addEventListener('storage', dropRepeatIndex);
+  function repeatIndex(){
+    if (repeatIndex_) return repeatIndex_;
+    var map = {};
+    getRecords().forEach(function(r){
+      if (!r || typeof r !== 'object') return;
+      var cp = cleanPhone(r.phone), dm = normModel_(r.device);
+      if (cp.length < 10 || !dm) return;
+      (map[cp + '|' + dm] || (map[cp + '|' + dm] = [])).push(r);
+    });
+    repeatIndex_ = map;
+    // Valid for this task only; a later task sees fresh storage even if a write skipped the events above.
+    setTimeout(dropRepeatIndex, 0);
+    return map;
+  }
   function findRepeat(phoneRaw, deviceRaw, beforeTs, excludeId){
     var cp = cleanPhone(phoneRaw);
     var dm = normModel_(deviceRaw);
     if (cp.length < 10 || !dm) return null;
     var best = null;
-    getRecords().forEach(function(r){
-      if (!r || typeof r !== 'object' || r.id === excludeId) return;
-      if (cleanPhone(r.phone) !== cp) return;
-      if (normModel_(r.device) !== dm) return;
+    (repeatIndex()[cp + '|' + dm] || []).forEach(function(r){
+      if (r.id === excludeId) return;
       var t = r.createdAt || 0;
       if (!t || t >= beforeTs) return;
       if (beforeTs - t > 30 * 86400000) return;
@@ -709,7 +727,7 @@
       }
       saveRecords(records);
       pushRepair(records[idx]);
-      renderHistory($('searchHistory').value);
+      refreshHistoryRow(id);
     }
   }
 
@@ -721,7 +739,7 @@
       records[idx].isPaid = isChecked;
       saveRecords(records);
       pushRepair(records[idx]);
-      renderHistory($('searchHistory').value);
+      refreshHistoryRow(id);
     }
   }
 
@@ -799,29 +817,49 @@
     return tokens.every(token => pool.includes(token));
   }
 
-  function renderHistory(filter){
-    const records = getRecords().slice().sort((a,b) => b.createdAt - a.createdAt);
-    const profiles = getProfiles();
-    const q = (filter || '').trim().toLowerCase();
-    const tokens = q.split(/\s+/).filter(Boolean);
-
-    const filtered = tokens.length > 0
-      ? records.filter(r => sqlLikeMatch(r, tokens, profiles))
-      : records;
-
-    $('historyCount').textContent = records.length;
+  const HISTORY_PAGE = 100;
+  let historyLimit = HISTORY_PAGE, historyLimitFor = null;
+  function historyLtvMap(records){
     const ltvMap = {};
     records.forEach(x => { if (!x.customerId) return; const m = ltvMap[x.customerId] || (ltvMap[x.customerId] = { visits: 0, spend: 0 }); m.visits++; m.spend += window.PhoneFixPayments ? PhoneFixPayments.paid(x) : (x.isPaid ? parseFloat(x.totalAmount || x.price) || 0 : 0); });
-    const body = $('historyBody');
-    const mobileList = $('historyMobileList');
-    body.innerHTML = '';
-    mobileList.innerHTML = '';
+    return ltvMap;
+  }
+  // Redraw only this ticket's row and card (Paid / Delivered ticks). Falls back to a full redraw.
+  function refreshHistoryRow(id){
+    const records = getRecords();
+    const r = records.find(x => x && x.id === id);
+    const sel = '[data-row-id="' + cssEsc(id) + '"]';
+    const oldTr = $('historyBody').querySelector(sel), oldCard = $('historyMobileList').querySelector(sel);
+    if (!r) { renderHistory($('searchHistory').value); return; }
+    clearTimeout(refreshHistoryRow._t);
+    refreshHistoryRow._t = setTimeout(renderNotDelivered, 0);
+    if (!oldTr || !oldCard) return; // not on the current page of the list: nothing visible to redraw
+    const els = historyRowEls(r, historyLtvMap(records));
+    oldTr.replaceWith(els.tr);
+    oldCard.replaceWith(els.card);
+  }
+  // One listener per list instead of one per row.
+  function historyListClick(e){
+    const t = e.target.closest('button');
+    if (!t || !this.contains(t)) return;
+    if (t.classList.contains('reprintBtn')) reprintTicket(t.dataset.id);
+    else if (t.classList.contains('editBtn') || t.classList.contains('rateBtn')) openHistoryModal('edit', t.dataset.id);
+    else if (t.classList.contains('profileBtn')) openProfileModal(t.dataset.cust);
+    else if (t.classList.contains('delBtn')) deleteTicket(t.dataset.id);
+  }
+  function historyListChange(e){
+    const t = e.target;
+    if (t.classList.contains('deliver-toggle')) toggleDelivered(t.dataset.id, t.checked);
+    else if (t.classList.contains('paid-toggle')) togglePaid(t.dataset.id, t.checked);
+  }
+  ['historyBody', 'historyMobileList'].forEach(id => {
+    $(id).addEventListener('click', historyListClick);
+    $(id).addEventListener('change', historyListChange);
+  });
+  if ($('historyMore')) $('historyMore').addEventListener('click', () => { historyLimit += HISTORY_PAGE; renderHistory($('searchHistory').value); });
 
-    $('emptyState').style.display = filtered.length === 0 ? 'block' : 'none';
-    const emptyMsg = $('emptyState').querySelector('p');
-    if (emptyMsg) emptyMsg.textContent = tokens.length > 0 ? 'No matches for this search' : 'No repairs logged yet — saved intakes will appear here.';
-
-    filtered.forEach(r => {
+  // One ticket's desktop row and phone card.
+  function historyRowEls(r, ltvMap){
       const isPaid = r.isPaid;
       const rating = r.rating || 0;
       const reviewText = r.reviewText || '';
@@ -843,6 +881,7 @@
       const dispTotal = r.totalFormatted || r.priceFormatted || '$0.00';
 
       const tr = document.createElement('tr');
+      tr.dataset.rowId = r.id;
       tr.innerHTML = `
         <td class="col-status">
           <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
@@ -881,10 +920,10 @@
           ${intakeTimeHtml}
         </td>
       `;
-      body.appendChild(tr);
 
       const card = document.createElement('div');
       card.className = 'mob-card';
+      card.dataset.rowId = r.id;
       card.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;">
           <div>
@@ -928,16 +967,43 @@
           </div>
         </div>
       `;
-      mobileList.appendChild(card);
-    });
+      return { tr, card };
+  }
 
-    document.querySelectorAll('.deliver-toggle').forEach(chk => chk.addEventListener('change', (e) => toggleDelivered(e.target.dataset.id, e.target.checked)));
-    document.querySelectorAll('.paid-toggle').forEach(chk => chk.addEventListener('change', (e) => togglePaid(e.target.dataset.id, e.target.checked)));
-    document.querySelectorAll('.reprintBtn').forEach(btn => btn.addEventListener('click', () => reprintTicket(btn.dataset.id)));
-    document.querySelectorAll('.editBtn').forEach(btn => btn.addEventListener('click', () => openHistoryModal('edit', btn.dataset.id)));
-    document.querySelectorAll('.rateBtn').forEach(btn => btn.addEventListener('click', () => openHistoryModal('edit', btn.dataset.id)));
-    document.querySelectorAll('.profileBtn').forEach(btn => btn.addEventListener('click', () => openProfileModal(btn.dataset.cust)));
-    document.querySelectorAll('.delBtn').forEach(btn => btn.addEventListener('click', () => deleteTicket(btn.dataset.id)));
+  function renderHistory(filter){
+    const records = getRecords().slice().sort((a,b) => b.createdAt - a.createdAt);
+    const profiles = getProfiles();
+    const q = (filter || '').trim().toLowerCase();
+    const tokens = q.split(/\s+/).filter(Boolean);
+
+    const filtered = tokens.length > 0
+      ? records.filter(r => sqlLikeMatch(r, tokens, profiles))
+      : records;
+
+    $('historyCount').textContent = records.length;
+    const ltvMap = historyLtvMap(records);
+    if (filter !== historyLimitFor) { historyLimitFor = filter; historyLimit = HISTORY_PAGE; }
+    const shown = filtered.slice(0, historyLimit);
+    const body = $('historyBody');
+    const mobileList = $('historyMobileList');
+    body.innerHTML = '';
+    mobileList.innerHTML = '';
+
+    $('emptyState').style.display = filtered.length === 0 ? 'block' : 'none';
+    const emptyMsg = $('emptyState').querySelector('p');
+    if (emptyMsg) emptyMsg.textContent = tokens.length > 0 ? 'No matches for this search' : 'No repairs logged yet — saved intakes will appear here.';
+
+    shown.forEach(r => {
+      const els = historyRowEls(r, ltvMap);
+      body.appendChild(els.tr);
+      mobileList.appendChild(els.card);
+    });
+    const more = $('historyMore');
+    if (more) {
+      const left = filtered.length - shown.length;
+      more.hidden = left <= 0;
+      more.textContent = left > 0 ? `Show ${Math.min(left, HISTORY_PAGE)} more · ${left} not shown` : '';
+    }
 
     renderNotDelivered();
   }
@@ -1965,7 +2031,8 @@
   }
   refreshModelSuggestions();
   $('deviceModel')?.addEventListener('focus', refreshModelSuggestions);
-  window.addEventListener('pf:data', ()=>{refreshTechSuggestions();refreshModelSuggestions();});
+  // Debounced: a Paid/Delivered tick should not wait for every ticket to be re-scanned.
+  let _sugT; window.addEventListener('pf:data', ()=>{ clearTimeout(_sugT); _sugT = setTimeout(()=>{refreshTechSuggestions();refreshModelSuggestions();}, 400); });
 
   // ============ QUEUE BOARD ============
   // Record fields (all optional): queueSerial (n), queueDay (YYYYMMDD), queueStatus (queued|progress|ready),

@@ -106,3 +106,15 @@ Branch `fix/checkin-price-and-speed`. Goes live only after a Vercel preview is a
 Checks:
 - Node tests: apps-script 4/4, commerce 6/6, operations-sheet 2/2, operations 4/4, public-checkin 1/1, save-print-database 1/1, sync 7/7, workspace 46/47 (known deliverables failure), new checkin-no-repair-list 2/2.
 - Check-in page in headless Chrome at 390 px (preview mode): submits, no script errors, no request to the repair list, old cache cleared.
+
+## 2026-12-18 — Fast Paid / Delivered ticks (D025)
+
+Branch `fix/fast-checkboxes`. Goes live only after a Vercel preview is approved.
+
+- **Ticks are fast again:** a Paid or Delivered tick in Repair history (and the Paid tick on queue cards) no longer redraws every ticket or re-reads all tickets per row. Measured in the test browser: 300 tickets 870 ms → 19 ms; 1,500 tickets several minutes → 28 ms. In Chrome: about 2 ms.
+- **Repair history pages:** newest 100 shown, "Show more" adds 100. Search still finds every ticket.
+- **Asset versions:** legacy modules and `workspace.js` → `20261218a`, `legacy.css` → `20261218a`.
+
+Checks:
+- Node tests: all suites pass; workspace 47/48 (known deliverables failure). New test: a tick redraws only that ticket, both lists save, Show more pages, repeat badge still shown, no-permission tick refused.
+- Headless Chrome at 1280 px and 390 px (sample workspace): Show more button centered, no page-level horizontal scroll.
