@@ -230,3 +230,14 @@ Owner request (2026-12-19). Owner chose: tickets and labels keep printing only t
 - Self check-in: `database/checkin-email.sql` lets the server accept phone, email or both, stores email lowercase, and limits check-ins to 5 a day per phone and per email. Phone-only check-ins work exactly as before. The migration must be run before this site change goes live, or email-only check-ins are refused.
 - Google Sheet: `apps-script/Repairs-Code.gs` writes the email to column AA (header "Email") and keeps it when a later update has none. It must be pasted into the Repairs script and deployed as a new version.
 - No emails are sent. Old Records and customer flags stay keyed by phone.
+
+## D034 — Customers track their repair at /track
+
+Customers asked "is it ready?" by phone. Email needs a sending account and domain the store doesn't have, so customers check status themselves.
+
+- Page `site/track/` (reachable at `/track`). The customer enters the ticket number and the phone number or email on that ticket. A link with `?t=<ticket>` fills in the ticket number.
+- Shows: ticket, device, a 4-step progress bar (Checked in → Fixing → Ready → Picked up), estimated ready-by while in the shop, store address and phone when ready, and the total with balance due or "Paid in full" (owner: yes). Total is with tax, the amount the customer pays.
+- Never shows the passcode, notes, technician, name or contact details. The contact typed in is never stored in the browser.
+- Server lookup `public.pf_track_repair` (`database/track-repair.sql`), callable without signing in. A ticket number alone returns nothing; wrong contact, unknown ticket and deleted ticket all get the same message. 8 failed tries per ticket per hour, then a wait; 300 lookups a minute across the store. Pending self check-ins not yet imported show as Checked in.
+- Self check-in confirmation gets a "Track your repair status" box linking to `/track/?t=<ticket>`.
+- Printed tickets and labels are unchanged (owner: leave printing as it is).

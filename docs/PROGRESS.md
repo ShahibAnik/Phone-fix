@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-12-19 — Track your repair page (D034)
+
+Branch `feature/track-page`. Not merged or deployed. Needs `database/track-repair.sql` run first.
+
+- New `/track` page: ticket number plus phone or email shows status steps, ready-by, pickup details and balance due. Self check-in confirmation links to it with the ticket filled in. Printing unchanged.
+- Checked: new page test (link fills ticket, validation, request body, fixing/ready/picked-up views, paid in full, refusal, nothing stored, no provider name on screen, preview sends nothing); new database test (phone/email match, only status fields returned, pending check-in, deleted ticket refused, same refusal for every miss, 8-try lock per ticket, anon can call but not read attempts, safe to run twice); full suites; screenshots at 1280 px and 390 px, no horizontal scroll. Day theme only.
+
 ## 2026-12-19 — Phone or email at intake and self check-in (D032)
 
 Branch `feature/email-intake`. Not merged or deployed. Needs `database/checkin-email.sql` run first, and `apps-script/Repairs-Code.gs` pasted and redeployed for the Sheet column.
