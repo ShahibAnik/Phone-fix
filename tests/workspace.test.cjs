@@ -254,3 +254,32 @@ test('repair history rows and cards have one Copy today button that fills the fo
  const recs=JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));assert.equal(recs.length,2);assert.equal(recs[1].name,'History Copy');assert.equal(recs[1].code,'');assert.equal(recs[1].isPaid,false);assert.equal(prints,1);
  assert.deepEqual(errors,[]);
 }finally{dom.window.close();}});
+test('history stars: one click rates and redraws only that row, Rate opens the small review box, viewers cannot rate',async()=>{const{dom,w,errors}=await boot();try{const d=w.document,now=Date.now();
+ const recs=[{id:'FIX-20261201-0001',customerId:'CUST-8001',name:'Star One',phone:'(215) 555-0181',device:'iPhone 12',totalAmount:108,totalFormatted:'$108.00',price:108,isPaid:true,isDelivered:true,rating:0,reviewText:'',createdAt:now-3600000,dateDisplay:'x'},{id:'FIX-20261201-0002',customerId:'CUST-8002',name:'Star Two',phone:'(215) 555-0182',device:'iPhone 14',totalAmount:108,totalFormatted:'$108.00',price:108,isPaid:true,isDelivered:true,rating:5,reviewText:'good customer',createdAt:now-7200000,dateDisplay:'x'}];
+ w.localStorage.setItem('phoneRepairIntakes',JSON.stringify(recs));w.PhoneFixWorkspace.navigate('history');await tick();
+ const sh=d.getElementById('searchHistory');sh.value='Star';sh.dispatchEvent(new w.Event('input'));await new Promise(r=>setTimeout(r,250));
+ const row=id=>d.querySelector('#historyBody tr[data-row-id="'+id+'"]');
+ assert.doesNotMatch(row('FIX-20261201-0001').textContent,/Not rated/);assert.equal(row('FIX-20261201-0001').querySelectorAll('.rate-star').length,5);assert.equal(row('FIX-20261201-0001').querySelectorAll('.rate-star.on').length,0);
+ assert.equal(row('FIX-20261201-0002').querySelectorAll('.rate-star.on').length,5);assert.match(row('FIX-20261201-0002').textContent,/good customer/);
+ const other=row('FIX-20261201-0002');
+ row('FIX-20261201-0001').querySelector('[data-rate="4"]').dispatchEvent(new w.MouseEvent('mouseover',{bubbles:true}));assert.equal(row('FIX-20261201-0001').querySelector('.rate-hint').textContent,'Very good');
+ row('FIX-20261201-0001').querySelector('[data-rate="4"]').click();await tick();
+ let saved=JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));assert.equal(saved[0].rating,4);assert.equal(saved[1].rating,5);
+ assert.equal(row('FIX-20261201-0001').querySelectorAll('.rate-star.on').length,4);assert.equal(row('FIX-20261201-0002'),other,'other rows are not redrawn');
+ assert.equal(d.querySelectorAll('.mob-card[data-row-id="FIX-20261201-0001"] .rate-star.on').length,4,'phone card updated too');
+ row('FIX-20261201-0002').querySelector('[data-rate="3"]').click();await tick();assert.equal(JSON.parse(w.localStorage.getItem('phoneRepairIntakes'))[1].rating,3,'already-rated ticket can be changed');
+ // Rate button opens the small review box, not the full edit form
+ row('FIX-20261201-0001').querySelector('.rateBtn').click();await tick();
+ assert.equal(d.getElementById('rateBoxOverlay').style.display,'flex');assert.notEqual(d.getElementById('historyModalOverlay').style.display,'flex');
+ assert.match(d.getElementById('rateBoxSub').textContent,/FIX-20261201-0001 · Star One · iPhone 12/);assert.equal(d.querySelectorAll('#rateBoxStars .rate-star.on').length,4);
+ d.querySelector('#rateBoxStars [data-rate="5"]').click();d.getElementById('rateBoxText').value='  Fast and friendly  ';
+ d.getElementById('rateBoxForm').dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true}));await tick();
+ saved=JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));assert.equal(saved[0].rating,5);assert.equal(saved[0].reviewText,'Fast and friendly');assert.equal(d.getElementById('rateBoxOverlay').style.display,'none');assert.match(row('FIX-20261201-0001').textContent,/Fast and friendly/);
+ row('FIX-20261201-0001').querySelector('.rateBtn').click();await tick();d.getElementById('rateBoxClear').click();d.getElementById('rateBoxText').value='';d.getElementById('rateBoxForm').dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true}));await tick();
+ saved=JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));assert.equal(saved[0].rating,0);assert.equal(saved[0].reviewText,'');
+ // a viewer without repair_edit sees stars but cannot rate
+ w.PhoneFixAccess.setPreview({role:'employee',email:'fixture@example.invalid',permissions:['repair_view','customer_history_view']});await tick();
+ sh.dispatchEvent(new w.Event('input'));await new Promise(r=>setTimeout(r,250));
+ assert.equal(row('FIX-20261201-0001').querySelectorAll('.rate-star').length,0);assert.match(row('FIX-20261201-0001').textContent,/Not rated/);assert.equal(row('FIX-20261201-0002').querySelectorAll('.stars .star-fill').length,3);
+ assert.deepEqual(errors,[]);
+}finally{dom.window.close();}});

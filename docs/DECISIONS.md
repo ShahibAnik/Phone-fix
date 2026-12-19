@@ -209,3 +209,12 @@ Owner request (2026-12-18): a returning customer should not need their name, pho
 - Copied: customer ID, name, phone, device, price before tax, tax setting, technician, notes, warranty days.
 - Never copied: device passcode, payments (starts as Due), delivery, rating and review, parts used, priority and ready-by override. The old ticket is not changed.
 - The 30-day repeat-repair warning still shows. Both buttons need `repair_create` (hidden and blocked otherwise).
+
+## D031 — Rate from the Review column, written review in a small box
+
+Owner request (2026-12-19, with a sketch). Owner chose: clicking stars may change an existing rating; the Rate button opens a small review box.
+
+- Repair history (desktop rows and phone cards) shows 5 stars for every ticket instead of "Not rated". Hover lights the stars up to the pointer, like Google reviews, with a word under them (Poor … Excellent). One click saves the rating; only that row redraws and the change syncs like other ticket edits. Tap works on phones; arrow keys and Enter work from the keyboard.
+- **Rate** opens a small "Customer review" box (stars, written review up to 500 characters, Clear rating, Save) instead of the full edit form. **Edit** still opens the full form.
+- Rating needs `repair_edit` (same as Rate and Edit before). Others see read-only stars, or "Not rated".
+- The Review column is 1% wider (Device gives 1%) so the stars fit on one line.
