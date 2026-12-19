@@ -10,7 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" integrity="sha384-tOUygabpHGzWXpKv3qJM5f9tSgU6p5f4ooCayrNDwzm3/3/CDMzgHMLQZiMMGghV" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/legacy.css?v=20261219h">
+<link rel="stylesheet" href="/assets/legacy.css?v=20261219i">
 
 <link rel="stylesheet" href="/assets/workspace.css?v=20261128b"><link rel="stylesheet" href="/assets/old-records.css?v=20261216b"><link rel="stylesheet" href="/assets/orange.css?v=20261026a"><link rel="stylesheet" href="/assets/access.css?v=20261026a"><link rel="stylesheet" href="/assets/operations.css?v=20261124a"><link rel="stylesheet" href="/assets/receipt-mark.css?v=20261128b"><link rel="stylesheet" href="/assets/loaders.css?v=20261128a"></head>
 <body class="paper-grain pf-locked">
@@ -146,11 +146,18 @@
           <div class="field-row cols-2">
             <div>
               <label class="field-label" for="custPhone">Phone number</label>
-              <input id="custPhone" required type="tel" inputmode="numeric" maxlength="14" placeholder="(555) 000-0000" class="field-input mono">
+              <input id="custPhone" type="tel" inputmode="numeric" maxlength="14" placeholder="(555) 000-0000" class="field-input mono" aria-describedby="contactRule">
             </div>
             <div>
               <label class="field-label" for="custName">Customer full name</label>
               <input id="custName" required type="text" placeholder="John Doe" class="field-input">
+            </div>
+          </div>
+          <div class="field-row">
+            <div>
+              <label class="field-label" for="custEmail">Email</label>
+              <input id="custEmail" type="email" inputmode="email" maxlength="254" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@example.com" class="field-input" aria-describedby="contactRule">
+              <p id="contactRule" class="contact-rule">Phone or email · one is required. Both is fine.</p>
             </div>
           </div>
 
@@ -809,6 +816,7 @@
         <div>
           <span style="font-size:0.7rem;color:var(--ink-soft);font-weight:600;">Active Contact</span>
           <div id="profCustPhone" class="mono" style="font-size:0.9rem;font-weight:700;margin-top:0.1rem;">—</div>
+          <div id="profCustEmail" class="prof-email" hidden></div>
           <div style="font-size:0.72rem;color:var(--ink-soft);margin-top:0.3rem;">
             <b>LTV:</b> <span id="profCustLTV">$0.00</span> (<span id="profCustVisits">0</span> visits)
           </div>
@@ -897,7 +905,14 @@
         </div>
         <div>
           <label class="field-label" for="hmPhone">Phone number</label>
-          <input id="hmPhone" required type="tel" inputmode="numeric" maxlength="14" placeholder="(555) 000-0000" class="field-input mono">
+          <input id="hmPhone" type="tel" inputmode="numeric" maxlength="14" placeholder="(555) 000-0000" class="field-input mono">
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label class="field-label" for="hmEmail">Email</label>
+          <input id="hmEmail" type="email" inputmode="email" maxlength="254" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@example.com" class="field-input">
+          <p class="contact-rule">Phone or email · one is required. Both is fine.</p>
         </div>
       </div>
 
@@ -1240,5 +1255,5 @@
 
 
 
-<script src="/assets/loaders.js?v=20261128a"></script><script src="/assets/receipt-mark.js?v=20261128b"></script><script src="/assets/payments.js?v=20261128b"></script><script src="/assets/access.js?v=20261112a"></script><script src="/assets/permissions.js?v=20261219b"></script><script src="/assets/team.js?v=20261124a"></script><script src="/assets/identity.js?v=20261124a"></script><script src="/assets/sync.js?v=20261112a"></script><script src="/assets/manager.js?v=20261128a"></script><script src="/assets/operations-core.js?v=20261112a"></script><script src="/assets/operations.js?v=20261128a"></script><script src="/assets/commerce.js?v=20261128a"></script><script src="/assets/customization.js?v=20261112a"></script><script src="/assets/workspace.js?v=20261219f"></script><script src="/assets/auth.js?v=20261128a"></script><script src="/assets/old-records.js?v=20261216b"></script><script src="/assets/model-names.js?v=20261218a"></script><script src="/assets/model-stats.js?v=20261218d"></script></body>
+<script src="/assets/loaders.js?v=20261128a"></script><script src="/assets/receipt-mark.js?v=20261128b"></script><script src="/assets/payments.js?v=20261128b"></script><script src="/assets/access.js?v=20261112a"></script><script src="/assets/permissions.js?v=20261219b"></script><script src="/assets/team.js?v=20261124a"></script><script src="/assets/identity.js?v=20261124a"></script><script src="/assets/sync.js?v=20261112a"></script><script src="/assets/manager.js?v=20261128a"></script><script src="/assets/operations-core.js?v=20261112a"></script><script src="/assets/operations.js?v=20261128a"></script><script src="/assets/commerce.js?v=20261128a"></script><script src="/assets/customization.js?v=20261112a"></script><script src="/assets/workspace.js?v=20261219g"></script><script src="/assets/auth.js?v=20261128a"></script><script src="/assets/old-records.js?v=20261216b"></script><script src="/assets/model-names.js?v=20261218a"></script><script src="/assets/model-stats.js?v=20261218d"></script></body>
 </html>

@@ -25,7 +25,7 @@
   label.flabel{ display:block; font-size:0.78rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--ink-soft); margin:1rem 0 0.35rem; }
   label.flabel:first-of-type{ margin-top:0.2rem; }
   .opt{ text-transform:none; letter-spacing:0; font-weight:500; color:#9C9585; }
-  input[type=text], input[type=tel], textarea{
+  input[type=text], input[type=tel], input[type=email], textarea{
     width:100%; font-size:1.05rem; padding:0.75rem 0.8rem; border:1.5px solid var(--line);
     border-radius:10px; background:#FFFDF8; color:var(--ink); outline:none; font-family:inherit;
   }
@@ -47,6 +47,12 @@
     font-size:1.1rem; font-weight:800; padding:0.95rem; cursor:pointer; font-family:inherit;
   }
   .submit:disabled{ opacity:0.55; cursor:wait; }
+  .contact-set{ border:0; padding:0; margin:0; min-width:0; }
+  legend.contact-legend{ display:block; padding:0; font-size:0.78rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--ink-soft); margin:1rem 0 0.2rem; }
+  .contact-req{ letter-spacing:0; }
+  .contact-req{ color:var(--red); font-size:0.7rem; font-weight:900; }
+  .contact-hint{ font-size:0.78rem; color:var(--ink-soft); margin:0 0 0.2rem; }
+  label.flabel.contact-sub{ margin-top:0.55rem; font-size:0.72rem; }
   .fineprint{ font-size:0.75rem; color:#9C9585; text-align:center; margin-top:0.8rem; }
   .hp{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
   /* priority option */
@@ -90,8 +96,14 @@
       <label class="flabel required-label" for="fName">Your name</label>
       <input class="required-field" type="text" id="fName" required aria-required="true" autocomplete="name" placeholder="Full name" maxlength="80">
 
-      <label class="flabel required-label" for="fPhone">Mobile phone</label>
-      <input class="required-field" type="tel" id="fPhone" required aria-required="true" autocomplete="tel" inputmode="tel" placeholder="(267) 555-0100" maxlength="14">
+      <fieldset class="contact-set" aria-describedby="contactHint">
+        <legend class="flabel contact-legend">Phone or email <span class="contact-req">· one required</span></legend>
+        <p class="contact-hint" id="contactHint">Give us at least one so we can reach you. Both is fine.</p>
+        <label class="flabel contact-sub" for="fPhone">Mobile phone</label>
+        <input class="required-field" type="tel" id="fPhone" autocomplete="tel" inputmode="tel" placeholder="(267) 555-0100" maxlength="14">
+        <label class="flabel contact-sub" for="fEmail">Email</label>
+        <input class="required-field" type="email" id="fEmail" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254" autocapitalize="off" spellcheck="false">
+      </fieldset>
 
       <label class="flabel required-label" for="fDevice">Device model</label>
       <input class="required-field" type="text" id="fDevice" required aria-required="true" placeholder="e.g. iPhone 13, Galaxy S23, iPad 10" maxlength="80">
@@ -296,12 +308,15 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
     var name = $('fName').value.trim();
     var phoneRaw = $('fPhone').value;
     var phone = cleanPhone(phoneRaw);
+    var email = String($('fEmail').value || '').trim().toLowerCase();
     var device = $('fDevice').value.trim();
     var details = $('fDetails').value.trim();
     var code = $('fCode').value.trim();
 
     if (name.length < 2) return showErr('Please enter your name.');
-    if (phone.length !== 10) return showErr('Please enter a 10-digit mobile number so we can reach you.');
+    if (!phone && !email) return showErr('Please enter your phone number or your email so we can reach you.');
+    if (phone && phone.length !== 10) return showErr('Please enter a 10-digit mobile number, or leave it empty and use your email.');
+    if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return showErr('Please check your email address (for example name@gmail.com).');
     if (device.length < 2) return showErr('Please enter your device model (e.g. iPhone 13).');
     if (!code) return showErr('Please enter the device passcode so the technician can test the repair.');
     if (!issues.length && !details) return showErr('Please tap what\'s wrong with the device, or write a short note.');
@@ -331,6 +346,7 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
     function reserveTicket(arr, t){
       var notes = issues.join(', ');if(details)notes=notes?notes+' — '+details:details;
       var fields={name:name,phone:phone,device:device,code:code,notes:notes,priority:prioOn};
+      if(email)fields.email=email;
       var input=JSON.stringify(fields);
       if(input!==submissionInput){submissionInput=input;submissionId=crypto.randomUUID();}
       if(IS_PREVIEW)return Promise.resolve('FIX-'+t.stamp+'-DEMO');

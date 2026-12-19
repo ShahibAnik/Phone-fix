@@ -6,3 +6,13 @@ test('public form submits validated fields to dedicated endpoint and retries wit
  const submissions=calls.filter(c=>c.url.includes('pf_public_checkin_submit'));assert.equal(submissions.length,2);assert.equal(JSON.parse(submissions[0].opts.body).payload.requestId,JSON.parse(submissions[1].opts.body).payload.requestId);assert.ok(w.document.body.textContent.includes('FIX-20261113-10001'));assert.equal(calls.some(c=>c.url.includes('pf_reserve_')),false);assert.equal(calls.some(c=>c.url.includes('script.google.com')&&c.opts?.method==='POST'),false);
  }finally{dom.window.close();}
 });
+test('public form accepts email only, refuses neither, and sends the email in lowercase',async()=>{
+ const calls=[];const dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../site/intake/index.html'),'utf8'),{url:'https://phone-fix-site.vercel.app/intake',runScripts:'dangerously',virtualConsole:new VirtualConsole(),beforeParse(w){Object.defineProperty(w,'crypto',{value:webcrypto});w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};w.fetch=async(url,opts)=>{calls.push({url,opts});if(url.includes('pf_public_checkin_submit'))return {ok:true,json:async()=>({id:'FIX-20261219-10002'})};return {ok:true,json:async()=>[]};};}});
+ try{const w=dom.window,d=w.document;for(const[id,v]of Object.entries({fName:'Mail fixture',fDevice:'Test phone',fCode:'1234',fDetails:'Broken screen'}))d.getElementById(id).value=v;
+ const submit=async()=>{d.getElementById('checkinForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,50));};
+ await submit();assert.match(d.getElementById('formErr').textContent,/phone number or your email/);
+ d.getElementById('fEmail').value='not-an-email';await submit();assert.match(d.getElementById('formErr').textContent,/check your email/);
+ d.getElementById('fEmail').value=' Mail.Fixture@Example.invalid ';await submit();
+ const sent=calls.filter(c=>c.url.includes('pf_public_checkin_submit'));assert.equal(sent.length,1);const p=JSON.parse(sent[0].opts.body).payload;assert.equal(p.email,'mail.fixture@example.invalid');assert.equal(p.phone,'');assert.ok(d.body.textContent.includes('FIX-20261219-10002'));
+ }finally{dom.window.close();}
+});

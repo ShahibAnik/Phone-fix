@@ -10,7 +10,7 @@
 
   const form = $('intakeForm');
   const fields = {
-    name: $('custName'), phone: $('custPhone'), device: $('deviceModel'),
+    name: $('custName'), phone: $('custPhone'), email: $('custEmail'), device: $('deviceModel'),
     code: $('devicePasscode'), price: $('repairPrice'), taxToggle: $('taxToggle'),
     isPaid: $('paymentStatus'), fixedBy: $('fixedBy'), notes: $('repairNotes'),
     boundCustId: $('boundCustomerId')
@@ -25,6 +25,20 @@
   function niceDate(d){ return d.toLocaleDateString(undefined,{ month:'short', day:'2-digit', year:'numeric' }); }
   function niceTime(d){ return d.toLocaleTimeString(undefined,{ hour:'2-digit', minute:'2-digit' }); }
   function formatMoney(val){ const num = parseFloat(val); return isNaN(num) ? '$0.00' : `$${num.toFixed(2)}`; }
+  /* ---- Phone or email (D032): either one is required, both is fine ---- */
+  function cleanEmail(v){ return String(v == null ? '' : v).trim().toLowerCase(); }
+  function validEmail(v){ v = cleanEmail(v); return v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  // Sets the browser validity message on the phone/email inputs; returns true when the pair is acceptable.
+  function contactValidity(phoneEl, emailEl){
+    const digits = String(phoneEl.value || '').replace(/\D/g, ''), email = cleanEmail(emailEl.value);
+    let phoneMsg = '', emailMsg = '';
+    if (!digits && !email) phoneMsg = 'Enter a phone number or an email.';
+    else if (digits && digits.length < 10) phoneMsg = 'Enter a 10-digit phone number, or leave it empty and use the email.';
+    if (email && !validEmail(email)) emailMsg = 'Check the email address (for example name@gmail.com).';
+    phoneEl.setCustomValidity(phoneMsg); emailEl.setCustomValidity(emailMsg);
+    return !phoneMsg && !emailMsg;
+  }
+  function contactText(r){ return (r && (r.phone || r.email)) || ''; }
 
   function calculatePricing(rawSubtotal, applyTax){
     const sub = Math.max(0, parseFloat(rawSubtotal) || 0);
@@ -117,7 +131,7 @@
   }
   function repairBody(rec, deleted){
     var now = new Date();
-    var body = { recordType:'repair', ticketId: rec.id, customerName: rec.name, phone: rec.phone,
+    var body = { recordType:'repair', ticketId: rec.id, customerName: rec.name, phone: rec.phone, email: rec.email || '',
       deviceModel: rec.device, passcode: rec.code, price: rec.price, priceFormatted: rec.priceFormatted,
       paymentStatus: window.PhoneFixPayments ? PhoneFixPayments.sheetStatus(rec) : (rec.isPaid ? 'PAID' : 'DUE'), fixedBy: rec.fixedBy, notes: rec.notes,
       dateTime: rec.dateDisplay, createdAtMs: rec.createdAt, status: repairStatusFor(rec),
@@ -176,21 +190,23 @@
     var map = {};
     getRecords().forEach(function(r){
       if (!r || typeof r !== 'object') return;
-      var cp = cleanPhone(r.phone), dm = normModel_(r.device);
-      if (cp.length < 10 || !dm) return;
-      (map[cp + '|' + dm] || (map[cp + '|' + dm] = [])).push(r);
+      var cp = cleanPhone(r.phone), em = cleanEmail(r.email), dm = normModel_(r.device);
+      if (!dm) return;
+      if (cp.length >= 10) (map[cp + '|' + dm] || (map[cp + '|' + dm] = [])).push(r);
+      if (em) (map['@' + em + '|' + dm] || (map['@' + em + '|' + dm] = [])).push(r);
     });
     repeatIndex_ = map;
     // Valid for this task only; a later task sees fresh storage even if a write skipped the events above.
     setTimeout(dropRepeatIndex, 0);
     return map;
   }
-  function findRepeat(phoneRaw, deviceRaw, beforeTs, excludeId){
-    var cp = cleanPhone(phoneRaw);
+  function findRepeat(phoneRaw, deviceRaw, beforeTs, excludeId, emailRaw){
+    var cp = cleanPhone(phoneRaw), em = cleanEmail(emailRaw);
     var dm = normModel_(deviceRaw);
-    if (cp.length < 10 || !dm) return null;
-    var best = null;
-    (repeatIndex()[cp + '|' + dm] || []).forEach(function(r){
+    if (!dm || (cp.length < 10 && !em)) return null;
+    var best = null, idx = repeatIndex();
+    var pool = (cp.length >= 10 ? (idx[cp + '|' + dm] || []) : []).concat(em ? (idx['@' + em + '|' + dm] || []) : []);
+    pool.forEach(function(r){
       if (r.id === excludeId) return;
       var t = r.createdAt || 0;
       if (!t || t >= beforeTs) return;
@@ -210,7 +226,7 @@
     var box = $('repeatWarn');
     if (!box) return;
     var prev = (typeof fields !== 'undefined' && fields.phone && fields.device)
-      ? findRepeat(fields.phone.value, fields.device.value, Date.now(), null) : null;
+      ? findRepeat(fields.phone.value, fields.device.value, Date.now(), null, fields.email && fields.email.value) : null;
     if (!prev){ box.style.display = 'none'; box.innerHTML = ''; return; }
     box.innerHTML = '⚠️ <b>Repeat issue?</b> This customer had the same model in on ' + escapeHtml(prev.dateDisplay || '')
       + ' — ticket <b>' + escapeHtml(prev.id) + '</b> (' + escapeHtml(repairStatusFor(prev)) + ').'
@@ -359,6 +375,7 @@
           if (has(o.rating)) mapped.rating = Number(o.rating);
           if (has(o.reviewText)) mapped.reviewText = String(o.reviewText);
           if (has(o.intakeAt)) mapped.intakeAt = String(o.intakeAt);
+          if (has(o.email)) mapped.email = cleanEmail(o.email);
           fillMoney(mapped);
           var cur = byId[id];
           if(!cur){ fillMoney(mapped); records.push(mapped); byId[id] = mapped; changed = true; }
@@ -420,8 +437,9 @@
     return { label: '1st Visit', cls: 'ltv-new' };
   }
 
-  function findExistingProfile(phoneRaw, nameRaw){
+  function findExistingProfile(phoneRaw, nameRaw, emailRaw){
     const clPhone = cleanPhone(phoneRaw);
+    const em = validEmail(emailRaw) ? cleanEmail(emailRaw) : '';
     const profiles = getProfiles();
     const records = getRecords();
 
@@ -433,22 +451,29 @@
       }
     }
 
+    if(em){
+      for(const id in profiles){
+        if(cleanEmail(profiles[id].primaryEmail) === em) return profiles[id];
+      }
+    }
+
     const normName = (nameRaw || '').trim().toLowerCase();
-    if(normName.length > 2 && clPhone.length < 10){
+    if(normName.length > 2 && clPhone.length < 10 && !em){
       for(const id in profiles){
         if(profiles[id].primaryName.toLowerCase() === normName) return profiles[id];
       }
     }
 
-    if(clPhone.length >= 10){
-      const matchRec = records.find(r => cleanPhone(r.phone) === clPhone);
+    if(clPhone.length >= 10 || em){
+      const matchRec = records.find(r => (clPhone.length >= 10 && cleanPhone(r.phone) === clPhone) || (em && cleanEmail(r.email) === em));
       if(matchRec){
         if (!matchRec.customerId) return null;
         const newCustId = matchRec.customerId;
         const created = {
           customerId: newCustId,
           primaryName: matchRec.name,
-          primaryPhone: matchRec.phone,
+          primaryPhone: matchRec.phone || '',
+          primaryEmail: cleanEmail(matchRec.email),
           phoneHistory: [],
           changeLog: [{ text: 'Initial intake created', timestamp: matchRec.dateDisplay }]
         };
@@ -464,7 +489,7 @@
   function triggerCustomerLookup(){
     const pVal = fields.phone.value;
     const nVal = fields.name.value;
-    const profile = findExistingProfile(pVal, nVal);
+    const profile = findExistingProfile(pVal, nVal, fields.email.value);
 
     const banner = $('customerMatchBanner');
     if(!profile){
@@ -532,7 +557,7 @@
 
     const typedClPhone = cleanPhone(pVal);
     const primClPhone = cleanPhone(profile.primaryPhone);
-    if(typedClPhone.length >= 10 && typedClPhone !== primClPhone){
+    if(typedClPhone.length >= 10 && primClPhone && typedClPhone !== primClPhone){
       $('phoneChangePrompt').style.display = 'flex';
     } else {
       $('phoneChangePrompt').style.display = 'none';
@@ -697,6 +722,11 @@
     triggerCustomerLookup();
     updatePreview();
   });
+  fields.email.addEventListener('input', () => {
+    fields.phone.setCustomValidity(''); fields.email.setCustomValidity('');
+    if (!fields.email.value.trim() || validEmail(fields.email.value)) triggerCustomerLookup();
+  });
+  fields.phone.addEventListener('input', () => { fields.phone.setCustomValidity(''); fields.email.setCustomValidity(''); });
 
   ['input','change'].forEach(evt => {
     fields.device.addEventListener(evt, updatePreview);
@@ -846,6 +876,8 @@
       record.name,
       cleanPhone(record.phone),
       record.phone,
+      cleanEmail(record.email),
+      cleanEmail(prof.primaryEmail),
       currentProfPhone,
       oldPhones,
       record.device,
@@ -942,7 +974,7 @@
 
       const custLtv = ltvMap[r.customerId] || { visits: 0, spend: 0 };
       const tier = getLtvTier(custLtv.visits, custLtv.spend);
-      const repPrev = findRepeat(r.phone, r.device, r.createdAt || Date.now(), r.id);
+      const repPrev = findRepeat(r.phone, r.device, r.createdAt || Date.now(), r.id, r.email);
       const flagBadges = (r.selfIntake ? ' <span class="badge badge-selfin">📝 Self-intake</span>' : '')
         + (repPrev ? ` <span class="badge badge-repeat" title="Same model in on ${escapeHtml(repPrev.dateDisplay || '')} — ${escapeHtml(repPrev.id)}">↻ Repeat</span>` : '');
       const dispTotal = r.totalFormatted || r.priceFormatted || '$0.00';
@@ -959,7 +991,7 @@
         </td>
         <td class="col-customer">
           <div style="font-weight:600;${nameColor}">${r.customerId ? `<button type="button" class="xlink" data-xlink="dossier" data-cust="${escapeHtml(r.customerId)}" title="Open customer dossier" style="font-weight:600;${nameColor}">${escapeHtml(r.name)}</button>` : escapeHtml(r.name)}</div>
-          <div class="mono" style="font-size:0.72rem;color:#9C9585;">${escapeHtml(r.phone)}</div>
+          <div class="mono" style="font-size:0.72rem;color:#9C9585;">${escapeHtml(r.phone || '')}</div>${r.email ? `<div class="cust-email">${escapeHtml(r.email)}</div>` : ''}
           <span class="badge-ltv ${tier.cls}">${tier.label}</span>${flagBadges}
         </td>
         <td class="col-device" style="color:var(--ink-soft);">${escapeHtml(r.device)}</td>
@@ -1006,7 +1038,7 @@
         <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-top:0.4rem;">
           <div>
             <div style="font-weight:700;font-size:0.88rem;${nameColor}">${r.customerId ? `<button type="button" class="xlink" data-xlink="dossier" data-cust="${escapeHtml(r.customerId)}" title="Open customer dossier" style="font-weight:700;font-size:0.88rem;${nameColor}">${escapeHtml(r.name)}</button>` : escapeHtml(r.name)}</div>
-            <div class="mono" style="font-size:0.72rem;color:#9C9585;">${escapeHtml(r.phone)} · <span style="font-family:'Inter',sans-serif;">${escapeHtml(r.device)}</span></div>
+            <div class="mono" style="font-size:0.72rem;color:#9C9585;">${escapeHtml(contactText(r))} · <span style="font-family:'Inter',sans-serif;">${escapeHtml(r.device)}</span></div>
             <span class="badge-ltv ${tier.cls}">${tier.label}</span>${flagBadges}
           </div>
           <span class="mono" style="font-weight:700;font-size:0.88rem;">${escapeHtml(dispTotal)}</span>
@@ -1138,7 +1170,7 @@
       item.innerHTML = `
         <div class="nd-item-left">
           <button type="button" class="nd-cust-link ndJumpBtn" data-jump="${escapeHtml(r.id)}">${escapeHtml(r.name || 'Unknown')}</button>
-          <button type="button" class="nd-phone-link ndJumpBtn" data-jump="${escapeHtml(r.id)}">${escapeHtml(r.phone || '—')}</button>
+          <button type="button" class="nd-phone-link ndJumpBtn" data-jump="${escapeHtml(r.id)}">${escapeHtml(contactText(r) || '—')}</button>
           <span class="nd-item-device">${escapeHtml(r.device || '—')}</span>
           <span class="nd-item-date">Received ${escapeHtml(r.intakeAt || r.dateDisplay || '—')}</span>
         </div>
@@ -1513,6 +1545,7 @@
   form.addEventListener('submit', async (e) => {
     if(!PhoneFixAccess.can('repair_create')){e.preventDefault();alert('Ticket creation denied: repair creation permission is required.');return;}
     e.preventDefault();
+    contactValidity(fields.phone, fields.email);
     if(!form.reportValidity()) return;
     let intakePayment;
     try { intakePayment = PhoneFixPayments.intake(payMode(), calculatePricing(fields.price.value, fields.taxToggle.checked).total, $('partialAmount').value, payMethod()); }
@@ -1527,6 +1560,7 @@
     const formattedNow = `${niceDate(now)} ${niceTime(now)}`;
     intakeOperation = 'Customer ID reservation';
     const custId = activeCustomerProfile ? activeCustomerProfile.customerId : await reserveStoreCustomerId();
+    const typedEmail = cleanEmail(fields.email.value);
 
     intakeOperation = 'Customer profile save';
     const profiles = getProfiles();
@@ -1535,15 +1569,25 @@
         customerId: custId,
         primaryName: fields.name.value.trim(),
         primaryPhone: fields.phone.value.trim(),
+        primaryEmail: typedEmail,
         phoneHistory: [],
-        changeLog: [{ text: `Profile registered with phone ${fields.phone.value.trim()}`, timestamp: formattedNow }]
+        changeLog: [{ text: fields.phone.value.trim() ? `Profile registered with phone ${fields.phone.value.trim()}` : 'Profile registered with email', timestamp: formattedNow }]
       };
     } else {
       const oldName = profiles[custId].primaryName;
       const newName = fields.name.value.trim();
+      if(!profiles[custId].changeLog) profiles[custId].changeLog = [];
       if(oldName !== newName){
         profiles[custId].primaryName = newName;
         profiles[custId].changeLog.push({ text: `Name updated from ${oldName} to ${newName}`, timestamp: formattedNow });
+      }
+      if(!profiles[custId].primaryPhone && fields.phone.value.trim()){
+        profiles[custId].primaryPhone = fields.phone.value.trim();
+        profiles[custId].changeLog.push({ text: 'Phone added', timestamp: formattedNow });
+      }
+      if(typedEmail && cleanEmail(profiles[custId].primaryEmail) !== typedEmail){
+        profiles[custId].changeLog.push({ text: profiles[custId].primaryEmail ? 'Email changed' : 'Email added', timestamp: formattedNow });
+        profiles[custId].primaryEmail = typedEmail;
       }
     }
     saveProfiles(profiles);
@@ -1560,6 +1604,7 @@
       customerId: custId,
       name: fields.name.value.trim(),
       phone: fields.phone.value.trim(),
+      email: typedEmail,
       device: fields.device.value.trim(),
       code: fields.code.value.trim(),
       subtotal: pricing.subtotal,
@@ -1681,10 +1726,10 @@
     const records = getRecords().slice().sort((a,b) => a.createdAt - b.createdAt);
     if(records.length === 0){ alert('No records to export yet.'); return; }
 
-    const headers = ['Ticket ID','Customer ID','Intake Timestamp','Delivered At','Last Updated','Reprinted At','Customer Name','Phone','Device Model','Subtotal','Tax (8%)','Total Price','Taxable','Payment Status','Fixed By','Rating','Review','Notes'];
+    const headers = ['Ticket ID','Customer ID','Intake Timestamp','Delivered At','Last Updated','Reprinted At','Customer Name','Phone','Email','Device Model','Subtotal','Tax (8%)','Total Price','Taxable','Payment Status','Fixed By','Rating','Review','Notes'];
     const rows = records.map(r => [
       r.id, r.customerId || '', r.intakeAt || r.dateDisplay, r.deliveredAt || '', r.updatedAt || '', r.reprintedAt || '',
-      r.name, r.phone, r.device,
+      r.name, r.phone, r.email || '', r.device,
       r.subtotalFormatted || r.priceFormatted,
       r.taxFormatted || '$0.00',
       r.totalFormatted || r.priceFormatted,
@@ -1712,7 +1757,9 @@
 
     $('profModalCustId').textContent = prof.customerId;
     $('profCustName').textContent = prof.primaryName;
-    $('profCustPhone').textContent = prof.primaryPhone;
+    $('profCustPhone').textContent = prof.primaryPhone || '—';
+    $('profCustEmail').textContent = prof.primaryEmail || '';
+    $('profCustEmail').hidden = !prof.primaryEmail;
     window.PhoneFixOperations?.profile(prof);
 
     const ltv = computeCustomerLTV(custId);
@@ -1835,6 +1882,7 @@
     intakeParts = []; renderIntakeParts();
     $('warrantyPicker').style.display = 'none';
     fields.phone.value = r.phone || '';
+    fields.email.value = r.email || '';
     fields.name.value = r.name || '';
     fields.device.value = r.device || '';
     fields.code.value = '';
@@ -1885,7 +1933,7 @@
   const historyForm = $('historyForm');
   const hm = {
     recordId: $('hmRecordId'), ticketId: $('hmTicketId'), custId:$('hmCustId'),
-    name: $('hmName'), phone:$('hmPhone'), device: $('hmDevice'), code:$('hmCode'),
+    name: $('hmName'), phone:$('hmPhone'), email:$('hmEmail'), device: $('hmDevice'), code:$('hmCode'),
     price: $('hmPrice'), taxToggle: $('hmTaxToggle'), isPaid:$('hmIsPaid'),
     isDelivered: $('hmIsDelivered'), deliveredAt:$('hmDeliveredAt'),
     fixedBy: $('hmFixedBy'), notes: $('hmNotes'), date:$('hmDate'),
@@ -2003,6 +2051,7 @@
       hm.custId.value = record.customerId || '';
       hm.name.value = record.name || '';
       hm.phone.value = record.phone || '';
+      hm.email.value = record.email || '';
       hm.device.value = record.device || '';
       hm.code.value = record.code || '';
       hm.price.value = record.subtotal !== undefined ? record.subtotal : (record.price || '');
@@ -2017,7 +2066,7 @@
       setHmWarranty(record.warrantyDays);
       renderHmPartsUsed();
       setHmRating(record.rating || 0);
-      const repPrevHm = findRepeat(record.phone, record.device, record.createdAt || Date.now(), record.id);
+      const repPrevHm = findRepeat(record.phone, record.device, record.createdAt || Date.now(), record.id, record.email);
       const rl = $('hmRepeatLine');
       if (rl){
         const parts = [];
@@ -2072,6 +2121,7 @@
   historyForm.addEventListener('submit', (e) => {
     if(!PhoneFixAccess.can('history_edit')){e.preventDefault();return;}
     e.preventDefault();
+    contactValidity(hm.phone, hm.email);
     if(!historyForm.reportValidity()) return;
 
     const isEditing = !!hm.recordId.value;
@@ -2085,7 +2135,7 @@
     const profiles = getProfiles();
     if(!profiles[custId]){
       profiles[custId] = {
-        customerId: custId, primaryName: hm.name.value.trim(), primaryPhone: hm.phone.value.trim(),
+        customerId: custId, primaryName: hm.name.value.trim(), primaryPhone: hm.phone.value.trim(), primaryEmail: cleanEmail(hm.email.value),
         phoneHistory: [], changeLog: [{ text: 'Record created via modal', timestamp: formattedNow }]
       };
       saveProfiles(profiles);
@@ -2098,7 +2148,7 @@
       if(idx === -1){ closeHistoryModal(); return; }
       records[idx] = {
         ...records[idx],
-        id: newTicketId, customerId: custId, name: hm.name.value.trim(), phone: hm.phone.value.trim(),
+        id: newTicketId, customerId: custId, name: hm.name.value.trim(), phone: hm.phone.value.trim(), email: cleanEmail(hm.email.value),
         device: hm.device.value.trim(), code: hm.code.value.trim(),
         subtotal: pricing.subtotal,
         subtotalFormatted: pricing.subtotalFormatted,
@@ -2120,7 +2170,7 @@
       };
     } else {
       records.push({
-        id: newTicketId, customerId: custId, name: hm.name.value.trim(), phone: hm.phone.value.trim(),
+        id: newTicketId, customerId: custId, name: hm.name.value.trim(), phone: hm.phone.value.trim(), email: cleanEmail(hm.email.value),
         device: hm.device.value.trim(), code: hm.code.value.trim(),
         subtotal: pricing.subtotal,
         subtotalFormatted: pricing.subtotalFormatted,
@@ -2481,7 +2531,7 @@
     const next = st === 'queued' ? ['Start repair', ''] : (st === 'progress' ? ['Mark ready', 'go-ready'] : ['Delivered \u2713', 'go-deliver']);
     const price = r.totalFormatted || r.priceFormatted || '';
     const name = escapeHtml(r.name || '\u2014');
-    const rep = findRepeat(r.phone, r.device, r.createdAt || now, r.id);
+    const rep = findRepeat(r.phone, r.device, r.createdAt || now, r.id, r.email);
     const badges = (pri ? '<span class="qv-badge prio">PRIORITY</span>' : '')
       + (rep ? `<span class="qv-badge repeat" title="Same model in on ${escapeHtml(rep.dateDisplay || '')} — ${escapeHtml(rep.id)}">↻ REPEAT</span>` : '')
       + (isStamp(r.carriedFrom) ? `<span class="qv-badge leftover">\u21a9 Leftover ${escapeHtml(stampShort(r.carriedFrom))}</span>` : '');
@@ -2497,7 +2547,7 @@
       </div>
       <div class="qv-details"${open ? '' : ' hidden'}>
         <div class="qv-badges"><span class="qv-pill">${Q_LABEL[st]}</span>${badges}</div>
-        <div class="qv-contact"><span class="mono">${escapeHtml(r.phone || '\u2014')}</span>${price ? `<span class="qv-price">${escapeHtml(price)}</span>` : ''}</div>
+        <div class="qv-contact"><span class="mono">${escapeHtml(contactText(r) || '\u2014')}</span>${price ? `<span class="qv-price">${escapeHtml(price)}</span>` : ''}</div>
         <div class="qv-issue${r.notes ? '' : ' empty'}">${r.notes ? escapeHtml(r.notes) : 'No issue noted'}</div>
         <div class="qv-meta">
           ${r.isDelivered ? '<span class="qv-chip ok">Delivered · '+escapeHtml(r.deliveredAt||'')+'</span>' : countdownChip(r, now)}
@@ -2522,7 +2572,7 @@
   // ---- board: self-intake review card ----
   function selfCardHtml(r, now){
     const id = escapeHtml(r.id);
-    const rep = findRepeat(r.phone, r.device, r.createdAt || now, r.id);
+    const rep = findRepeat(r.phone, r.device, r.createdAt || now, r.id, r.email);
     return `<article class="qv-card st-selfin${qPriority(r) ? ' is-priority' : ''}" data-id="${id}">
       <div class="qv-top">
         <div class="qv-serial none" title="No queue number yet">#&ndash;</div>
@@ -2533,7 +2583,7 @@
         <span class="qv-pill selfin">SELF-INTAKE</span>
       </div>
       <div class="qv-badges"><span class="qv-badge selfin">📝 Needs review</span>${qPriority(r) ? '<span class="qv-badge prio">⭐ PRIORITY +$10</span>' : ''}${rep ? '<span class="qv-badge repeat">↻ REPEAT</span>' : ''}</div>
-      <div class="qv-contact"><span class="mono">${escapeHtml(r.phone || '—')}</span><span>Submitted ${escapeHtml(sinceText(r.createdAt || now))}</span></div>
+      <div class="qv-contact"><span class="mono">${escapeHtml(contactText(r) || '—')}</span><span>Submitted ${escapeHtml(sinceText(r.createdAt || now))}</span></div>
       <div class="qv-issue${r.notes ? '' : ' empty'}">${r.notes ? escapeHtml(r.notes) : 'No issue noted'}</div>
       <div class="qv-meta">
         ${r.code ? `<span>Passcode: <b>${escapeHtml(r.code)}</b></span>` : ''}
@@ -2634,7 +2684,7 @@
     $('fpList').innerHTML = list.length ? list.map(r =>
       '<div class="fp-row"><button type="button" class="fp-cust" data-fp-ticket="' + escapeHtml(r.id) + '">' + escapeHtml(r.name || '—') + '</button>'
       + '<div>' + escapeHtml(r.device || '') + '</div>'
-      + '<div class="fp-meta">' + escapeHtml(r.phone || '') + ' · 🔧 ' + escapeHtml(r.fixedBy || '—') + '</div>'
+      + '<div class="fp-meta">' + escapeHtml(contactText(r)) + ' · 🔧 ' + escapeHtml(r.fixedBy || '—') + '</div>'
       + '<div class="fp-meta">Picked up: ' + escapeHtml(r.deliveredAt || '—') + '</div></div>'
     ).join('') : '<div class="fp-empty">No pickups this day.</div>';
   }
@@ -2667,12 +2717,12 @@
     const now = new Date();
     const formattedNow = `${niceDate(now)} ${niceTime(now)}`;
     if (!r.customerId){
-      const prof = findExistingProfile(r.phone, r.name);
+      const prof = findExistingProfile(r.phone, r.name, r.email);
       r.customerId = prof ? prof.customerId : await reserveStoreCustomerId();
     }
     const profiles = getProfiles();
     if (!profiles[r.customerId]){
-      profiles[r.customerId] = { customerId: r.customerId, primaryName: r.name || '', primaryPhone: r.phone || '',
+      profiles[r.customerId] = { customerId: r.customerId, primaryName: r.name || '', primaryPhone: r.phone || '', primaryEmail: cleanEmail(r.email),
         phoneHistory: [], changeLog: [{ text: 'Profile registered from self-intake ' + r.id, timestamp: formattedNow }] };
       saveProfiles(profiles);
     }
@@ -2726,7 +2776,7 @@
     $('rvPrioBanner').style.display = qPriority(r) ? 'block' : 'none';
     $('rvNoPrio').style.display = qPriority(r) ? '' : 'none';
     $('rvInfo').innerHTML =
-      '<div><b>' + escapeHtml(r.name || '—') + '</b> · <span class="mono">' + escapeHtml(r.phone || '—') + '</span></div>'
+      '<div><b>' + escapeHtml(r.name || '—') + '</b> · <span class="mono">' + escapeHtml(contactText(r) || '—') + '</span></div>'
       + '<div>📱 ' + escapeHtml(r.device || '—') + '</div>'
       + '<div>🛠 ' + (r.notes ? escapeHtml(r.notes) : 'No issue noted') + '</div>'
       + (r.code ? '<div>🔑 Passcode: <b>' + escapeHtml(r.code) + '</b></div>' : '')
@@ -2983,10 +3033,10 @@
     const profiles = getProfiles();
     const customers = Object.values(profiles).filter(p =>
       (p.primaryName||'').toLowerCase().includes(q) ||
-      (p.customerId||'').toLowerCase().includes(q) || phoneHit(p.primaryPhone)).slice(0,8);
+      (p.customerId||'').toLowerCase().includes(q) || phoneHit(p.primaryPhone) || cleanEmail(p.primaryEmail).includes(q)).slice(0,8);
     const tickets = recs.filter(r =>
       (r.id||'').toLowerCase().includes(q) || (r.name||'').toLowerCase().includes(q) ||
-      (r.device||'').toLowerCase().includes(q) || phoneHit(r.phone))
+      (r.device||'').toLowerCase().includes(q) || phoneHit(r.phone) || cleanEmail(r.email).includes(q))
       .sort((a,b) => b.createdAt - a.createdAt).slice(0,8);
     let inv = [];
     try{ inv = JSON.parse(localStorage.getItem('phoneRepairInventory') || '[]'); }catch(e){}
@@ -3016,7 +3066,7 @@
         const n = msItems.length - 1;
         return '<button type="button" class="ms-item" data-ms="' + n + '">'
           + '<span class="ms-main"><span class="ms-t">' + msMark(p.primaryName || '—', q) + '</span>'
-          + '<span class="ms-s mono">' + msMark(p.primaryPhone || '', q) + ' · ' + escapeHtml(p.customerId || '') + ' · ' + ltv.visits + ' visits</span></span></button>';
+          + '<span class="ms-s mono">' + msMark(p.primaryPhone || p.primaryEmail || '', q) + ' · ' + escapeHtml(p.customerId || '') + ' · ' + ltv.visits + ' visits</span></span></button>';
       }).join('') + '</div>';
     }
     if(res.tickets.length){
@@ -3070,6 +3120,7 @@
       if(!p) return;
       closeIntakeModal();
       fields.phone.value = p.primaryPhone || '';
+      fields.email.value = p.primaryEmail || '';
       fields.name.value = p.primaryName || '';
       triggerCustomerLookup();
       const card = $('intakeCard');

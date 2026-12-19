@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-12-19 — Phone or email at intake and self check-in (D032)
+
+Branch `feature/email-intake`. Not merged or deployed. Needs `database/checkin-email.sql` run first, and `apps-script/Repairs-Code.gs` pasted and redeployed for the Sheet column.
+
+- Email field on New repair, the Edit form and self check-in; phone or email required, both allowed; matching, search, repeat warning, Copy today, CSV and profile include email. Printing unchanged.
+- Checked: new workspace test (neither / short phone / bad email refused, email-only saves and prints, recognized by email next time, repeat warning by email, both fields, search, edit form); new self check-in page test; new database test (phone, email, both, lowercase, retry, errors, per-email limit, safe to run twice); Apps Script column AA test; full suites; screenshots at 1280 px and 390 px for New repair and self check-in, no horizontal scroll, no page errors. Day theme only.
+
 ## 2026-12-19 — Rate from the Review column, small review box (D031)
 
 Branch `feature/star-rating`. Not merged or deployed. No database change.

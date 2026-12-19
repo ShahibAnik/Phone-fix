@@ -2,9 +2,11 @@
    Keep the Inventory project separate. Existing endpoints and A-Z columns are preserved.
    Team credentials remain in Supabase; never put PIN/recovery hashes in a public Sheet.
    ID rename is refused until a transaction-capable service covers BOTH backends. */
-var SHEET_NAME='Repairs', NCOLS=26;
-var FIELDS=['ticketId','customerName','phone','deviceModel','passcode','price','priceFormatted','paymentStatus','fixedBy','notes','dateTime','createdAtMs','status','statusChangedAt','customerId','subtotal','taxAmount','isTaxable','warrantyDays','queueSerial','queueDay','priority','readyBy','readyByLabel','deliveredDay','rating'];
-var C={statusChangedAt:13,customerId:14,warrantyDays:18};
+var SHEET_NAME='Repairs', NCOLS=27;
+var FIELDS=['ticketId','customerName','phone','deviceModel','passcode','price','priceFormatted','paymentStatus','fixedBy','notes','dateTime','createdAtMs','status','statusChangedAt','customerId','subtotal','taxAmount','isTaxable','warrantyDays','queueSerial','queueDay','priority','readyBy','readyByLabel','deliveredDay','rating','email'];
+var C={statusChangedAt:13,customerId:14,warrantyDays:18,email:26};
+// Column AA holds the customer email (D032). The header is added the first time it is needed.
+function ensureEmailHeader_(sh){if(sh.getLastRow()<1)return;var h=sh.getRange(1,C.email+1);if(!String(h.getValue()||'').trim())h.setValue('Email');}
 function has_(v){return v!=null&&v!=='';}
 function sheet_(){var ss=SpreadsheetApp.getActiveSpreadsheet();return ss.getSheetByName(SHEET_NAME)||ss.insertSheet(SHEET_NAME);}
 function jsonOut_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
@@ -12,7 +14,7 @@ function doPost(e){var lock=LockService.getScriptLock();try{var p=JSON.parse(e.p
 function appendLegacyIntake_(p){var row=[p.id||'',p.name||'',p.phone||'',p.device||'',p.code||'',p.price==null?'':p.price,p.priceFormatted||'',p.isPaid?'PAID':'DUE',p.fixedBy||'',p.notes||'',p.dateDisplay||'',p.createdAt||'','Queued',''];while(row.length<NCOLS)row.push('');sheet_().appendRow(row);}
 function buildRow_(p,status){var row=FIELDS.map(function(f){return has_(p[f])?p[f]:'';});row[12]=status;return row;}
 function epoch_(v){if(v instanceof Date)return v.getTime();var n=Date.parse(String(v||''));return isFinite(n)?n:0;}
-function upsertRepair_(p){var sh=sheet_(),id=String(p.ticketId||'');if(!id)return;var now=new Date(),status=String(p.status||'Queued'),vals=sh.getDataRange().getValues();for(var i=1;i<vals.length;i++){if(String(vals[i][0])!==id)continue;if(p.deleted){sh.deleteRow(i+1);return;}var row=buildRow_(p,status),cur=vals[i];
+function upsertRepair_(p){var sh=sheet_(),id=String(p.ticketId||'');if(!id)return;if(has_(p.email))ensureEmailHeader_(sh);var now=new Date(),status=String(p.status||'Queued'),vals=sh.getDataRange().getValues();for(var i=1;i<vals.length;i++){if(String(vals[i][0])!==id)continue;if(p.deleted){sh.deleteRow(i+1);return;}var row=buildRow_(p,status),cur=vals[i];
  // Compare stored STATUS (M), not stored timestamp (N). Older status updates cannot win.
  var incoming=epoch_(p.statusChangedAt),stored=epoch_(cur[C.statusChangedAt]);
  if(incoming&&stored&&incoming<stored){row[12]=cur[12];row[C.statusChangedAt]=cur[C.statusChangedAt];}else row[C.statusChangedAt]=p.statusChangedAt||(String(cur[12]||'')!==status?now:(cur[C.statusChangedAt]||''));
