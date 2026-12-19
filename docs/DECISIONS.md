@@ -153,3 +153,21 @@ The owner wants to see which phone models are fixed most and least, and for any 
 
 ### Rollback
 Promote the previous production deployment in Vercel. No data or database change.
+
+## D027 — Old Records in the Phone models card
+
+### Why
+The owner wants the Phone models card (D026) to include the old shop's repairs (Old Records, D024), marked as old, with price and details wherever the old row has them.
+
+### How it works
+- Database (`database/legacy-model-stats.sql`, applied separately with approval): two read-only functions over `phonefix_private.legacy_repairs`, for **owner, manager and developer** only (checked on the server):
+  - `pf_legacy_model_stats(p_from)`: per model, the count, the most used spelling and each amount paid with how often and when last. No customer details.
+  - `pf_legacy_model_history(p_key, p_from)`: one model's old repairs, newest first, with date, customer name, model, what was fixed and amount paid. No phone numbers.
+  - Same Aug 2026 cutoff as Old Records; the same model key as the website (lower case, letters and digits only). On a spelling tie, mixed case wins ("iPhone 11").
+- Amounts are used **as typed** (`$`, spaces and commas ignored). The old data doesn't say whether tax was included, so they are not adjusted. Blank or unreadable amounts count as fixed but are left out of prices; the text is still shown in the history.
+- Website: counts and prices include old records. The list shows "· N old", the details say how many old records are included, and old rows in the history carry an **Old** badge (no ticket link). The history shows 100 rows at a time.
+- If the old records can't be loaded (for example, before the database file is applied), the card says so and shows current tickets only.
+- Sample workspace (`?preview=1`) uses fictional old rows.
+
+### Rollback
+Promote the previous production deployment in Vercel. The functions can stay, or drop them: `drop function public.pf_legacy_model_stats(date); drop function public.pf_legacy_model_history(text,date); drop function phonefix_private.can_view_model_stats(); drop function phonefix_private.legacy_model_key(text); drop function phonefix_private.legacy_paid_amount(text);`

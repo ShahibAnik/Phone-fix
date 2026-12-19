@@ -191,9 +191,12 @@ test('history ticks redraw only that ticket, rows share listeners, Show more pag
 test('phone models card: most/least, search + Enter opens details with before-tax prices and history; employees cannot see it',async()=>{const{dom,w}=await boot();try{const d=w.document,now=Date.now(),recs=[];const add=(i,device,sub,days,notes)=>recs.push({id:'PF-M'+i,customerId:'CUST-'+(7000+i),name:'Model '+i,phone:'(215) 555-'+(4000+i),device,subtotal:sub,price:Math.round(sub*108)/100,totalAmount:Math.round(sub*108)/100,isTaxable:true,isPaid:i%2===0,isDelivered:true,notes,createdAt:now-days*86400000,dateDisplay:'x'});
  add(1,'Zeta Phone 9',120,1,'Screen');add(2,'zeta phone 9',120,2,'Screen');add(3,'Zeta Phone 9',90,3,'Battery');add(4,'Omega Tab',200,1,'Glass');w.localStorage.setItem('phoneRepairIntakes',JSON.stringify(recs));
  w.document.getElementById('tabHome').click();await new Promise(r=>setTimeout(r,60));
- const card=d.getElementById('hmModelsCard');assert.equal(card.hidden,false);
- const names=()=>[...d.querySelectorAll('#hmDevices [data-model]')].map(b=>b.textContent);assert.match(names()[0],/Zeta Phone 9.*3 fixed · avg \$110\.00/);
- d.querySelector('#hmModelSort [data-msort=least]').click();assert.match(names()[0],/Omega Tab.*1 fixed/);
+ const card=d.getElementById('hmModelsCard');assert.match(d.getElementById('hmModelsOld').textContent,/Includes Old Records/);assert.equal(card.hidden,false);
+ const names=()=>[...d.querySelectorAll('#hmDevices [data-model]')].map(b=>b.textContent);assert.match(names().find(x=>/Zeta/.test(x)),/Zeta Phone 9.*3 fixed · avg \$110\.00/);assert.match(names()[0],/^1\. (iPhone 11|Zeta Phone 9)/);
+ assert.match(names().join('|'),/LG Stylo 6.*1 fixed · 1 old/,'old-only model listed and marked');
+ d.querySelector('#hmModelSort [data-msort=least]').click();assert.match(names()[0],/Galaxy A14.*1 fixed · 1 old/);assert.match(names().join('|'),/Omega Tab.*1 fixed · avg/);
+ const s0=d.getElementById('hmModelSearch');s0.value='iphone 11';s0.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await new Promise(r=>setTimeout(r,30));
+ const ob=d.getElementById('hmMdBody');assert.match(d.getElementById('hmMdSub').textContent,/includes 3 old records/);assert.equal(ob.querySelectorAll('.hm-md-row.is-old').length,3);assert.match(ob.textContent,/Old.*Jordan.*Screen.*\$85\.00/);assert.match(ob.textContent,/Most common price\$85\.00 × 2/);
  const s=d.getElementById('hmModelSearch');s.value='zeta';s.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
  const det=d.getElementById('hmModelDetail');assert.equal(det.hidden,false);assert.equal(d.getElementById('hmMdTitle').textContent,'Zeta Phone 9');
  const body=d.getElementById('hmMdBody').textContent;assert.match(body,/Times fixed3/);assert.match(body,/Average price\$110\.00/);assert.match(body,/Most common price\$120\.00 × 2/);assert.match(body,/\$90\.00 – \$120\.00/);

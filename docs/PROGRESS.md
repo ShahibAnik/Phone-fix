@@ -130,3 +130,16 @@ Branch `feature/model-stats` (built on `fix/fast-checkboxes`). Goes live only af
 Checks:
 - Node tests: all suites pass; workspace 48/49 (known deliverables failure). New: `model-stats.test.cjs` (before-tax price, grouping, most/least, periods, stats and tie rule) and a workspace test (sort, search + Enter, details, close, employee hidden, manager shown).
 - Headless Chrome at 1280 px and 390 px (sample workspace): no page-level horizontal scroll, no script errors.
+
+## 2026-12-18 — Old Records in the Phone models card (D027)
+
+Same branch `feature/model-stats` (PR #16).
+
+- Phone models now include Old Records (before Aug 2026): "· N old" in the list, old rows marked **Old** in the price history, and old amounts (as typed) counted in the prices.
+- Needs `database/legacy-model-stats.sql` applied (read-only functions, owner/manager/developer only). Until then the card shows current tickets and says old records could not be loaded.
+- **Asset versions:** `model-stats.js` → `20261218b`, `legacy.css` → `20261218c`.
+
+Checks:
+- New `tests/legacy-model-stats-database.test.cjs` (local PostgreSQL): grouping, amount parsing, cutoff, period, no phone numbers, employee/revoked/anonymous refused, safe to re-run.
+- Model stats unit tests 5/5; workspace 48/49 (known deliverables failure); all other suites pass.
+- Headless Chrome at 1280 px and 390 px: old rows and badges shown, no horizontal scroll, no script errors. A simulated missing database function falls back to current tickets.

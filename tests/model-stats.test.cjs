@@ -32,3 +32,15 @@ test('stats: average, most common price (tie goes to most recent), range, unpric
  assert.equal(s.common,100,'120 and 100 both twice; 100 was charged most recently');assert.equal(s.commonN,2);
  assert.deepEqual(s.prices.map(p=>[p.price,p.n]),[[100,2],[120,2],[150,1]]);
 });
+
+test('old records: amounts parsed as typed, summaries merge into current models and count as old',()=>{
+ assert.equal(M.oldPaid('$1,200'),1200);assert.equal(M.oldPaid(' 89.99 '),89.99);assert.equal(M.oldPaid('cash'),null);assert.equal(M.oldPaid(''),null);
+ const old=M.summarizeOld([{date:'2025-01-02',device:'iPhone 11',paid:'90'},{date:'2026-03-09',device:'iphone11',paid:'$70'},{date:'2024-01-01',device:'LG Stylo 6',paid:''},{date:'2024-01-01',device:'',paid:'5'}]);
+ assert.deepEqual(old.map(m=>[m.key,m.name,m.count]).sort(),[['iphone11','iPhone 11',2],['lgstylo6','LG Stylo 6',1]].sort());
+ assert.deepEqual(M.summarizeOld([{date:'2025-01-02',device:'iPhone 11',paid:'90'},{date:'2026-03-09',device:'iPhone 11',paid:'70'}],'2026-01-01')[0].count,1,'period start');
+ const list=M.groupModels([t('IPHONE 11',100,1),t('iPhone 11',100,2)],'all',now,old);
+ const i11=list.find(g=>g.key==='iphone11'),lg=list.find(g=>g.key==='lgstylo6');
+ assert.equal(i11.name,'iPhone 11');assert.equal(i11.count,4);assert.equal(i11.stats.oldCount,2);assert.equal(i11.stats.priced,4);assert.equal(i11.stats.average,90);assert.equal(i11.stats.common,100);assert.equal(i11.stats.min,70);
+ assert.equal(lg.name,'LG Stylo 6');assert.equal(lg.count,1);assert.equal(lg.stats.priced,0);assert.equal(lg.stats.unpriced,1);
+ assert.equal(M.periodFrom('all',now),null);assert.match(M.periodFrom('30',now),/^2026-11-1[89]$/);
+});
