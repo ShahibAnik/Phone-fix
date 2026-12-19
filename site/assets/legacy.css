@@ -294,13 +294,13 @@
   table.ledger-table tbody tr:hover{ background:#FBF9F4; }
   table.ledger-table tbody tr:last-child td{ border-bottom:none; }
 
-  .col-status{ width:14%; }
-  .col-customer{ width:17%; }
+  .col-status{ width:13%; }
+  .col-customer{ width:16%; }
   .col-device{ width:12%; }
   .col-price{ width:12%; }
-  .col-tech{ width:9%; }
-  .col-action{ width:13%; }
-  .col-review{ width:10%; }
+  .col-tech{ width:8%; }
+  .col-action{ width:17%; }
+  .col-review{ width:9%; }
   .col-ticket{ width:13%; }
 
   .badge{
@@ -340,7 +340,7 @@
   .no-review{ font-size:0.72rem; color:#B8B0A0; }
 
   .action-grid{
-    display:grid; grid-template-columns: 1fr 1fr; gap:0.3rem; max-width:130px;
+    display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:0.3rem; max-width:150px;
   }
   .row-btn{
     font-size:0.7rem; font-weight:600; padding:0.3rem 0.4rem; border-radius:6px;
@@ -354,8 +354,8 @@
   .row-btn.del{ color:#B5342A; border-color:#F0C2BC; background:#FCEBE9; }
   .row-btn.rate{ color:var(--gold); border-color:#EAD9AC; background:#FCF6E6; }
   .row-btn.profile{ color:var(--purple); border-color:#DFD1F5; background:var(--purple-tint); }
-  .row-btn.copy{ grid-column:1 / -1; color:var(--green); border-color:#A4DBC7; background:var(--green-tint); }
-  .row-btn.copy.today{ color:#fff; background:var(--green); border-color:var(--green); }
+  .row-btn.copy{ color:var(--green); border-color:#A4DBC7; background:var(--green-tint); white-space:nowrap; padding-left:0.15rem; padding-right:0.15rem; letter-spacing:-0.01em; }
+  .row-btn.copy:hover{ background:#D6F0E6; border-color:var(--green); }
   .row-btn.copy[hidden]{ display:none; }
 
   .mob-card{ padding:0.95rem 1rem; border-bottom:1px solid var(--line-soft); }

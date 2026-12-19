@@ -6,7 +6,7 @@ Newest first. Each entry says what changed, where it stands, and how it was chec
 
 Branch `feature/copy-ticket`. Not merged or deployed. No database change.
 
-- "Past tickets" with **Copy for today** / **Copy & edit** in the customer banner, and the same buttons in the customer profile and on every Repair history row and card.
+- "Past tickets" with **Copy for today** / **Copy & edit** in the customer banner, the same buttons in the customer profile, and one Copy today button (works as Copy & edit) on every Repair history row and card.
 - Checked: new workspace test (copy fills the form without passcode, payments or delivery; Copy for today saves one new ticket for today and prints it; users without repair creation can't see or use the buttons); full suites; screenshots at 1280 px and 390 px, no horizontal scroll, no page errors. Day theme only (night mode is not on main).
 
 ## 2026-12-18 — Phone models card: price sorting and date range (D029)

@@ -918,8 +918,7 @@
             <button data-id="${escapeHtml(r.id)}" class="row-btn reprintBtn">Print</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn edit editBtn">Edit</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn del delBtn">Delete</button>
-            <button type="button" data-copy-ticket="today" data-id="${escapeHtml(r.id)}" class="row-btn copy today pf-copy-ticket">Copy for today</button>
-            <button type="button" data-copy-ticket="edit" data-id="${escapeHtml(r.id)}" class="row-btn copy pf-copy-ticket">Copy &amp; edit</button>
+            <button type="button" data-copy-ticket="edit" data-id="${escapeHtml(r.id)}" class="row-btn copy pf-copy-ticket" title="Copy this ticket into a new repair for today, then check and save">Copy today</button>
           </div>
         </td>
         <td class="col-review">${reviewCellHtml}</td>
@@ -967,14 +966,13 @@
           <span style="font-size:0.72rem;color:#9C9585;">Tech: ${escapeHtml(r.fixedBy || '—')}</span>
         </div>
         <div style="display:flex;gap:0.35rem;margin-top:0.55rem;justify-content:flex-end;">
-          <div class="action-grid" style="max-width:140px;width:100%;">
+          <div class="action-grid" style="max-width:170px;width:100%;">
             <button data-cust="${escapeHtml(r.customerId)}" class="row-btn profile profileBtn">Profile</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn rate rateBtn">Rate</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn reprintBtn">Print</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn edit editBtn">Edit</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn del delBtn">Delete</button>
-            <button type="button" data-copy-ticket="today" data-id="${escapeHtml(r.id)}" class="row-btn copy today pf-copy-ticket">Copy for today</button>
-            <button type="button" data-copy-ticket="edit" data-id="${escapeHtml(r.id)}" class="row-btn copy pf-copy-ticket">Copy &amp; edit</button>
+            <button type="button" data-copy-ticket="edit" data-id="${escapeHtml(r.id)}" class="row-btn copy pf-copy-ticket" title="Copy this ticket into a new repair for today, then check and save">Copy today</button>
           </div>
         </div>
       `;
