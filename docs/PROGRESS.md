@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-12-19 — Rate from the Review column, small review box (D031)
+
+Branch `feature/star-rating`. Not merged or deployed. No database change.
+
+- Clickable hover stars in Repair history; Rate opens a small review box; Edit unchanged.
+- Fixed during the build: the new box first reused the id `reviewModalOverlay`, which the self check-in review already uses; renamed to `rateBox…`.
+- Checked: new workspace test (hover word, one click saves and redraws one row, phone card updates, existing rating can change, review box saves and clears text and stars, viewers can't rate); full suites; screenshots at 1280 px and 390 px, no horizontal scroll, no page errors. Day theme only.
+
 ## 2026-12-19 — Copy a past ticket for today (D030)
 
 Branch `feature/copy-ticket`. Not merged or deployed. No database change.

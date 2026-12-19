@@ -801,6 +801,40 @@
     return out;
   }
 
+  /* ---- Rate from the Review column, Google-style (D031) ---- */
+  const RATE_WORDS = ['No rating','Poor','Fair','Good','Very good','Excellent'];
+  function rateStarsHtml(id, rating){
+    rating = Number(rating) || 0;
+    if (!PhoneFixAccess.can('repair_edit')) return rating > 0 ? starsHtml(rating) : '<span class="no-review">Not rated</span>';
+    const i = escapeHtml(id);
+    let out = '<span class="rate-stars" role="radiogroup" aria-label="Rate ticket ' + i + '" data-rate-id="' + i + '">';
+    for (let n = 1; n <= 5; n++){
+      out += '<button type="button" class="rate-star' + (n <= rating ? ' on' : '') + '" role="radio" aria-checked="' + (n === rating) + '" data-rate="' + n
+        + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + ', ' + RATE_WORDS[n] + '"><svg aria-hidden="true"><use href="#starIcon"/></svg></button>';
+    }
+    return out + '<span class="rate-hint" aria-hidden="true">' + (rating ? '' : 'Rate') + '</span></span>';
+  }
+  function saveRating(id, rating, reviewText){
+    if (!PhoneFixAccess.can('repair_edit')) { alert("You don't have permission for this."); return false; }
+    const records = getRecords();
+    const r = records.find(x => x.id === id);
+    if (!r) return false;
+    r.rating = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    if (reviewText !== undefined) r.reviewText = String(reviewText || '').trim().slice(0, 500);
+    const now = new Date();
+    r.updatedAt = `${niceDate(now)} ${niceTime(now)}`;
+    if (!saveRecords(records)) return false;
+    pushRepair(r);
+    refreshHistoryRow(id);
+    return true;
+  }
+  function rateHint(group, n){
+    const h = group && group.querySelector('.rate-hint');
+    if (!h) return;
+    const cur = group.querySelectorAll('.rate-star.on').length;
+    h.textContent = n ? RATE_WORDS[n] : (cur ? '' : 'Rate');
+  }
+
   function sqlLikeMatch(record, tokens, profiles){
     const prof = profiles[record.customerId] || {};
     const oldPhones = prof.phoneHistory ? prof.phoneHistory.map(ph => cleanPhone(ph.phone)).join(' ') : '';
@@ -850,7 +884,15 @@
     const t = e.target.closest('button');
     if (!t || !this.contains(t)) return;
     if (t.classList.contains('reprintBtn')) reprintTicket(t.dataset.id);
-    else if (t.classList.contains('editBtn') || t.classList.contains('rateBtn')) openHistoryModal('edit', t.dataset.id);
+    else if (t.classList.contains('editBtn')) openHistoryModal('edit', t.dataset.id);
+    else if (t.classList.contains('rateBtn')) openReviewModal(t.dataset.id);
+    else if (t.classList.contains('rate-star')) {
+      const g = t.closest('[data-rate-id]'), id = g.dataset.rateId, n = Number(t.dataset.rate);
+      if (saveRating(id, n)) {
+        const again = this.querySelector('[data-rate-id="' + cssEsc(id) + '"] [data-rate="' + n + '"]');
+        if (again && e.detail === 0) again.focus();
+      }
+    }
     else if (t.classList.contains('profileBtn')) openProfileModal(t.dataset.cust);
     else if (t.classList.contains('delBtn')) deleteTicket(t.dataset.id);
   }
@@ -859,9 +901,29 @@
     if (t.classList.contains('deliver-toggle')) toggleDelivered(t.dataset.id, t.checked);
     else if (t.classList.contains('paid-toggle')) togglePaid(t.dataset.id, t.checked);
   }
+  function historyListOver(e){
+    const t = e.target.closest && e.target.closest('.rate-star');
+    if (t) rateHint(t.closest('.rate-stars'), Number(t.dataset.rate));
+  }
+  function historyListOut(e){
+    const g = e.target.closest && e.target.closest('.rate-stars');
+    if (g && !g.contains(e.relatedTarget)) rateHint(g, 0);
+  }
+  function historyListKey(e){
+    const t = e.target.closest && e.target.closest('.rate-star');
+    if (!t || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    e.preventDefault();
+    const next = e.key === 'ArrowRight' ? t.nextElementSibling : t.previousElementSibling;
+    if (next && next.classList.contains('rate-star')) next.focus();
+  }
   ['historyBody', 'historyMobileList'].forEach(id => {
     $(id).addEventListener('click', historyListClick);
     $(id).addEventListener('change', historyListChange);
+    $(id).addEventListener('mouseover', historyListOver);
+    $(id).addEventListener('focusin', historyListOver);
+    $(id).addEventListener('mouseout', historyListOut);
+    $(id).addEventListener('focusout', historyListOut);
+    $(id).addEventListener('keydown', historyListKey);
   });
   if ($('historyMore')) $('historyMore').addEventListener('click', () => { historyLimit += HISTORY_PAGE; renderHistory($('searchHistory').value); });
 
@@ -876,9 +938,7 @@
         : '';
       const intakeTimeHtml = `<span class="intake-time">In: ${escapeHtml(r.intakeAt || r.dateDisplay)}</span>`;
 
-      const reviewCellHtml = rating > 0
-        ? `${starsHtml(rating)}${reviewText ? `<div class="review-quote">"${escapeHtml(reviewText)}"</div>` : ''}`
-        : `<span class="no-review">Not rated</span>`;
+      const reviewCellHtml = `${rateStarsHtml(r.id, rating)}${reviewText ? `<div class="review-quote">"${escapeHtml(reviewText)}"</div>` : ''}`;
 
       const custLtv = ltvMap[r.customerId] || { visits: 0, spend: 0 };
       const tier = getLtvTier(custLtv.visits, custLtv.spend);
@@ -1876,6 +1936,56 @@
     s.addEventListener('focus',()=>setHmRating(Number(s.dataset.star),true));
     s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setHmRating(Number(s.dataset.star));}});
     s.addEventListener('click', () => setHmRating(Number(s.dataset.star)));
+  });
+
+  /* ---- Small Review box behind the Rate button (D031) ---- */
+  let reviewId = null, reviewRating = 0;
+  function paintReviewStars(n){
+    document.querySelectorAll('#rateBoxStars .rate-star').forEach(b => {
+      const k = Number(b.dataset.rate);
+      b.classList.toggle('on', k <= n);
+      b.setAttribute('aria-checked', String(k === reviewRating));
+    });
+    $('rateBoxLabel').textContent = n > 0 ? `${n} / 5 · ${RATE_WORDS[n]}` : 'No rating';
+  }
+  (function buildReviewStars(){
+    const box = $('rateBoxStars');
+    if (!box) return;
+    let html = '';
+    for (let n = 1; n <= 5; n++) html += '<button type="button" class="rate-star" role="radio" aria-checked="false" data-rate="' + n + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + ', ' + RATE_WORDS[n] + '"><svg aria-hidden="true"><use href="#starIcon"/></svg></button>';
+    box.innerHTML = html;
+    box.addEventListener('click', e => { const b = e.target.closest('.rate-star'); if (b){ reviewRating = Number(b.dataset.rate); paintReviewStars(reviewRating); } });
+    box.addEventListener('mouseover', e => { const b = e.target.closest('.rate-star'); if (b) paintReviewStars(Number(b.dataset.rate)); });
+    box.addEventListener('mouseleave', () => paintReviewStars(reviewRating));
+    box.addEventListener('keydown', e => {
+      const b = e.target.closest('.rate-star');
+      if (!b || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault();
+      const nx = e.key === 'ArrowRight' ? b.nextElementSibling : b.previousElementSibling;
+      if (nx){ nx.focus(); nx.click(); }
+    });
+  })();
+  function openReviewModal(id){
+    if (!PhoneFixAccess.can('repair_edit')) { alert("You don't have permission for this."); return; }
+    const r = getRecords().find(x => x.id === id);
+    if (!r) return;
+    reviewId = id;
+    reviewRating = Number(r.rating) || 0;
+    $('rateBoxSub').textContent = id + ' · ' + (r.name || '') + (r.device ? ' · ' + r.device : '');
+    $('rateBoxText').value = r.reviewText || '';
+    paintReviewStars(reviewRating);
+    $('rateBoxOverlay').style.display = 'flex';
+  }
+  function closeReviewModal(){ $('rateBoxOverlay').style.display = 'none'; reviewId = null; }
+  $('rateBoxClose').addEventListener('click', closeReviewModal);
+  $('rateBoxCancel').addEventListener('click', closeReviewModal);
+  $('rateBoxOverlay').addEventListener('click', e => { if (e.target === $('rateBoxOverlay')) closeReviewModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('rateBoxOverlay').style.display === 'flex') closeReviewModal(); });
+  $('rateBoxClear').addEventListener('click', () => { reviewRating = 0; paintReviewStars(0); });
+  $('rateBoxForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!reviewId) return;
+    if (saveRating(reviewId, reviewRating, $('rateBoxText').value)) { flashSaved(); closeReviewModal(); }
   });
 
   $('hmStarPicker').addEventListener('mouseleave',()=>setHmRating(hmRating,true));

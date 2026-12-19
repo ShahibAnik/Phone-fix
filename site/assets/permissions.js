@@ -4,7 +4,7 @@
  const routes={intake:['repair_create'],history:['repair_view','customer_history_view'],queue:['repair_view','repair_status','repair_create'],inventory:['inventory_view'],parts:['inventory_view','orders_manage'],credit:['payment_record','orders_manage'],records:['repair_edit','customer_edit'],team:['team_view','team_manage'],automation:['settings_manage'],sales:['financial_reports_view'],audit:['audit_view'],overview:['financial_reports_view'],alerts:['inventory_view','repair_view'],days:['attendance_view','attendance_own']};
  const selectors={
  repair_create:'#intakeForm, #pfNewRepair, #pfHomeIntake, #qvNewIntakeBtn, #intakeFabBtn, .pf-copy-ticket',
- repair_edit:'.editBtn, .rateBtn, #historyForm, #addHistoryBtn, #hmWarrantyBtn, #hmWarrantyApply, #hmPartAddBtn, #hmPartAddGo, [data-edit-record]',
+ repair_edit:'.editBtn, .rateBtn, #historyForm, #rateBoxForm, .rate-star, #addHistoryBtn, #hmWarrantyBtn, #hmWarrantyApply, #hmPartAddBtn, #hmPartAddGo, [data-edit-record]',
  repair_delete:'.delBtn, .delete-btn, [data-remove-record]',
  payment_record:'.paid-toggle, .qv-paid-toggle, #queueView [data-act="pay"], #hmTakePay',
  repair_status:'.deliver-toggle, #rvApprove, #rvNoPrio, #qvCarryAll, #queueView [data-act="priority"], #queueView [data-act="status"], #queueView [data-act="back"], #queueView [data-act="carry"], #queueView [data-act="confirm"], #queueView [data-act="review"]',
