@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-12-19 — New main address (D033)
+
+Branch `fix/new-domain`. Not merged or deployed. Owner sets Supabase Auth URLs.
+
+- `auth.js`: email links return to the current address (new address by default) instead of the hard-coded old one. CLAUDE.md lists the new production address.
+- Checked: new workspace test for the return address on both addresses and a preview; full suites.
+
 ## 2026-12-19 — Phone or email at intake and self check-in (D032)
 
 Branch `feature/email-intake`. Not merged or deployed. Needs `database/checkin-email.sql` run first, and `apps-script/Repairs-Code.gs` pasted and redeployed for the Sheet column.

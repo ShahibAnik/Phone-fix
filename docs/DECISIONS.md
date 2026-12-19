@@ -230,3 +230,10 @@ Owner request (2026-12-19). Owner chose: tickets and labels keep printing only t
 - Self check-in: `database/checkin-email.sql` lets the server accept phone, email or both, stores email lowercase, and limits check-ins to 5 a day per phone and per email. Phone-only check-ins work exactly as before. The migration must be run before this site change goes live, or email-only check-ins are refused.
 - Google Sheet: `apps-script/Repairs-Code.gs` writes the email to column AA (header "Email") and keeps it when a later update has none. It must be pasted into the Repairs script and deployed as a new version.
 - No emails are sent. Old Records and customer flags stay keyed by phone.
+
+## D033 — New main address phonefixpenrose.vercel.app
+
+Owner moved the site to https://phonefixpenrose.vercel.app (2026-12-19). The old https://phone-fix-site.vercel.app still serves the same build.
+
+- Sign-up, verification and password-reset emails return to the address the person is using; any other address (such as a preview) returns to the new main address.
+- Supabase Auth must list both addresses under Redirect URLs, with the new one as Site URL. This is set in the Supabase dashboard, not in code.
