@@ -163,7 +163,7 @@
     <div class="track-box">
       <b>Track your repair status</b>
       <span>Check any time whether your device is being fixed or ready for pickup. Use your ticket number and the phone or email you gave us.</span>
-      <a class="track-link" id="doneTrack" href="/track/">Track your repair →</a>
+      <a class="track-link" id="doneTrack" href="/track/" target="_blank" rel="noopener">Track your repair ↗</a>
     </div>
     <button class="again" id="againBtn">Check in another device</button>
   </div>
@@ -179,6 +179,11 @@
     </div>
     <p id="dupePrio" style="display:none;">⭐ Priority was requested on this ticket (<b>+$10</b>) — our staff will confirm it at the counter.</p>
     <p>Just show this number at the counter — no need to check in again.</p>
+    <div class="track-box">
+      <b>Track your repair status</b>
+      <span>See whether your device is being fixed or ready for pickup.</span>
+      <a class="track-link" id="dupeTrack" href="/track/" target="_blank" rel="noopener">Track your repair ↗</a>
+    </div>
     <button class="again" id="dupeAgainBtn">This is a different device</button>
   </div>
 </main>
@@ -290,6 +295,7 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
     $('formCard').style.display = 'none';
     $('doneCard').style.display = 'none';
     $('dupeTicket').textContent = ticketId;
+    $('dupeTrack').href = '/track/?t=' + encodeURIComponent(ticketId || '');
     $('dupeDevice').textContent = device || '';
     $('dupePrio').style.display = prio ? 'block' : 'none';
     $('dupeCard').style.display = 'block';

@@ -96,6 +96,7 @@ begin
     'device', coalesce(d->>'device',''),
     'stage', stage,
     'readyByLabel', case when stage in ('queued','fixing') then coalesce(d->>'readyByLabel','') else '' end,
+    'readyBy', case when stage in ('queued','fixing') then phonefix_private.track_num(d->>'readyBy') else 0 end,
     'deliveredAt', case when stage = 'picked_up' then coalesce(d->>'deliveredAt','') else '' end,
     'total', round(total, 2),
     'balance', round(balance, 2));

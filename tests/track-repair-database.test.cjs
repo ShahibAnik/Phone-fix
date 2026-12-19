@@ -10,7 +10,7 @@ async function setup(){
  const sql=fs.readFileSync(path.join(root,'database/track-repair.sql'),'utf8').replace(/notify pgrst[^;]*;/,'');
  await db.exec(sql);await db.exec(sql);// safe to run twice
  const rec=(id,d,deleted=false)=>db.query("insert into public.pf_records values('philadelphia','repairs',$1,$2::jsonb,$3)",[id,JSON.stringify({id,...d}),deleted]);
- await rec('FIX-1',{phone:'(215) 555-0101',email:'',device:'iPhone 13',code:'9999',notes:'secret note',fixedBy:'Tech',name:'Fixture',queueStatus:'progress',readyByLabel:'4:30 PM',totalAmount:'108',price:'108',payments:[{amount:'50'},{amount:'-5'}]});
+ await rec('FIX-1',{phone:'(215) 555-0101',email:'',device:'iPhone 13',code:'9999',notes:'secret note',fixedBy:'Tech',name:'Fixture',queueStatus:'progress',readyByLabel:'4:30 PM',readyBy:1797000000000,totalAmount:'108',price:'108',payments:[{amount:'50'},{amount:'-5'}]});
  await rec('FIX-2',{phone:'',email:'mail@example.invalid',device:'Galaxy S22',queueStatus:'ready',price:'64.80',isPaid:true});
  await rec('FIX-3',{phone:'2155550103',device:'iPad 9',isDelivered:true,deliveredAt:'2026-12-18T15:00:00Z',price:'',queueStatus:'ready'});
  await rec('FIX-4',{phone:'2155550104',device:'Pixel 7',selfIntake:true,queueStatus:'queued'});
@@ -22,7 +22,7 @@ async function setup(){
 const track=async(db,t,c)=>(await db.query('select public.pf_track_repair($1,$2) j',[t,c])).rows[0].j;
 test('tracking returns only status fields for a matching phone or email',async()=>{const db=await setup();try{
  const a=await track(db,' fix-1 ','215-555-0101');
- assert.deepEqual(a,{ok:true,ticket:'FIX-1',device:'iPhone 13',stage:'fixing',readyByLabel:'4:30 PM',deliveredAt:'',total:108,balance:58});
+ assert.deepEqual(a,{ok:true,ticket:'FIX-1',device:'iPhone 13',stage:'fixing',readyByLabel:'4:30 PM',readyBy:1797000000000,deliveredAt:'',total:108,balance:58});
  const txt=JSON.stringify(a);for(const bad of ['9999','secret','Tech','Fixture','555'])assert.ok(!txt.includes(bad),bad);
  const b=await track(db,'FIX-2','  MAIL@example.invalid ');assert.equal(b.stage,'ready');assert.equal(b.balance,0);assert.equal(b.total,64.8);
  const c=await track(db,'FIX-3','+1 215 555 0103');assert.equal(c.stage,'picked_up');assert.equal(c.deliveredAt,'2026-12-18T15:00:00Z');assert.equal(c.total,0);
