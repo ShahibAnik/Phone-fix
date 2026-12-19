@@ -12,8 +12,8 @@ test('track page fills the ticket from the link, asks the server, and shows stat
  assert.equal(calls.length,1);assert.match(calls[0].u,/\/rest\/v1\/rpc\/pf_track_repair$/);
  assert.deepEqual(JSON.parse(calls[0].o.body),{p_ticket:'FIX-20261219-0013',p_contact:'(215) 555-0101'});
  assert.equal(d.getElementById('trackResult').hidden,false);assert.equal(d.getElementById('trackCard').hidden,true);
- assert.match(d.getElementById('rBig').textContent,/technician is working/);assert.match(d.getElementById('rSub').textContent,/4:30 PM/);
- assert.match(d.getElementById('rMoney').textContent,/Total\$108\.00/);assert.equal(d.querySelector('#rMoney .tr-due b').textContent,'$58.00');assert.equal(d.querySelector('header .staff-link'),null);
+ assert.equal(d.getElementById('rBig').textContent,'Your device is being fixed.');assert.match(d.getElementById('rSub').textContent,/4:30 PM/);
+ assert.match(d.getElementById('rMoney').textContent,/Total\$108\.00/);assert.equal(d.querySelector('#rMoney .tr-due b').textContent,'$58.00');assert.equal(d.querySelector('a[href="/"]'),null,'no staff sign-in link');
  assert.equal(d.querySelector('.tr-step.now').textContent,'Fixing');assert.equal(d.querySelectorAll('.tr-step.done').length,1);
  assert.equal(d.getElementById('rReady').hidden,true);
  d.getElementById('refreshBtn').click();await tick();assert.equal(calls.length,2);
@@ -24,7 +24,7 @@ test('track page shows ready, paid in full and the refusal message',async()=>{
  let reply={ok:true,ticket:'FIX-2',device:'Galaxy S22',stage:'ready',total:64.8,balance:0};
  const{dom,w,d}=boot('https://phonefixpenrose.vercel.app/track/',()=>reply);
  try{d.getElementById('tTicket').value='FIX-2';d.getElementById('tContact').value='mail@example.invalid';await submit(w,d);
- assert.match(d.getElementById('rBig').textContent,/ready/);assert.equal(d.getElementById('rReady').hidden,false);assert.match(d.getElementById('rMoney').textContent,/Paid in full/);
+ assert.match(d.getElementById('rBig').textContent,/Ready for pickup/);assert.equal(d.getElementById('rReady').hidden,false);assert.match(d.getElementById('rMoney').textContent,/Paid in full/);
  assert.equal(d.querySelectorAll('.tr-step.done').length,2);
  reply={ok:false,error:'We couldn\'t find a repair with that ticket number and phone or email.'};
  d.getElementById('otherBtn').click();assert.equal(d.getElementById('tTicket').value,'');
@@ -35,7 +35,7 @@ test('track page shows ready, paid in full and the refusal message',async()=>{
 test('track page never names the storage provider on screen and preview mode sends nothing',async()=>{
  const{dom,calls,w,d}=boot('https://phonefixpenrose.vercel.app/track/?preview=1&stage=picked_up',()=>({}));
  try{d.getElementById('tTicket').value='FIX-1';d.getElementById('tContact').value='2155550101';await submit(w,d);
- assert.equal(calls.length,0);assert.match(d.getElementById('rBig').textContent,/Picked up/);assert.equal(d.querySelectorAll('.tr-step.done').length,4);
+ assert.equal(calls.length,0);assert.match(d.getElementById('rBig').textContent,/picked up/);assert.equal(d.querySelectorAll('.tr-step.done').length,4);
  const shown=d.body.cloneNode(true);shown.querySelectorAll('script,style').forEach(n=>n.remove());assert.doesNotMatch(shown.textContent,/supabase/i);
  }finally{dom.window.close();}
 });
