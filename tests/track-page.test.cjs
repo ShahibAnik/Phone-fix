@@ -5,14 +5,14 @@ function boot(url,reply){const calls=[];const dom=new JSDOM(html,{url,runScripts
 const tick=()=>new Promise(r=>setTimeout(r,30));
 const submit=async(w,d)=>{d.getElementById('trackForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await tick();};
 test('track page fills the ticket from the link, asks the server, and shows status and balance',async()=>{
- const{dom,calls,w,d}=boot('https://phonefixpenrose.vercel.app/track/?t=fix-20261219-0013',()=>({ok:true,ticket:'FIX-20261219-0013',device:'iPhone 13',stage:'fixing',readyByLabel:'4:30 PM',deliveredAt:'',total:108,balance:58}));
+ const{dom,calls,w,d}=boot('https://phonefixpenrose.vercel.app/track/?t=fix-20261219-0013',()=>({ok:true,ticket:'FIX-20261219-0013',device:'iPhone 13',stage:'fixing',readyByLabel:'1899-12-30T22:56:00.000Z',readyBy:new Date().setHours(16,30,0,0),deliveredAt:'',total:108,balance:58}));
  try{assert.equal(d.getElementById('tTicket').value,'FIX-20261219-0013');
  await submit(w,d);assert.equal(calls.length,0);assert.match(d.getElementById('trackErr').textContent,/phone number or the email/);
  d.getElementById('tContact').value='(215) 555-0101';await submit(w,d);
  assert.equal(calls.length,1);assert.match(calls[0].u,/\/rest\/v1\/rpc\/pf_track_repair$/);
  assert.deepEqual(JSON.parse(calls[0].o.body),{p_ticket:'FIX-20261219-0013',p_contact:'(215) 555-0101'});
  assert.equal(d.getElementById('trackResult').hidden,false);assert.equal(d.getElementById('trackCard').hidden,true);
- assert.equal(d.getElementById('rBig').textContent,'Your device is being fixed.');assert.match(d.getElementById('rSub').textContent,/4:30 PM/);
+ assert.equal(d.getElementById('rBig').textContent,'Your device is being fixed.');assert.equal(d.getElementById('rSub').textContent,'Estimated ready by 4:30 PM.');assert.doesNotMatch(d.getElementById('trackResult').textContent,/1899/);
  assert.match(d.getElementById('rMoney').textContent,/Total\$108\.00/);assert.equal(d.querySelector('#rMoney .tr-due b').textContent,'$58.00');assert.equal(d.querySelector('a[href="/"]'),null,'no staff sign-in link');
  assert.equal(d.querySelector('.tr-step.now').textContent,'Fixing');assert.equal(d.querySelectorAll('.tr-step.done').length,1);
  assert.equal(d.getElementById('rReady').hidden,true);
@@ -41,6 +41,10 @@ test('track page never names the storage provider on screen and preview mode sen
 });
 test('self check-in confirmation links to tracking with the new ticket number',()=>{
  const s=fs.readFileSync(path.join(__dirname,'../site/intake/index.html'),'utf8');
- assert.match(s,/id="doneTrack" href="\/track\/"/);assert.match(s,/Track your repair status/);
+ assert.match(s,/id="doneTrack" href="\/track\/" target="_blank" rel="noopener"/);assert.match(s,/id="dupeTrack" href="\/track\/" target="_blank" rel="noopener"/);assert.match(s,/\$\('dupeTrack'\)\.href = '\/track\/\?t=' \+ encodeURIComponent\(ticketId/);assert.match(s,/Track your repair status/);
  assert.match(s,/\$\('doneTrack'\)\.href = '\/track\/\?t=' \+ encodeURIComponent\(ticketId/);
+});
+test('track page never shows a Sheet date as the ready-by time',async()=>{
+ const{dom,w,d}=boot('https://phonefixpenrose.vercel.app/track/?t=FIX-1',()=>({ok:true,ticket:'FIX-1',device:'iPhone 13',stage:'queued',readyByLabel:'1899-12-30T22:56:00.000Z',readyBy:0,total:0,balance:0}));
+ try{d.getElementById('tContact').value='2155550101';await submit(w,d);assert.doesNotMatch(d.getElementById('rSub').textContent,/1899|Estimated/);}finally{dom.window.close();}
 });

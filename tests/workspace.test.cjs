@@ -309,3 +309,9 @@ test('intake takes phone or email: email-only saves and is recognized, neither o
  assert.equal(JSON.parse(w.localStorage.getItem('phoneRepairIntakes')).find(r=>r.id===rec.id).email,'mail.only@example.invalid','edit without phone or email is refused');
  assert.deepEqual(errors,[]);
 }finally{dom.window.close();}});
+test('queue never shows a ready-by time that the Sheet turned into a 1899 date',async()=>{const {dom,w}=await boot('https://phone-fix-site.vercel.app/?preview=1#queue');try{
+ const d=w.document,id=d.querySelector('[data-stage=queued] .qv-card').dataset.id,recs=JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));
+ const r=recs.find(x=>x.id===id);r.readyByLabel='1899-12-30T22:56:00.000Z';r.readyBy=new Date().setHours(16,30,0,0);w.localStorage.setItem('phoneRepairIntakes',JSON.stringify(recs));
+ w.PhoneFixWorkspace.navigate('intake');await tick();w.PhoneFixWorkspace.navigate('queue');await tick();
+ const card=d.querySelector('.qv-card[data-id="'+id+'"]');assert.ok(card);assert.doesNotMatch(card.textContent,/1899/);assert.match(card.textContent,/Ready by 4:30\sPM/);
+}finally{dom.window.close();}});

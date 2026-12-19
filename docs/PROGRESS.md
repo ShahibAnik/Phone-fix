@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-12-19 — Fix "Estimated ready by 1899-12-30…"; tracking link opens a new tab (D034 update)
+
+Branch `fix/track-ready-time`. Needs `database/track-repair.sql` run again (adds `readyBy` to the lookup); until then the tracking page hides the broken time instead of showing it.
+
+- Tracking page and queue cards build ready-by from the ticket's `readyBy` time; Sheet pull cleans date-looking labels. Printing layout unchanged.
+- Self check-in confirmation and "already have a ticket" screens: Track your repair opens in a new tab with the ticket filled in.
+- Checked: track page tests (1899 label hidden, readyBy shown, new-tab links on both screens), database test, new workspace queue test, full suites.
+
 ## 2026-12-19 — Track your repair page (D034)
 
 Branch `feature/track-page`. Not merged or deployed. Needs `database/track-repair.sql` run first.

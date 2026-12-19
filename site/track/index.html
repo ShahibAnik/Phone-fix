@@ -171,6 +171,19 @@
     picked_up:  { step: 4, big: ['All done, ', 'picked up.'], sub: 'Thanks for choosing Phone Fix Accessories.' }
   };
 
+  // Ready-by comes from the exact time on the ticket. A label the Sheet turned into a date (1899-12-30T…) is never shown.
+  function readyByText(d){
+    var ms = Number(d.readyBy);
+    if (ms > 0) {
+      var t = new Date(ms), now = new Date(), tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      var time = t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      if (t.toDateString() === now.toDateString()) return time;
+      if (t.toDateString() === tom.toDateString()) return 'tomorrow ' + time;
+      return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' + time;
+    }
+    var label = String(d.readyByLabel || '').trim();
+    return /^\d{4}-\d{2}-\d{2}T/.test(label) ? '' : label;
+  }
   function render(d){
     var s = STAGES[d.stage] || STAGES.queued;
     $('rTicket').textContent = d.ticket || '';
@@ -182,7 +195,8 @@
     });
     var bigEl = $('rBig'); bigEl.textContent = s.big[0]; var em = document.createElement('em'); em.textContent = s.big[1]; bigEl.appendChild(em);
     var sub = s.sub;
-    if ((d.stage === 'queued' || d.stage === 'fixing') && d.readyByLabel) sub = (sub ? sub + ' ' : '') + 'Estimated ready by ' + d.readyByLabel + '.';
+    var readyText = readyByText(d);
+    if ((d.stage === 'queued' || d.stage === 'fixing') && readyText) sub = (sub ? sub + ' ' : '') + 'Estimated ready by ' + readyText + '.';
     if (d.stage === 'picked_up' && d.deliveredAt) {
       var raw = String(d.deliveredAt), when = new Date(/^\d+$/.test(raw) ? Number(raw) : raw);
       if (!isNaN(when)) sub = 'Picked up ' + when.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. ' + sub;
@@ -205,7 +219,7 @@
 
   function sample(ticket){
     var stage = params.get('stage') || 'ready';
-    return { ok: true, ticket: ticket || 'FIX-20261219-DEMO', device: 'iPhone 13', stage: stage, readyByLabel: '4:30 PM', deliveredAt: stage === 'picked_up' ? String(Date.now() - 3600000) : '', total: 129.6, balance: stage === 'picked_up' ? 0 : 79.6 };
+    return { ok: true, ticket: ticket || 'FIX-20261219-DEMO', device: 'iPhone 13', stage: stage, readyByLabel: '1899-12-30T22:56:00.000Z', readyBy: new Date().setHours(16, 30, 0, 0), deliveredAt: stage === 'picked_up' ? String(Date.now() - 3600000) : '', total: 129.6, balance: stage === 'picked_up' ? 0 : 79.6 };
   }
 
   function lookup(ticket, contact){

@@ -370,7 +370,7 @@
             mapped.totalFormatted = formatMoney(mapped.price); mapped.priceFormatted = mapped.totalFormatted;
           }
           if (has(o.warrantyDays)) mapped.warrantyDays = Number(o.warrantyDays);
-          if (has(o.queueSerial)) { mapped.queueSerial = Number(o.queueSerial); mapped.queueDay = String(o.queueDay || ''); mapped.readyBy = Number(o.readyBy) || null; mapped.readyByLabel = o.readyByLabel || ''; }
+          if (has(o.queueSerial)) { mapped.queueSerial = Number(o.queueSerial); mapped.queueDay = String(o.queueDay || ''); mapped.readyBy = Number(o.readyBy) || null; mapped.readyByLabel = cleanReadyLabel(o.readyByLabel, mapped.readyBy); }
           if (has(o.priority)) mapped.priority = o.priority === true || String(o.priority).toUpperCase() === 'TRUE';
           if (has(o.rating)) mapped.rating = Number(o.rating);
           if (has(o.reviewText)) mapped.reviewText = String(o.reviewText);
@@ -2420,6 +2420,12 @@
     if (isPriority) return { ts: nowMs + Q_PRIORITY_MIN * 60000, source: 'priority' };
     return { ts: nowMs + estimateWaitMin() * 60000, source: 'estimate' };
   }
+  // The Sheet can turn "6:00 PM" into a date like 1899-12-30T22:56:00.000Z; rebuild the label from readyBy instead.
+  function cleanReadyLabel(label, readyBy){
+    const s = String(label || '').trim();
+    if (s && !/^\d{4}-\d{2}-\d{2}T/.test(s)) return s;
+    return Number(readyBy) > 0 ? readyLabel(Number(readyBy), Number(readyBy)) : '';
+  }
   function readyLabel(ts, refMs){
     const d = new Date(ts);
     const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -2552,7 +2558,7 @@
         <div class="qv-meta">
           ${r.isDelivered ? '<span class="qv-chip ok">Delivered · '+escapeHtml(r.deliveredAt||'')+'</span>' : countdownChip(r, now)}
           <span>Tech: <b>${escapeHtml(r.fixedBy || 'Unassigned')}</b></span>
-          ${r.readyByLabel ? `<span>Ready by <b>${escapeHtml(r.readyByLabel)}</b></span>` : ''}
+          ${cleanReadyLabel(r.readyByLabel, r.readyBy) ? `<span>Ready by <b>${escapeHtml(cleanReadyLabel(r.readyByLabel, r.readyBy))}</b></span>` : ''}
           <span class="mono"><button type="button" class="xlink mono" data-act="ticket" title="Open ticket">${id}</button></span>
           ${r.customerId ? '<button type="button" class="xlink" data-act="dossier" title="Open customer profile">Customer profile</button>' : ''}
         </div>
