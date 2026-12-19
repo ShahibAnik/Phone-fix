@@ -31,26 +31,29 @@
     return /^[0-9]+(\.[0-9]+)?$/.test(t) ? cents(parseFloat(t)) : null;
   }
   function isoTime(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : 0; }
-  function periodStart(period, now){
-    var d = new Date(now);
-    if (period === '30') return now - 30 * DAY;
-    if (period === '90') return now - 90 * DAY;
-    if (period === 'year') return new Date(d.getFullYear(), 0, 1).getTime();
-    return -Infinity;
+  function isoDate(t){ var d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // Period: '30', '90', 'year', 'all', or 'custom:YYYY-MM-DD:YYYY-MM-DD' (calendar; either end may be blank).
+  // Returns start (inclusive) and end (exclusive) times, and from/to dates for the old-records server call.
+  function periodRange(period, now){
+    now = now == null ? Date.now() : now;
+    var c = /^custom:([0-9-]*):([0-9-]*)$/.exec(period || ''), start = -Infinity, end = Infinity;
+    if (c) {
+      if (isoTime(c[1])) start = isoTime(c[1]);
+      if (isoTime(c[2])) end = isoTime(c[2]) + DAY;
+      return { start: start, end: end, from: isoTime(c[1]) ? c[1] : null, to: isoTime(c[2]) ? c[2] : null };
+    }
+    if (period === '30') start = now - 30 * DAY;
+    else if (period === '90') start = now - 90 * DAY;
+    else if (period === 'year') start = new Date(new Date(now).getFullYear(), 0, 1).getTime();
+    return { start: start, end: end, from: start === -Infinity ? null : isoDate(start), to: null };
   }
-  // First day of the period as YYYY-MM-DD (for the old-records server call), or null for all time.
-  function periodFrom(period, now){
-    var t = periodStart(period, now == null ? Date.now() : now);
-    if (t === -Infinity) return null;
-    var d = new Date(t);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+  function periodFrom(period, now){ return periodRange(period, now).from; }
   // Old rows -> per-model summary, same shape the server returns. Used for the sample workspace and tests.
-  function summarizeOld(rows, from){
+  function summarizeOld(rows, from, to){
     var g = {};
     (rows || []).forEach(function(r){
       var k = modelKey(r.device);
-      if (!k || (from && r.date < from)) return;
+      if (!k || (from && r.date < from) || (to && r.date > to)) return;
       var m = g[k] || (g[k] = { key: k, spell: {}, count: 0, freq: {} });
       var nm = String(r.device).trim().replace(/\s+/g, ' ');
       m.spell[nm] = (m.spell[nm] || 0) + 1;
@@ -67,7 +70,7 @@
   // Group tickets by clean model name and add old-record summaries (`old`, optional).
   // Each old summary is one raw spelling key from the server; `oldKeys` keeps them to fetch history.
   function groupModels(records, period, now, old){
-    var from = periodStart(period, now == null ? Date.now() : now), groups = {};
+    var range = periodRange(period, now), groups = {};
     function group(name){
       var key = modelKey(name);
       return groups[key] || (groups[key] = { key: key, name: name, tickets: [], oldCount: 0, oldPrices: [], oldKeys: [] });
@@ -77,7 +80,7 @@
       var name = cleanName(r.device);
       if (!modelKey(name)) return;
       var t = +r.createdAt || 0;
-      if (from !== -Infinity && (!t || t < from)) return;
+      if ((range.start !== -Infinity || range.end !== Infinity) && (!t || t < range.start || t >= range.end)) return;
       group(name).tickets.push(r);
     });
     (old || []).forEach(function(m){
@@ -131,7 +134,7 @@
     };
   }
 
-  var api = { modelKey: modelKey, cleanName: cleanName, priceBeforeTax: priceBeforeTax, oldPaid: oldPaid, periodFrom: periodFrom, summarizeOld: summarizeOld,
+  var api = { modelKey: modelKey, cleanName: cleanName, priceBeforeTax: priceBeforeTax, oldPaid: oldPaid, periodFrom: periodFrom, periodRange: periodRange, summarizeOld: summarizeOld,
     groupModels: groupModels, sortModels: sortModels, modelStats: modelStats, ROLES: ROLES };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
@@ -148,13 +151,20 @@
     { date: '2024-12-01', name: 'Jamie', device: 'LG Stylo 6', service: 'Charging port', paid: '' },
     { date: '2024-07-22', name: 'Avery', device: 'Galaxy A14', service: 'Screen', paid: 'cash' }
   ];
-  var state = { order: 'most', period: 'all', query: '', all: false, open: null, historyLimit: HISTORY_PAGE };
+  var state = { order: 'most', period: 'all', query: '', all: false, open: null, historyLimit: HISTORY_PAGE, histSort: 'new', chipSort: 'most' };
   var oldStats = {}, oldHistory = {};   // cache: period -> {status, models} ; period|key -> {status, rows}
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function money(n){ return '$' + (+n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function records(){ try { var v = JSON.parse(root.localStorage.getItem('phoneRepairIntakes') || '[]'); return Array.isArray(v) ? v : []; } catch(e){ return []; } }
   function allowed(){ var m = root.PhoneFixAccess && root.PhoneFixAccess.member; return !!m && ROLES.indexOf(m.role) >= 0; }
-  function periodLabel(){ return { '30': 'Last 30 days', '90': 'Last 90 days', year: 'This year', all: 'All time' }[state.period]; }
+  function periodLabel(){
+    var r = periodRange(state.period);
+    if (/^custom:/.test(state.period)) {
+      var f = function(iso){ return fmtDate(isoTime(iso)); };
+      return r.from && r.to ? (r.from === r.to ? f(r.from) : f(r.from) + ' – ' + f(r.to)) : r.from ? 'From ' + f(r.from) : r.to ? 'Up to ' + f(r.to) : 'All time';
+    }
+    return { '30': 'Last 30 days', '90': 'Last 90 days', year: 'This year', all: 'All time' }[state.period];
+  }
   function rpc(name, body){ return Promise.resolve().then(function(){ return root.PhoneFixAuth.request('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(body) }); }).then(function(j){ if (!j || !j.ok) throw new Error('Request failed'); return j; }); }
 
   // Old Records come from the server once per period (owner/manager/developer only, checked there too).
@@ -162,9 +172,9 @@
     var c = oldStats[period];
     if (c) return c;
     c = oldStats[period] = { status: 'loading', models: [] };
-    var from = periodFrom(period);
-    var p = PREVIEW ? Promise.resolve({ ok: true, models: summarizeOld(SAMPLE_OLD, from) })
-      : (root.PhoneFixAuth ? rpc('pf_legacy_model_stats', { p_from: from }) : Promise.reject(new Error('Not signed in')));
+    var range = periodRange(period), from = range.from, to = range.to;
+    var p = PREVIEW ? Promise.resolve({ ok: true, models: summarizeOld(SAMPLE_OLD, from, to) })
+      : (root.PhoneFixAuth ? rpc('pf_legacy_model_stats', { p_from: from, p_to: to }) : Promise.reject(new Error('Not signed in')));
     p.then(function(j){ c.status = 'ok'; c.models = Array.isArray(j.models) ? j.models : []; },
            function(){ c.status = 'error'; setTimeout(function(){ if (oldStats[period] === c) delete oldStats[period]; }, 60000); })
      .then(function(){ if (state.period === period) render(); });
@@ -174,9 +184,9 @@
     var key = g.key, keys = g.oldKeys.slice().sort(), id = period + '|' + key + '|' + keys.join(','), c = oldHistory[id];
     if (c) return c;
     c = oldHistory[id] = { status: 'loading', rows: [] };
-    var from = periodFrom(period);
-    var p = PREVIEW ? Promise.resolve({ ok: true, rows: SAMPLE_OLD.filter(function(r){ return keys.indexOf(modelKey(r.device)) >= 0 && (!from || r.date >= from); }) })
-      : (root.PhoneFixAuth ? rpc('pf_legacy_model_history', { p_keys: keys, p_from: from }) : Promise.reject(new Error('Not signed in')));
+    var range = periodRange(period), from = range.from, to = range.to;
+    var p = PREVIEW ? Promise.resolve({ ok: true, rows: SAMPLE_OLD.filter(function(r){ return keys.indexOf(modelKey(r.device)) >= 0 && (!from || r.date >= from) && (!to || r.date <= to); }) })
+      : (root.PhoneFixAuth ? rpc('pf_legacy_model_history', { p_keys: keys, p_from: from, p_to: to }) : Promise.reject(new Error('Not signed in')));
     p.then(function(j){ c.status = 'ok'; c.rows = Array.isArray(j.rows) ? j.rows : []; },
            function(){ c.status = 'error'; setTimeout(function(){ if (oldHistory[id] === c) delete oldHistory[id]; }, 60000); })
      .then(function(){ if (state.open === key && state.period === period) render(); });
@@ -188,6 +198,16 @@
     var st = root.PhoneFixPayments ? root.PhoneFixPayments.status(r) : (r.isPaid ? 'PAID' : 'DUE');
     var cls = st === 'PAID' ? 'paid' : st === 'DUE' ? 'due' : 'part';
     return '<span class="hm-mpay ' + cls + '">' + esc(st === 'PAID' ? 'Paid' : st === 'DUE' ? 'Due' : 'Partial') + '</span>';
+  }
+  // Price history: newest / oldest / price high-low / low-high. Tickets with no price go last when sorting by price.
+  function byPrice(dir){ return function(a, b){ return (a.pv == null) - (b.pv == null) || dir * ((a.pv || 0) - (b.pv || 0)) || b.t - a.t; }; }
+  var HIST_SORTS = { 'new': function(a, b){ return b.t - a.t || (a.old - b.old); }, old: function(a, b){ return a.t - b.t || (b.old - a.old); }, high: byPrice(-1), low: byPrice(1) };
+  var HIST_LABELS = [['new', 'Newest first'], ['old', 'Oldest first'], ['high', 'Price: high to low'], ['low', 'Price: low to high']];
+  // Prices charged: most charged first, or by price.
+  var CHIP_SORTS = { most: function(a, b){ return b.n - a.n || b.last - a.last || b.price - a.price; }, high: function(a, b){ return b.price - a.price; }, low: function(a, b){ return a.price - b.price; } };
+  var CHIP_LABELS = [['most', 'Most charged'], ['high', 'High to low'], ['low', 'Low to high']];
+  function sortSelect(id, label, opts, val){
+    return '<select id="' + id + '" class="hm-md-sort" aria-label="' + label + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
   }
   var OLD_BADGE = '<span class="hm-mpay old" title="Old Records (before Aug 2026)">Old</span>';
 
@@ -247,18 +267,19 @@
     var rows = g.tickets.map(function(r){
       var p = priceBeforeTax(r);
       return { t: +r.createdAt || 0, ticket: '<button type="button" class="hm-md-ticket" data-ticket="' + esc(r.id) + '" title="Open ticket">' + esc(r.id) + '</button>',
-        name: r.name, what: r.notes, tech: r.fixedBy, price: (p > 0 ? money(p) : '—') + ' ' + paidBadge(r), old: false };
+        name: r.name, what: r.notes, tech: r.fixedBy, price: (p > 0 ? money(p) : '—') + ' ' + paidBadge(r), pv: p > 0 ? p : null, old: false };
     }).concat(oh.rows.map(function(r){
       var p = oldPaid(r.paid), raw = String(r.paid || '').trim();
-      return { t: isoTime(r.date), ticket: OLD_BADGE, name: r.name, what: r.service, tech: '', price: p != null ? money(p) : (raw ? esc(raw) : '—'), old: true };
-    })).sort(function(a, b){ return b.t - a.t || (a.old - b.old); });
+      return { t: isoTime(r.date), ticket: OLD_BADGE, name: r.name, what: r.service, tech: '', price: p != null ? money(p) : (raw ? esc(raw) : '—'), pv: p > 0 ? p : null, old: true };
+    })).sort(HIST_SORTS[state.histSort] || HIST_SORTS['new']);
+    var chips = s.prices.slice().sort(CHIP_SORTS[state.chipSort] || CHIP_SORTS.most);
     var shownRows = rows.slice(0, state.historyLimit);
     var oldNote = s.oldCount && oh.status === 'loading' ? '<div class="hm-empty">Loading old records…</div>'
       : s.oldCount && oh.status === 'error' ? '<div class="hm-empty">Old records could not be loaded right now.</div>' : '';
     $('hmMdBody').innerHTML =
       '<div class="hm-md-tiles">' + tiles.map(function(t){ return '<div class="hm-md-tile"><span>' + t[0] + '</span><b>' + t[1] + '</b></div>'; }).join('') + '</div>'
-      + (s.prices.length ? '<h4 class="hm-md-h">Prices charged</h4><div class="hm-md-chips">' + s.prices.map(function(p){ return '<span class="hm-md-chip">' + money(p.price) + ' <small>× ' + p.n + '</small></span>'; }).join('') + '</div>' : '')
-      + '<h4 class="hm-md-h">Price history <small>(' + s.count + ' ticket' + (s.count === 1 ? '' : 's') + ', newest first)</small></h4>'
+      + (chips.length ? '<div class="hm-md-hrow"><h4 class="hm-md-h">Prices charged</h4>' + sortSelect('hmMdChipSort', 'Sort prices charged', CHIP_LABELS, state.chipSort) + '</div><div class="hm-md-chips">' + chips.map(function(p){ return '<span class="hm-md-chip">' + money(p.price) + ' <small>× ' + p.n + '</small></span>'; }).join('') + '</div>' : '')
+      + '<div class="hm-md-hrow"><h4 class="hm-md-h">Price history <small>(' + s.count + ' ticket' + (s.count === 1 ? '' : 's') + ')</small></h4>' + sortSelect('hmMdHistSort', 'Sort price history', HIST_LABELS, state.histSort) + '</div>'
       + '<div class="hm-md-list" role="table" aria-label="' + esc(g.name) + ' price history">'
       + '<div class="hm-md-row hm-md-headrow" role="row"><span role="columnheader">Date</span><span role="columnheader">Ticket</span><span role="columnheader">Customer</span><span role="columnheader">What was fixed</span><span role="columnheader">Tech</span><span role="columnheader" class="num">Price</span></div>'
       + shownRows.map(function(r){
@@ -286,6 +307,17 @@
     setTimeout(function(){ if (typeof root.__pfOpenTicket === 'function') root.__pfOpenTicket(id); }, 60);
   }
 
+  function showRange(on){ $('hmModelRange').hidden = !on; $('hmModelCal').setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  // Use the calendar dates. Blank From = from the start; blank To = up to today. From after To is refused.
+  function applyRange(){
+    var f = $('hmModelFrom'), t = $('hmModelTo'), msg = $('hmModelRangeMsg');
+    if (!f.value && !t.value) { f.value = isoDate(Date.now() - 30 * DAY); t.value = isoDate(Date.now()); }
+    if (f.value && t.value && f.value > t.value) { msg.textContent = '“From” must be on or before “To”.'; return; }
+    msg.textContent = '';
+    state.period = 'custom:' + f.value + ':' + t.value; state.historyLimit = HISTORY_PAGE;
+    render();
+  }
+
   function install(){
     if (!$('hmModelsCard') || install.done) return;
     install.done = true;
@@ -293,7 +325,18 @@
       var b = e.target.closest('button[data-msort]'); if (!b) return;
       state.order = b.dataset.msort; render();
     });
-    $('hmModelPeriod').addEventListener('change', function(e){ state.period = e.target.value; state.historyLimit = HISTORY_PAGE; render(); });
+    $('hmModelPeriod').addEventListener('change', function(e){
+      if (e.target.value === 'custom') { showRange(true); applyRange(); return; }
+      showRange(false); state.period = e.target.value; state.historyLimit = HISTORY_PAGE; render();
+    });
+    // Calendar: pick any From / To dates.
+    $('hmModelCal').addEventListener('click', function(){
+      var open = $('hmModelRange').hidden;
+      showRange(open);
+      if (open) { $('hmModelPeriod').value = 'custom'; applyRange(); $('hmModelFrom').focus(); }
+    });
+    ['hmModelFrom', 'hmModelTo'].forEach(function(id){ $(id).addEventListener('change', applyRange); });
+    $('hmModelRangeClear').addEventListener('click', function(){ $('hmModelFrom').value = ''; $('hmModelTo').value = ''; $('hmModelPeriod').value = 'all'; showRange(false); state.period = 'all'; render(); });
     var t;
     $('hmModelSearch').addEventListener('input', function(e){ clearTimeout(t); var v = e.target.value; t = setTimeout(function(){ state.query = v; render(); }, 120); });
     $('hmModelSearch').addEventListener('keydown', function(e){
@@ -306,6 +349,10 @@
       var b = e.target.closest('[data-model]'); if (b) openModel(b.dataset.model);
     });
     $('hmModelsMore').addEventListener('click', function(){ state.all = !state.all; render(); });
+    $('hmModelDetail').addEventListener('change', function(e){
+      if (e.target.id === 'hmMdHistSort') { state.histSort = e.target.value; state.historyLimit = HISTORY_PAGE; render(); }
+      else if (e.target.id === 'hmMdChipSort') { state.chipSort = e.target.value; render(); }
+    });
     $('hmModelDetail').addEventListener('click', function(e){
       if (e.target.closest('#hmMdClose')) { state.open = null; render(); return; }
       if (e.target.closest('#hmMdMore')) { state.historyLimit += HISTORY_PAGE; render(); return; }

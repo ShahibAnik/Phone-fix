@@ -1069,3 +1069,14 @@
   .hm-mold{ font-weight:600; color:#7A5C8E; }
   .hm-mpay.old{ background:#EFE8F4; color:#6B4C80; margin-left:0; }
   .hm-md-row.is-old .c,.hm-md-row.is-old .d{ color:var(--ink-soft); }
+  .hm-cal-btn{ flex:0 0 auto; border:1px solid var(--line); background:var(--card,#fff); border-radius:8px; padding:0 .6rem; font-size:1rem; cursor:pointer; }
+  .hm-cal-btn[aria-expanded="true"]{ background:var(--paper-dim); border-color:var(--orange); }
+  .hm-models-range{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .7rem; margin:.1rem 0 .5rem; font-size:.74rem; color:var(--ink-soft); }
+  .hm-models-range[hidden]{ display:none; }
+  .hm-models-range label{ display:inline-flex; align-items:center; gap:.35rem; font-weight:600; }
+  .hm-models-range input{ font:inherit; font-size:.8rem; padding:.35rem .45rem; border:1px solid var(--line); border-radius:8px; background:var(--card,#fff); color:var(--ink); }
+  .hm-models-range .hm-models-more{ margin-top:0; }
+  .hm-models-rmsg{ color:#B5342A; font-weight:600; }
+  .hm-md-hrow{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin:.4rem 0 .5rem; }
+  .hm-md-hrow .hm-md-h{ margin:0; }
+  .hm-md-sort{ font:inherit; font-size:.74rem; padding:.3rem .5rem; border:1px solid var(--line); border-radius:8px; background:var(--card,#fff); color:var(--ink); }

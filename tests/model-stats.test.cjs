@@ -52,3 +52,12 @@ test('clean names merge shorthand across current and old records and keep every 
  assert.equal(g.name,'iPhone 13 Pro Max');assert.equal(g.count,5);assert.equal(g.stats.oldCount,3);
  assert.deepEqual(g.oldKeys.sort(),['13pmx','ip13pm']);
 });
+
+test('calendar range: both ends included, blank end open, old rows filtered the same way',()=>{
+ const d=n=>{const x=new Date(now-n*DAY);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+ const recs=[t('Pixel 7',80,2),t('Pixel 7',80,10),t('Pixel 7',80,40)];
+ const cnt=p=>(M.groupModels(recs,p,now)[0]||{count:0}).count;
+ assert.equal(cnt('custom:'+d(10)+':'+d(2)),2);assert.equal(cnt('custom:'+d(40)+':'),3);assert.equal(cnt('custom::'+d(10)),2);assert.equal(cnt('custom:'+d(2)+':'+d(2)),1);
+ const r=M.periodRange('custom:2026-03-01:2026-03-09',now);assert.equal(r.from,'2026-03-01');assert.equal(r.to,'2026-03-09');
+ assert.deepEqual(M.summarizeOld([{date:'2026-02-28',device:'x1',paid:'1'},{date:'2026-03-01',device:'x1',paid:'1'},{date:'2026-03-09',device:'x1',paid:'1'},{date:'2026-03-10',device:'x1',paid:'1'}],'2026-03-01','2026-03-09')[0].count,2);
+});

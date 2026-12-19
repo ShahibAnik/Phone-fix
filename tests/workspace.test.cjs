@@ -201,6 +201,14 @@ test('phone models card: most/least, search + Enter opens details with before-ta
  const det=d.getElementById('hmModelDetail');assert.equal(det.hidden,false);assert.equal(d.getElementById('hmMdTitle').textContent,'Zeta Phone 9');
  const body=d.getElementById('hmMdBody').textContent;assert.match(body,/Times fixed3/);assert.match(body,/Average price\$110\.00/);assert.match(body,/Most common price\$120\.00 × 2/);assert.match(body,/\$90\.00 – \$120\.00/);
  assert.equal(d.querySelectorAll('#hmMdBody .hm-md-row:not(.hm-md-headrow)').length,3);assert.match(body,/Battery/);assert.doesNotMatch(body,/\$129\.60/,'prices are before tax');
+ const hs=d.getElementById('hmMdHistSort');hs.value='low';hs.dispatchEvent(new w.Event('change',{bubbles:true}));const prices=()=>[...d.querySelectorAll('#hmMdBody .hm-md-row:not(.hm-md-headrow) .num')].map(x=>x.textContent.replace(/[^0-9.]/g,''));assert.deepEqual(prices(),['90.00','120.00','120.00']);
+ d.getElementById('hmMdHistSort').value='high';d.getElementById('hmMdHistSort').dispatchEvent(new w.Event('change',{bubbles:true}));assert.deepEqual(prices(),['120.00','120.00','90.00']);
+ const cs=d.getElementById('hmMdChipSort');cs.value='low';cs.dispatchEvent(new w.Event('change',{bubbles:true}));assert.deepEqual([...d.querySelectorAll('#hmMdBody .hm-md-chip')].map(x=>x.textContent.split(' ')[0]),['$90.00','$120.00']);
+ d.getElementById('hmModelCal').click();assert.equal(d.getElementById('hmModelRange').hidden,false);assert.equal(d.getElementById('hmModelPeriod').value,'custom');
+ const iso=n=>{const x=new Date(now-n*86400000);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+ const f=d.getElementById('hmModelFrom'),to=d.getElementById('hmModelTo');f.value=iso(2);to.value=iso(1);f.dispatchEvent(new w.Event('change',{bubbles:true}));assert.match(d.getElementById('hmMdBody').textContent,/Times fixed2/);assert.match(d.getElementById('hmMdSub').textContent,/–/);
+ f.value=iso(1);to.value=iso(3);f.dispatchEvent(new w.Event('change',{bubbles:true}));assert.match(d.getElementById('hmModelRangeMsg').textContent,/on or before/);
+ d.getElementById('hmModelRangeClear').click();assert.equal(d.getElementById('hmModelRange').hidden,true);assert.equal(d.getElementById('hmModelPeriod').value,'all');assert.match(d.getElementById('hmMdBody').textContent,/Times fixed3/);
  d.getElementById('hmMdClose').click();assert.equal(det.hidden,true);
  w.PhoneFixAccess.setPreview({role:'employee',email:'fixture@example.invalid',permissions:['financial_reports_view']});w.PhoneFixModelStats.render();assert.equal(card.hidden,true);assert.equal(det.hidden,true);
  w.PhoneFixAccess.setPreview({role:'manager',email:'fixture@example.invalid',permissions:null});w.PhoneFixModelStats.render();assert.equal(card.hidden,false);

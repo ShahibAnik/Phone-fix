@@ -26,8 +26,10 @@ returns boolean language sql stable security definer set search_path='' as $$
 $$;
 
 -- Per model: count, most used spelling, and each amount paid with how often and when last.
--- p_from limits to repairs on or after that date (null = all). Rows on or after 2026-08-01 are left out.
-create or replace function public.pf_legacy_model_stats(p_from date default null)
+-- p_from / p_to limit to repairs on or after / on or before those dates (null = no limit).
+-- Rows on or after 2026-08-01 are always left out.
+drop function if exists public.pf_legacy_model_stats(date);
+create or replace function public.pf_legacy_model_stats(p_from date default null, p_to date default null)
 returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 declare
@@ -43,7 +45,7 @@ begin
            r.repair_date d,
            phonefix_private.legacy_paid_amount(r.paid) price
       from phonefix_private.legacy_repairs r
-     where r.repair_date < cutoff and (p_from is null or r.repair_date >= p_from)
+     where r.repair_date < cutoff and (p_from is null or r.repair_date >= p_from) and (p_to is null or r.repair_date <= p_to)
   ), keyed as (select * from base where k <> ''),
   names as (select k, nm, count(*) c, max(d) last from keyed group by k, nm),
   -- Most used spelling; on a tie prefer mixed case ('iPhone 11' over 'IPHONE 11' or 'iphone11'), then the latest.
@@ -66,7 +68,8 @@ $$;
 -- p_keys: every raw spelling key the website groups under that model (model-names.js), at most 500.
 -- Phone numbers are not returned.
 drop function if exists public.pf_legacy_model_history(text, date);
-create or replace function public.pf_legacy_model_history(p_keys text[], p_from date default null)
+drop function if exists public.pf_legacy_model_history(text[], date);
+create or replace function public.pf_legacy_model_history(p_keys text[], p_from date default null, p_to date default null)
 returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 declare
@@ -89,16 +92,16 @@ begin
     into found
     from phonefix_private.legacy_repairs r
    where phonefix_private.legacy_model_key(r.device) = any(ks)
-     and r.repair_date < cutoff and (p_from is null or r.repair_date >= p_from);
+     and r.repair_date < cutoff and (p_from is null or r.repair_date >= p_from) and (p_to is null or r.repair_date <= p_to);
   return jsonb_build_object('ok', true, 'count', jsonb_array_length(found), 'rows', found);
 end
 $$;
 
 revoke all on function phonefix_private.can_view_model_stats() from public, anon;
-revoke all on function public.pf_legacy_model_stats(date) from public, anon;
-revoke all on function public.pf_legacy_model_history(text[], date) from public, anon;
+revoke all on function public.pf_legacy_model_stats(date, date) from public, anon;
+revoke all on function public.pf_legacy_model_history(text[], date, date) from public, anon;
 grant execute on function phonefix_private.can_view_model_stats() to authenticated;
-grant execute on function public.pf_legacy_model_stats(date) to authenticated;
-grant execute on function public.pf_legacy_model_history(text[], date) to authenticated;
+grant execute on function public.pf_legacy_model_stats(date, date) to authenticated;
+grant execute on function public.pf_legacy_model_history(text[], date, date) to authenticated;
 
 commit;

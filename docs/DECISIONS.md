@@ -190,3 +190,11 @@ Models are typed in shorthand ("ip 13 pm", "ip13pm", "13pmx", "sam a14", "rvl 7"
 
 ### Rollback
 Promote the previous production deployment in Vercel.
+
+## D029 — Price sorting and any date range in the Phone models card
+
+Owner request (2026-12-18): sort prices low→high / high→low, and a calendar to view any dates, not only 30/90 days or all time.
+
+- "Prices charged" sorts by most used (default), high to low, or low to high. "Price history" sorts newest first (default), oldest first, price high to low, or low to high. Tickets without a price stay at the bottom when sorting by price.
+- The 📅 button (or "Pick dates…") opens From/To date pickers. Both days are included; either end can be left blank. From after To is refused with a message. Clear goes back to all time.
+- The range filters the model list, the details and the price history, for current tickets and Old Records alike. Old Records functions take `p_to` as well as `p_from`; `database/legacy-model-stats.sql` drops the earlier signatures and is safe to re-run.

@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-12-18 — Phone models card: price sorting and date range (D029)
+
+Branch `feature/model-stats` (PR #16). Not merged or deployed. `database/legacy-model-stats.sql` must be run again on the live database.
+
+- Sort selects on "Prices charged" and "Price history"; 📅 From/To range for the whole card.
+- Checked: all suites pass (workspace 48/1, the expected deliverables failure); new unit, workspace and database tests for ranges and sorting; screenshots at 1280 px and 390 px, no horizontal scroll, no page errors. Day theme only (night mode is not on main).
+
 ## 2026-12-16 — Fix: Old Records always failed to load
 
 Branch `fix/old-records-lookup`. Not merged or deployed.
