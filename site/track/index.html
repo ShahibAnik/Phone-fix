@@ -100,10 +100,15 @@
   .tr-step.now{ color:var(--ink); }
   .tr-step.now::before{ background:var(--amber); }
   .tr-step.done{ color:var(--green); }
-  .tr-money{ margin-top:1rem; border-top:1px dashed var(--line); padding-top:0.8rem; display:flex; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; font-size:0.92rem; }
-  .tr-money b{ font-size:1.05rem; }
-  .tr-due{ color:var(--red); }
-  .tr-paid{ color:var(--green); font-weight:800; }
+  .tr-money{ margin-top:1.1rem; display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
+  .tr-money.tr-none{ display:block; font-size:0.92rem; color:var(--ink-soft); text-align:center; border:1.5px dashed var(--line); border-radius:12px; padding:0.8rem; }
+  .tr-box{ border-radius:12px; padding:0.75rem 0.85rem; border:1.5px solid var(--line); background:#FFF9F2; display:grid; gap:0.15rem; }
+  .tr-box small{ font-size:0.72rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .tr-box b{ font-size:1.6rem; font-weight:800; line-height:1.15; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .tr-box.tr-due{ background:#FDECEC; border-color:#F2A9A9; }
+  .tr-box.tr-due small, .tr-box.tr-due b{ color:#B42318; }
+  .tr-box.tr-paid{ background:#E9F7F0; border-color:#A4DBC7; }
+  .tr-box.tr-paid small, .tr-box.tr-paid b{ color:#0F7A55; }
   .tr-ready{ background:#E9F7F0; border:1.5px solid #A4DBC7; border-radius:12px; padding:0.8rem 0.9rem; margin-top:0.9rem; font-size:0.9rem; line-height:1.45; }
   .tr-ready[hidden]{ display:none; }
   .tr-ready a{ color:var(--green); font-weight:800; text-decoration:none; }
@@ -117,7 +122,7 @@
   <div class="shop">Phone Fix Accessories</div>
   <div class="sub">Track your repair · Penrose Plaza</div>
   <div class="addr">2900 Island Ave #2920, Philadelphia, PA 19153 · <a href="tel:+12673449102">(267) 344-9102</a></div>
-<a class="staff-link" href="/">Staff sign-in ↗</a></header>
+</header>
 
 <main>
   <div class="preview-notice" id="previewNote" hidden>Sample tracking · no customer data is used</div>
@@ -197,15 +202,14 @@
     }
     $('rSub').textContent = sub;
     $('rReady').hidden = d.stage !== 'ready';
-    var m = $('rMoney'); m.textContent = '';
+    var m = $('rMoney'); m.textContent = ''; m.className = 'tr-money';
+    function box(cls, label, value){ var el = document.createElement('div'); el.className = 'tr-box' + (cls ? ' ' + cls : ''); var l = document.createElement('small'); l.textContent = label; var v = document.createElement('b'); v.textContent = value; el.appendChild(l); el.appendChild(v); m.appendChild(el); }
     if (!(Number(d.total) > 0)) {
-      m.textContent = 'Price will be confirmed at the counter.';
+      m.className = 'tr-money tr-none'; m.textContent = 'Price will be confirmed at the counter.';
     } else {
-      var left = document.createElement('span'); left.innerHTML = 'Total <b></b>'; left.querySelector('b').textContent = money(d.total);
-      var right = document.createElement('span');
-      if (Number(d.balance) > 0) { right.className = 'tr-due'; right.innerHTML = 'Balance due <b></b>'; right.querySelector('b').textContent = money(d.balance); }
-      else { right.className = 'tr-paid'; right.textContent = 'Paid in full ✓'; }
-      m.appendChild(left); m.appendChild(right);
+      box('', 'Total', money(d.total));
+      if (Number(d.balance) > 0) box('tr-due', 'Balance due', money(d.balance));
+      else box('tr-paid', 'Balance', 'Paid in full ✓');
     }
     $('rUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     $('trackCard').hidden = true;

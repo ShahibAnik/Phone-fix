@@ -13,7 +13,7 @@ test('track page fills the ticket from the link, asks the server, and shows stat
  assert.deepEqual(JSON.parse(calls[0].o.body),{p_ticket:'FIX-20261219-0013',p_contact:'(215) 555-0101'});
  assert.equal(d.getElementById('trackResult').hidden,false);assert.equal(d.getElementById('trackCard').hidden,true);
  assert.match(d.getElementById('rBig').textContent,/technician is working/);assert.match(d.getElementById('rSub').textContent,/4:30 PM/);
- assert.match(d.getElementById('rMoney').textContent,/Total \$108\.00/);assert.match(d.getElementById('rMoney').textContent,/Balance due \$58\.00/);
+ assert.match(d.getElementById('rMoney').textContent,/Total\$108\.00/);assert.equal(d.querySelector('#rMoney .tr-due b').textContent,'$58.00');assert.equal(d.querySelector('header .staff-link'),null);
  assert.equal(d.querySelector('.tr-step.now').textContent,'Fixing');assert.equal(d.querySelectorAll('.tr-step.done').length,1);
  assert.equal(d.getElementById('rReady').hidden,true);
  d.getElementById('refreshBtn').click();await tick();assert.equal(calls.length,2);
