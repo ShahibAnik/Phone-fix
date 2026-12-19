@@ -1,6 +1,6 @@
 # Phone Fix — project instructions
 
-Store workspace for Phone Fix (Philadelphia). Production: https://phone-fix-site.vercel.app. Vercel project `phone-fix-site`, root directory `site/`, no build step.
+Store workspace for Phone Fix (Philadelphia). Production: https://phonefixpenrose.vercel.app (the old address https://phone-fix-site.vercel.app still serves the same site). Vercel project `phone-fix-site`, root directory `site/`, no build step.
 
 ## Ship workflow
 

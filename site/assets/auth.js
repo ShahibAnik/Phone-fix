@@ -3,7 +3,9 @@
   const URL = 'https://nqmpplbddzigosyzwmbt.supabase.co';
   const KEY = 'sb_publishable_6LnFNGQR3dGBDWOGjF1ubg_pM3QODMl';
   const SESSION = 'pf.auth.session.v1';
-  const RETURN_URL = 'https://phone-fix-site.vercel.app/';
+  // Sign-in, verification and reset emails return to the address the person is using (D033).
+  const SITE_ORIGINS = ['https://phonefixpenrose.vercel.app', 'https://phone-fix-site.vercel.app'];
+  const RETURN_URL = (SITE_ORIGINS.indexOf(location.origin) !== -1 ? location.origin : SITE_ORIGINS[0]) + '/';
   const REMEMBER = 'pf.auth.rememberUntil.v2';
   const IDENTITY_UNTIL = 'pf.auth.identityUntil.v1';
   let gateContext, firstPasswordSignIn = false;

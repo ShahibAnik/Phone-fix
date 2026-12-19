@@ -309,3 +309,7 @@ test('intake takes phone or email: email-only saves and is recognized, neither o
  assert.equal(JSON.parse(w.localStorage.getItem('phoneRepairIntakes')).find(r=>r.id===rec.id).email,'mail.only@example.invalid','edit without phone or email is refused');
  assert.deepEqual(errors,[]);
 }finally{dom.window.close();}});
+test('password reset email returns to the address in use, new address by default',async()=>{for(const [url,expect] of [['https://phonefixpenrose.vercel.app/?preview=1','https://phonefixpenrose.vercel.app/'],['https://phone-fix-site.vercel.app/?preview=1','https://phone-fix-site.vercel.app/']]){
+ const src=fs.readFileSync(path.join(root,'assets/auth.js'),'utf8');const m=/const SITE_ORIGINS = (\[[^\]]+\]);\s*const RETURN_URL = ([^;]+);/.exec(src);assert.ok(m,'return URL rule present');
+ const origin=new URL(url).origin;const got=new Function('location','const SITE_ORIGINS='+m[1]+';return '+m[2])({origin});assert.equal(got,expect);}
+ const src=fs.readFileSync(path.join(root,'assets/auth.js'),'utf8');const m=/const SITE_ORIGINS = (\[[^\]]+\]);\s*const RETURN_URL = ([^;]+);/.exec(src);assert.equal(new Function('location','const SITE_ORIGINS='+m[1]+';return '+m[2])({origin:'https://some-preview.vercel.app'}),'https://phonefixpenrose.vercel.app/');});
