@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Phone Fix Accessories — Track Your Repair</title>
+<meta name="description" content="Check the status of your repair at Phone Fix Accessories, Penrose Plaza, Philadelphia.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf7f2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Track your repair (D034) — same look as the staff workspace */
+  :root{ --ink:#30251f; --ink-soft:#76675d; --paper:#faf7f2; --line:#e9e0d7; --orange:#cf4d0c; --orange-dark:#a73705; --green:#28745a; --green-tint:#eaf6ef; --red:#bc514b; --red-tint:#fff0ee; }
+  *{ box-sizing:border-box; margin:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{ min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,sans-serif; font-size:15px; color:var(--ink); background:radial-gradient(ellipse 70% 45% at 85% 0%,#ffe3c8 0%,transparent 70%),radial-gradient(ellipse 50% 35% at 0% 100%,#fbe7d6 0%,transparent 70%),var(--paper); line-height:1.5; }
+  .display{ font-family:'Space Grotesk',Inter,sans-serif; letter-spacing:-.04em; }
+  .wrap{ width:min(560px,100%); margin:0 auto; padding:22px 18px 40px; }
+  .top{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:26px; }
+  .brand{ display:flex; align-items:center; gap:11px; color:var(--ink); text-decoration:none; }
+  .brand-mark{ display:grid; place-items:center; width:42px; height:42px; border-radius:12px; color:#fff; background:linear-gradient(145deg,#ff9b47,#e85a15); box-shadow:0 4px 16px #e85a1530; flex:none; }
+  .brand b{ display:block; font-family:'Space Grotesk',Inter,sans-serif; font-size:22px; letter-spacing:-.06em; line-height:1.1; }
+  .brand b span{ color:#e85a15; }
+  .brand small{ display:block; font-size:10px; color:#9c8b7d; letter-spacing:.12em; text-transform:uppercase; font-weight:600; }
+  .call{ display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border-radius:11px; background:#fff; border:1px solid var(--line); color:var(--ink); font-weight:600; font-size:13px; text-decoration:none; white-space:nowrap; box-shadow:0 2px 8px #7f390e0a; }
+  .call svg{ color:var(--orange); }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:22px; padding:28px 24px; box-shadow:0 12px 30px #7f390e0f; }
+  .card[hidden], .result[hidden], .preview-notice[hidden], .err[hidden], .ready[hidden]{ display:none; }
+  h1{ font-size:30px; line-height:1.1; margin-bottom:8px; }
+  h1 em{ font-style:normal; color:var(--orange); }
+  .hint{ color:var(--ink-soft); font-size:14px; margin-bottom:22px; }
+  label{ display:block; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-soft); margin:16px 0 7px; }
+  input{ width:100%; font:inherit; font-size:16px; color:var(--ink); background:#fffdfa; border:1.5px solid var(--line); border-radius:13px; padding:13px 14px; outline:none; transition:border-color .15s, box-shadow .15s; }
+  input:focus{ border-color:#e88a4f; box-shadow:0 0 0 4px #ffd9bd66; }
+  #tTicket{ font-family:'JetBrains Mono',ui-monospace,monospace; font-weight:600; letter-spacing:.02em; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; font:inherit; font-weight:700; font-size:15px; border-radius:13px; padding:14px 18px; cursor:pointer; border:1px solid transparent; text-decoration:none; }
+  .btn-primary{ width:100%; margin-top:24px; color:#fff; background:linear-gradient(180deg,#e2631f,#c9480b); border-color:#b8440d; box-shadow:0 6px 16px #cf4d0c33; }
+  .btn-primary:disabled{ opacity:.6; cursor:wait; }
+  .btn-ghost{ flex:1 1 10rem; background:#fff; color:var(--ink); border-color:var(--line); }
+  .btn-ghost:hover{ border-color:#d9c6b6; }
+  .err{ margin-top:14px; background:var(--red-tint); border:1px solid #f2c0bb; color:#8f2a24; border-radius:12px; padding:11px 13px; font-size:14px; }
+  .preview-notice{ background:#fff7e3; border:1px solid #f1dca8; color:#7a5a12; border-radius:12px; padding:9px 13px; font-size:13px; margin-bottom:14px; }
+
+  .result{ display:grid; gap:14px; }
+  .hero{ position:relative; overflow:hidden; color:#fff; border-radius:22px; padding:26px 24px 24px; background:linear-gradient(115deg,#482616 0%,#71350f 42%,#c15214 100%); border:1px solid #994519; box-shadow:0 12px 30px #7f390e1f; }
+  .hero::after{ content:""; position:absolute; right:-70px; top:-70px; width:240px; height:240px; border-radius:50%; border:38px solid #ffffff0d; pointer-events:none; }
+  .hero-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:relative; z-index:1; }
+  .tag{ font-family:'JetBrains Mono',ui-monospace,monospace; font-size:12px; font-weight:600; letter-spacing:.02em; background:#ffffff1a; border:1px solid #ffffff2b; border-radius:999px; padding:5px 11px; }
+  .device{ font-size:13px; color:#f3d2b6; font-weight:600; }
+  .status{ font-size:34px; line-height:1.08; margin:20px 0 6px; position:relative; z-index:1; }
+  .status em{ font-style:normal; color:#ffb06c; }
+  .status-sub{ color:#edc5a5; font-size:14px; min-height:1em; position:relative; z-index:1; }
+  .steps{ list-style:none; padding:0; margin:24px 0 0; display:grid; grid-template-columns:repeat(4,1fr); position:relative; z-index:1; counter-reset:s; }
+  .tr-step{ position:relative; text-align:center; font-size:11.5px; font-weight:600; color:#e7bf9f; padding-top:40px; }
+  .tr-step::before{ counter-increment:s; content:counter(s); position:absolute; top:0; left:50%; transform:translateX(-50%); width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; background:#ffffff14; border:1.5px solid #ffffff3a; color:#f3d2b6; z-index:1; }
+  .tr-step::after{ content:""; position:absolute; top:15px; left:calc(-50% + 17px); width:calc(100% - 34px); height:2px; background:#ffffff2e; }
+  .tr-step:first-child::after{ display:none; }
+  .tr-step.done{ color:#fff; }
+  .tr-step.done::before{ content:"✓"; background:#ffb06c; border-color:#ffb06c; color:#4a2513; }
+  .tr-step.done::after, .tr-step.now::after{ background:#ffb06c; }
+  .tr-step.now{ color:#fff; font-weight:700; }
+  .tr-step.now::before{ background:#fff; border-color:#fff; color:#a73705; box-shadow:0 0 0 5px #ffffff2e; }
+
+  .ready{ display:flex; gap:12px; align-items:flex-start; background:var(--green-tint); border:1px solid #bfe0cf; color:#1f4f3d; border-radius:18px; padding:16px 18px; font-size:14px; }
+  .ready svg{ flex:none; color:var(--green); margin-top:2px; }
+  .ready a{ color:var(--green); font-weight:700; }
+  .money{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .money.none{ display:block; background:#fff; border:1px dashed #dccbbb; border-radius:18px; padding:16px; text-align:center; color:var(--ink-soft); font-size:14px; }
+  .tr-box{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 18px 16px; display:flex; flex-direction:column-reverse; gap:6px; box-shadow:0 6px 18px #7f390e0a; }
+  .tr-box small{ font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); }
+  .tr-box b{ font-family:'Space Grotesk',Inter,sans-serif; font-size:30px; font-weight:700; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums; }
+  .tr-box.tr-due{ background:var(--red-tint); border-color:#f2c9c4; }
+  .tr-box.tr-due b, .tr-box.tr-due small{ color:#b3392f; }
+  .tr-box.tr-paid{ background:var(--green-tint); border-color:#bfe0cf; }
+  .tr-box.tr-paid b{ color:var(--green); font-size:24px; }
+  .tr-box.tr-paid small{ color:#2f6e57; }
+  .actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .updated{ text-align:center; font-size:12px; color:#a8978a; }
+  .foot{ margin-top:28px; text-align:center; font-size:12.5px; color:#9c8b7d; line-height:1.6; }
+  .foot a{ color:inherit; }
+  @media (max-width:420px){
+    .wrap{ padding:16px 14px 32px; }
+    .call span{ display:none; }
+    .card{ padding:24px 18px; }
+    h1{ font-size:27px; }
+    .hero{ padding:22px 18px 20px; }
+    .status{ font-size:28px; }
+    .tr-step{ font-size:10.5px; }
+    .tr-box{ padding:15px 14px 13px; }
+    .tr-box b{ font-size:25px; }
+    .tr-box.tr-paid b{ font-size:20px; }
+    .btn-ghost{ font-size:14px; padding:12px 8px; white-space:nowrap; flex-basis:8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" aria-label="Phone Fix Accessories">
+      <span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+      <div><b>phonefix<span>.</span></b><small>Penrose Plaza · Philadelphia</small></div>
+    </div>
+    <a class="call" href="tel:+12673449102" aria-label="Call (267) 344-9102"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>(267) 344-9102</span></a>
+  </header>
+
+  <p class="preview-notice" id="previewNote" hidden>Sample tracking · no customer data is used</p>
+
+  <section class="card" id="trackCard">
+    <h1 class="display">Track your <em>repair.</em></h1>
+    <p class="hint">Enter the ticket number from your receipt or check-in screen, and the phone number or email you gave us.</p>
+    <form id="trackForm" novalidate>
+      <label for="tTicket">Ticket number</label>
+      <input type="text" id="tTicket" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FIX-20261219-0013" maxlength="40">
+      <label for="tContact">Phone number or email</label>
+      <input type="text" id="tContact" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" placeholder="Phone or email" maxlength="254">
+      <button type="submit" class="btn btn-primary" id="trackBtn">Check status</button>
+      <p class="err" id="trackErr" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section class="result" id="trackResult" hidden aria-live="polite">
+    <div class="hero">
+      <div class="hero-top"><span class="tag" id="rTicket"></span><span class="device" id="rDevice"></span></div>
+      <h2 class="status display" id="rBig"></h2>
+      <p class="status-sub" id="rSub"></p>
+      <ol class="steps" id="rSteps" aria-label="Repair progress">
+        <li class="tr-step" data-step="1">Checked in</li>
+        <li class="tr-step" data-step="2">Fixing</li>
+        <li class="tr-step" data-step="3">Ready</li>
+        <li class="tr-step" data-step="4">Picked up</li>
+      </ol>
+    </div>
+    <div class="ready" id="rReady" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <div>Pick it up at <b>2900 Island Ave #2920, Philadelphia, PA 19153</b> (Penrose Plaza). Questions? Call <a href="tel:+12673449102">(267) 344-9102</a>.</div>
+    </div>
+    <div class="money" id="rMoney"></div>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="refreshBtn">↻ Refresh status</button>
+      <button type="button" class="btn btn-ghost" id="otherBtn">Track another repair</button>
+    </div>
+    <p class="updated" id="rUpdated"></p>
+  </section>
+
+  <p class="foot">Phone Fix Accessories · 2900 Island Ave #2920, Philadelphia, PA 19153<br><a href="tel:+12673449102">(267) 344-9102</a></p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var SUPABASE_URL = 'https://nqmpplbddzigosyzwmbt.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_6LnFNGQR3dGBDWOGjF1ubg_pM3QODMl';
+  var params = new URLSearchParams(location.search);
+  var IS_PREVIEW = params.get('preview') === '1';
+  function $(id){ return document.getElementById(id); }
+  function money(n){ return '$' + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  var last = null;
+
+  if (IS_PREVIEW) $('previewNote').hidden = false;
+  if (params.get('t')) $('tTicket').value = String(params.get('t')).slice(0, 40).toUpperCase();
+  setTimeout(function(){ ($('tTicket').value ? $('tContact') : $('tTicket')).focus(); }, 50);
+
+  function showErr(msg){ var e = $('trackErr'); e.textContent = msg; e.hidden = !msg; }
+
+  var STAGES = {
+    checked_in: { step: 1, big: ['You\'re ', 'checked in.'], sub: 'A team member will confirm it at the counter shortly.' },
+    queued:     { step: 1, big: ['Your device is ', 'in line.'], sub: 'We\'ll start on it soon.' },
+    fixing:     { step: 2, big: ['Your device is ', 'being fixed.'], sub: '' },
+    ready:      { step: 3, big: ['Ready for ', 'pickup!'], sub: 'Bring your ticket number when you come in.' },
+    picked_up:  { step: 4, big: ['All done, ', 'picked up.'], sub: 'Thanks for choosing Phone Fix Accessories.' }
+  };
+
+  function render(d){
+    var s = STAGES[d.stage] || STAGES.queued;
+    $('rTicket').textContent = d.ticket || '';
+    $('rDevice').textContent = d.device || '';
+    [].forEach.call(document.querySelectorAll('#rSteps .tr-step'), function(li){
+      var n = Number(li.getAttribute('data-step'));
+      li.className = 'tr-step' + (n < s.step || (n === s.step && s.step === 4) ? ' done' : (n === s.step ? ' now' : ''));
+      if (n === s.step) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    var bigEl = $('rBig'); bigEl.textContent = s.big[0]; var em = document.createElement('em'); em.textContent = s.big[1]; bigEl.appendChild(em);
+    var sub = s.sub;
+    if ((d.stage === 'queued' || d.stage === 'fixing') && d.readyByLabel) sub = (sub ? sub + ' ' : '') + 'Estimated ready by ' + d.readyByLabel + '.';
+    if (d.stage === 'picked_up' && d.deliveredAt) {
+      var raw = String(d.deliveredAt), when = new Date(/^\d+$/.test(raw) ? Number(raw) : raw);
+      if (!isNaN(when)) sub = 'Picked up ' + when.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. ' + sub;
+    }
+    $('rSub').textContent = sub;
+    $('rReady').hidden = d.stage !== 'ready';
+    var m = $('rMoney'); m.textContent = ''; m.className = 'money';
+    function box(cls, label, value){ var el = document.createElement('div'); el.className = 'tr-box' + (cls ? ' ' + cls : ''); var l = document.createElement('small'); l.textContent = label; var v = document.createElement('b'); v.textContent = value; el.appendChild(l); el.appendChild(v); m.appendChild(el); }
+    if (!(Number(d.total) > 0)) {
+      m.className = 'money none'; m.textContent = 'Price will be confirmed at the counter.';
+    } else {
+      box('', 'Total', money(d.total));
+      if (Number(d.balance) > 0) box('tr-due', 'Balance due', money(d.balance));
+      else box('tr-paid', 'Balance', 'Paid in full ✓');
+    }
+    $('rUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    $('trackCard').hidden = true;
+    $('trackResult').hidden = false;
+  }
+
+  function sample(ticket){
+    var stage = params.get('stage') || 'ready';
+    return { ok: true, ticket: ticket || 'FIX-20261219-DEMO', device: 'iPhone 13', stage: stage, readyByLabel: '4:30 PM', deliveredAt: stage === 'picked_up' ? String(Date.now() - 3600000) : '', total: 129.6, balance: stage === 'picked_up' ? 0 : 79.6 };
+  }
+
+  function lookup(ticket, contact){
+    if (IS_PREVIEW) return Promise.resolve(sample(ticket));
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/pf_track_repair', {
+      method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_ticket: ticket, p_contact: contact })
+    }).then(function(r){ return r.json().then(function(data){ if (!r.ok) throw new Error((data && data.message) || 'Could not check right now. Please try again.'); return data; }); });
+  }
+
+  function run(){
+    var ticket = $('tTicket').value.trim().toUpperCase(), contact = $('tContact').value.trim();
+    showErr('');
+    if (ticket.length < 4) return showErr('Please enter your ticket number.');
+    var digits = contact.replace(/\D/g, '');
+    if (contact.indexOf('@') === -1 && digits.length < 10) return showErr('Please enter the 10-digit phone number or the email you gave us.');
+    var btn = $('trackBtn'), rbtn = $('refreshBtn');
+    btn.disabled = true; rbtn.disabled = true; btn.textContent = 'Checking…';
+    lookup(ticket, contact).then(function(d){
+      if (!d || !d.ok) { $('trackCard').hidden = false; $('trackResult').hidden = true; showErr((d && d.error) || 'We couldn\'t find that repair.'); return; }
+      last = { ticket: ticket, contact: contact };
+      render(d);
+    }).catch(function(err){ $('trackCard').hidden = false; $('trackResult').hidden = true; showErr(err.message || 'Could not check right now. Please try again.'); })
+      .then(function(){ btn.disabled = false; rbtn.disabled = false; btn.textContent = 'Check status'; });
+  }
+
+  $('trackForm').addEventListener('submit', function(e){ e.preventDefault(); run(); });
+  $('refreshBtn').addEventListener('click', function(){ if (last) { $('tTicket').value = last.ticket; $('tContact').value = last.contact; run(); } });
+  $('otherBtn').addEventListener('click', function(){ last = null; $('tTicket').value = ''; $('tContact').value = ''; $('trackResult').hidden = true; $('trackCard').hidden = false; showErr(''); $('tTicket').focus(); });
+})();
+</script>
+</body>
+</html>
