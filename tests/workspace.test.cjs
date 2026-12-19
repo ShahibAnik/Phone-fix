@@ -243,3 +243,14 @@ test('copy a past ticket: Copy for today saves and prints a new ticket without p
  b.querySelector?.('[data-copy-ticket]')?.click();profBtn.firstChild.click();await tick();assert.equal(JSON.parse(w.localStorage.getItem('phoneRepairIntakes')).length,2);
  assert.deepEqual(errors,[]);
 }finally{dom.window.close();}});
+test('repair history rows and cards have Copy for today and Copy & edit',async()=>{const{dom,w,errors}=await boot();try{const d=w.document,now=Date.now();let prints=0;w.print=()=>{prints++;};
+ const old={id:'FIX-20261102-0003',customerId:'CUST-7778',name:'History Copy',phone:'(215) 555-0178',device:'Pixel 7',code:'1234',subtotal:80,totalAmount:86.4,totalFormatted:'$86.40',price:86.4,isTaxable:true,isPaid:true,isDelivered:true,fixedBy:'Anik',notes:'Battery',createdAt:now-50*86400000,dateDisplay:'x'};
+ w.localStorage.setItem('phoneRepairIntakes',JSON.stringify([old]));w.PhoneFixWorkspace.navigate('history');await tick();
+ const sh=d.getElementById('searchHistory');sh.value='History Copy';sh.dispatchEvent(new w.Event('input'));await new Promise(r=>setTimeout(r,250));
+ const row=d.querySelector('#historyBody tr[data-row-id="FIX-20261102-0003"]');assert.ok(row.querySelector('[data-copy-ticket="today"]'));assert.ok(d.querySelector('.mob-card[data-row-id="FIX-20261102-0003"] [data-copy-ticket="edit"]'));
+ row.querySelector('[data-copy-ticket="edit"]').click();await tick();
+ assert.equal(JSON.parse(w.localStorage.getItem('phoneRepairIntakes')).length,1);assert.equal(d.getElementById('deviceModel').value,'Pixel 7');assert.equal(d.getElementById('repairPrice').value,'80.00');assert.equal(d.getElementById('devicePasscode').value,'');
+ w.PhoneFixWorkspace.navigate('history');await tick();d.querySelector('#historyBody tr[data-row-id="FIX-20261102-0003"] [data-copy-ticket="today"]').click();await tick();await tick();
+ const recs=JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));assert.equal(recs.length,2);assert.equal(recs[1].name,'History Copy');assert.equal(recs[1].code,'');assert.equal(recs[1].isPaid,false);assert.equal(prints,1);
+ assert.deepEqual(errors,[]);
+}finally{dom.window.close();}});

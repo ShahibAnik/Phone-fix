@@ -203,7 +203,7 @@ Owner request (2026-12-18): sort prices low→high / high→low, and a calendar 
 
 Owner request (2026-12-18): a returning customer should not need their name, phone, device and price typed again. Owner chose: Copy for today saves and prints right away.
 
-- Where: the green "Customer recognized" banner on New repair lists the customer's 5 latest tickets, and every ticket in the customer profile has the same two buttons.
+- Where: the green "Customer recognized" banner on New repair lists the customer's 5 latest tickets; every ticket in the customer profile and every row and card in Repair history has the same two buttons (owner asked for Repair history on 2026-12-19).
 - **Copy for today** fills the intake form from the old ticket and submits it through the normal intake: new ticket ID, today's date, queue position, ready-by time, sync and printing are unchanged.
 - **Copy & edit** fills the same form and stops, with a note naming the source ticket, so staff can change anything before saving.
 - Copied: customer ID, name, phone, device, price before tax, tax setting, technician, notes, warranty days.

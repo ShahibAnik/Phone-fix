@@ -918,6 +918,8 @@
             <button data-id="${escapeHtml(r.id)}" class="row-btn reprintBtn">Print</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn edit editBtn">Edit</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn del delBtn">Delete</button>
+            <button type="button" data-copy-ticket="today" data-id="${escapeHtml(r.id)}" class="row-btn copy today pf-copy-ticket">Copy for today</button>
+            <button type="button" data-copy-ticket="edit" data-id="${escapeHtml(r.id)}" class="row-btn copy pf-copy-ticket">Copy &amp; edit</button>
           </div>
         </td>
         <td class="col-review">${reviewCellHtml}</td>
@@ -971,6 +973,8 @@
             <button data-id="${escapeHtml(r.id)}" class="row-btn reprintBtn">Print</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn edit editBtn">Edit</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn del delBtn">Delete</button>
+            <button type="button" data-copy-ticket="today" data-id="${escapeHtml(r.id)}" class="row-btn copy today pf-copy-ticket">Copy for today</button>
+            <button type="button" data-copy-ticket="edit" data-id="${escapeHtml(r.id)}" class="row-btn copy pf-copy-ticket">Copy &amp; edit</button>
           </div>
         </div>
       `;

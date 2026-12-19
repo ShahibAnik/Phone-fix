@@ -354,6 +354,9 @@
   .row-btn.del{ color:#B5342A; border-color:#F0C2BC; background:#FCEBE9; }
   .row-btn.rate{ color:var(--gold); border-color:#EAD9AC; background:#FCF6E6; }
   .row-btn.profile{ color:var(--purple); border-color:#DFD1F5; background:var(--purple-tint); }
+  .row-btn.copy{ grid-column:1 / -1; color:var(--green); border-color:#A4DBC7; background:var(--green-tint); }
+  .row-btn.copy.today{ color:#fff; background:var(--green); border-color:var(--green); }
+  .row-btn.copy[hidden]{ display:none; }
 
   .mob-card{ padding:0.95rem 1rem; border-bottom:1px solid var(--line-soft); }
   .mob-card:last-child{ border-bottom:none; }
