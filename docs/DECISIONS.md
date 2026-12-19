@@ -218,3 +218,15 @@ Owner request (2026-12-19, with a sketch). Owner chose: clicking stars may chang
 - **Rate** opens a small "Customer review" box (stars, written review up to 500 characters, Clear rating, Save) instead of the full edit form. **Edit** still opens the full form.
 - Rating needs `repair_edit` (same as Rate and Edit before). Others see read-only stars, or "Not rated".
 - The Review column is 1% wider (Device gives 1%) so the stars fit on one line.
+
+## D032 — Phone or email at intake and self check-in
+
+Owner request (2026-12-19). Owner chose: tickets and labels keep printing only the phone number; the Google Sheet gets an Email column.
+
+- New repair, the ticket Edit form and self check-in take a phone number, an email, or both. At least one is required. A phone must be 10 digits; an email must look like name@site.com. Emails are stored lowercase.
+- Customers are matched by phone or email. Profiles keep `primaryEmail` (shown in View Dossier). An email added later is recorded in the profile's change log.
+- Email is searchable (top search, Repair history), used by the 30-day repeat warning, carried by Copy today, included in CSV export and intake draft recovery, and shown where the phone is missing (lists, queue cards).
+- Printing is unchanged: the receipt and label print the phone only.
+- Self check-in: `database/checkin-email.sql` lets the server accept phone, email or both, stores email lowercase, and limits check-ins to 5 a day per phone and per email. Phone-only check-ins work exactly as before. The migration must be run before this site change goes live, or email-only check-ins are refused.
+- Google Sheet: `apps-script/Repairs-Code.gs` writes the email to column AA (header "Email") and keeps it when a later update has none. It must be pasted into the Repairs script and deployed as a new version.
+- No emails are sent. Old Records and customer flags stay keyed by phone.

@@ -210,6 +210,12 @@
   }
   .match-title{ font-weight:700; color:var(--green); display:flex; align-items:center; gap:0.4rem; }
 
+  /* PHONE OR EMAIL (D032) */
+  .contact-rule{ font-size:0.7rem; color:var(--ink-soft); margin:0.3rem 0 0; }
+  .prof-email{ font-size:0.8rem; font-weight:600; margin-top:0.15rem; overflow-wrap:anywhere; }
+  .prof-email[hidden]{ display:none; }
+  .cust-email{ font-size:0.7rem; color:#9C9585; overflow-wrap:anywhere; }
+
   /* COPY A PAST TICKET FOR TODAY (D030) */
   .copy-past{ margin-top:0.6rem; display:flex; flex-direction:column; gap:0.3rem; }
   .copy-past[hidden]{ display:none; }
