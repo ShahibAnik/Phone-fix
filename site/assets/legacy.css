@@ -210,6 +210,25 @@
   }
   .match-title{ font-weight:700; color:var(--green); display:flex; align-items:center; gap:0.4rem; }
 
+  /* COPY A PAST TICKET FOR TODAY (D030) */
+  .copy-past{ margin-top:0.6rem; display:flex; flex-direction:column; gap:0.3rem; }
+  .copy-past[hidden]{ display:none; }
+  .copy-past-title{ font-size:0.68rem; font-weight:700; color:var(--ink-soft); }
+  .copy-row{ display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;
+    background:var(--paper); border:1px solid #A4DBC7; border-radius:7px; padding:0.35rem 0.5rem; }
+  .copy-what{ flex:1 1 12rem; min-width:0; font-size:0.74rem; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .copy-btns{ display:inline-flex; gap:0.3rem; flex-wrap:wrap; }
+  .copy-btns[hidden]{ display:none; }
+  .timeline-item .copy-btns{ margin-top:0.4rem; }
+  .copy-btn{ border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:6px;
+    padding:0.25rem 0.55rem; font-size:0.7rem; font-weight:700; cursor:pointer; min-height:28px; }
+  .copy-btn:hover{ border-color:var(--ink-soft); }
+  .copy-btn.today{ background:var(--green); border-color:var(--green); color:#fff; }
+  .copy-btn:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
+  .copy-note{ background:var(--green-tint); border:1.5px solid #A4DBC7; color:var(--green); border-radius:9px;
+    padding:0.5rem 0.75rem; margin-bottom:0.75rem; font-size:0.76rem; font-weight:700; }
+  .copy-note[hidden]{ display:none; }
+
   .form-foot{
     display:flex; flex-direction:column-reverse; gap:0.75rem;
     align-items:stretch; justify-content:space-between;

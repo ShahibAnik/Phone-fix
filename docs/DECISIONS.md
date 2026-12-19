@@ -198,3 +198,14 @@ Owner request (2026-12-18): sort prices low→high / high→low, and a calendar 
 - "Prices charged" sorts by most used (default), high to low, or low to high. "Price history" sorts newest first (default), oldest first, price high to low, or low to high. Tickets without a price stay at the bottom when sorting by price.
 - The 📅 button (or "Pick dates…") opens From/To date pickers. Both days are included; either end can be left blank. From after To is refused with a message. Clear goes back to all time.
 - The range filters the model list, the details and the price history, for current tickets and Old Records alike. Old Records functions take `p_to` as well as `p_from`; `database/legacy-model-stats.sql` drops the earlier signatures and is safe to re-run.
+
+## D030 — Copy a past ticket for today
+
+Owner request (2026-12-18): a returning customer should not need their name, phone, device and price typed again. Owner chose: Copy for today saves and prints right away.
+
+- Where: the green "Customer recognized" banner on New repair lists the customer's 5 latest tickets, and every ticket in the customer profile has the same two buttons.
+- **Copy for today** fills the intake form from the old ticket and submits it through the normal intake: new ticket ID, today's date, queue position, ready-by time, sync and printing are unchanged.
+- **Copy & edit** fills the same form and stops, with a note naming the source ticket, so staff can change anything before saving.
+- Copied: customer ID, name, phone, device, price before tax, tax setting, technician, notes, warranty days.
+- Never copied: device passcode, payments (starts as Due), delivery, rating and review, parts used, priority and ready-by override. The old ticket is not changed.
+- The 30-day repeat-repair warning still shows. Both buttons need `repair_create` (hidden and blocked otherwise).
