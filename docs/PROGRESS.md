@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2026-12-18 — Phone models card: price sorting and date range (D029)
+
+Branch `feature/model-stats` (PR #16). Not merged or deployed. `database/legacy-model-stats.sql` must be run again on the live database.
+
+- Sort selects on "Prices charged" and "Price history"; 📅 From/To range for the whole card.
+- Checked: all suites pass (workspace 48/1, the expected deliverables failure); new unit, workspace and database tests for ranges and sorting; screenshots at 1280 px and 390 px, no horizontal scroll, no page errors. Day theme only (night mode is not on main).
+
 ## 2026-12-16 — Fix: Old Records always failed to load
 
 Branch `fix/old-records-lookup`. Not merged or deployed.
@@ -118,3 +125,40 @@ Branch `fix/fast-checkboxes`. Goes live only after a Vercel preview is approved.
 Checks:
 - Node tests: all suites pass; workspace 47/48 (known deliverables failure). New test: a tick redraws only that ticket, both lists save, Show more pages, repeat badge still shown, no-permission tick refused.
 - Headless Chrome at 1280 px and 390 px (sample workspace): Show more button centered, no page-level horizontal scroll.
+
+## 2026-12-18 — Phone models card and model details (D026)
+
+Branch `feature/model-stats` (built on `fix/fast-checkboxes`). Goes live only after a Vercel preview is approved.
+
+- Home: "Most repaired devices" becomes **Phone models** with Most / Least fixed, period choice, model search and Show all.
+- Clicking a model opens its details: times fixed, average, most common price, range, total, prices charged and full ticket history. Prices are before tax. Owner, manager and developer only.
+- **Asset versions:** legacy modules and `workspace.js` → `20261218b`, `legacy.css` → `20261218b`, new `model-stats.js` `20261218a`.
+
+Checks:
+- Node tests: all suites pass; workspace 48/49 (known deliverables failure). New: `model-stats.test.cjs` (before-tax price, grouping, most/least, periods, stats and tie rule) and a workspace test (sort, search + Enter, details, close, employee hidden, manager shown).
+- Headless Chrome at 1280 px and 390 px (sample workspace): no page-level horizontal scroll, no script errors.
+
+## 2026-12-18 — Old Records in the Phone models card (D027)
+
+Same branch `feature/model-stats` (PR #16).
+
+- Phone models now include Old Records (before Aug 2026): "· N old" in the list, old rows marked **Old** in the price history, and old amounts (as typed) counted in the prices.
+- Needs `database/legacy-model-stats.sql` applied (read-only functions, owner/manager/developer only). Until then the card shows current tickets and says old records could not be loaded.
+- **Asset versions:** `model-stats.js` → `20261218b`, `legacy.css` → `20261218c`.
+
+Checks:
+- New `tests/legacy-model-stats-database.test.cjs` (local PostgreSQL): grouping, amount parsing, cutoff, period, no phone numbers, employee/revoked/anonymous refused, safe to re-run.
+- Model stats unit tests 5/5; workspace 48/49 (known deliverables failure); all other suites pass.
+- Headless Chrome at 1280 px and 390 px: old rows and badges shown, no horizontal scroll, no script errors. A simulated missing database function falls back to current tickets.
+
+## 2026-12-18 — Clean model names (D028)
+
+Same branch `feature/model-stats` (PR #16).
+
+- Phone models groups shorthand under one clean name ("ip 13 pm", "ip13pm", "13pmx" → iPhone 13 Pro Max), for both current and old records. Several-device entries → Multiple devices; unreadable → Unknown; sales → Sales & accessories.
+- `database/legacy-model-stats.sql` updated (history by a list of spellings); needs to be run again.
+- **Asset versions:** new `model-names.js` `20261218a`, `model-stats.js` → `20261218c`.
+
+Checks:
+- New `tests/model-names.test.cjs` (owner's examples and every rule family), model-stats 6/6, database test with several spellings, workspace 48/49 (known deliverables failure), all other suites pass.
+- Headless Chrome at 1280 px and 390 px: merged rows, no horizontal scroll, no script errors.

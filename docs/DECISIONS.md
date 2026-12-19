@@ -136,3 +136,65 @@ Ticking Paid or Delivered got slower as tickets grew. Each tick redrew the whole
 
 ### Rollback
 Promote the previous production deployment in Vercel. No data or database change.
+
+## D026 — Phone models card and model details (Home)
+
+### Why
+The owner wants to see which phone models are fixed most and least, and for any model how often it was fixed, the usual and average price, and every past ticket, to help quote.
+
+### How it works
+- `site/assets/model-stats.js` replaces the "Most repaired devices" card with **Phone models**: Most fixed / Least fixed switch, period (last 30 days, last 90 days, this year, all time), and a model search. The top 8 are shown, with "Show all".
+- Models are grouped regardless of spaces, punctuation and capitals ("iPhone 13", "iphone13"); the most used spelling is shown.
+- Clicking a model (or searching and pressing Enter) opens **model details** below: times fixed, average price, most common price (a tie goes to the price charged most recently), lowest–highest, total charged, every price charged with its count, and the full ticket history (date, ticket, customer, what was fixed from the notes, tech, price, Paid/Due). Clicking a ticket opens it.
+- Prices are **before tax** (owner's choice): the ticket's `subtotal`; older tickets without it use the price minus 8% tax unless they were not taxed. Tickets with no price count as fixed but are left out of the price figures.
+- Tickets have no repair-type field, so there is no per-repair price breakdown; "what was fixed" comes from the ticket notes.
+- Visible only to **owner, manager and developer** roles (owner's choice), on top of the Home page's existing access.
+- Old Records (D024) are not included.
+
+### Rollback
+Promote the previous production deployment in Vercel. No data or database change.
+
+## D027 — Old Records in the Phone models card
+
+### Why
+The owner wants the Phone models card (D026) to include the old shop's repairs (Old Records, D024), marked as old, with price and details wherever the old row has them.
+
+### How it works
+- Database (`database/legacy-model-stats.sql`, applied separately with approval): two read-only functions over `phonefix_private.legacy_repairs`, for **owner, manager and developer** only (checked on the server):
+  - `pf_legacy_model_stats(p_from)`: per model, the count, the most used spelling and each amount paid with how often and when last. No customer details.
+  - `pf_legacy_model_history(p_key, p_from)`: one model's old repairs, newest first, with date, customer name, model, what was fixed and amount paid. No phone numbers.
+  - Same Aug 2026 cutoff as Old Records; the same model key as the website (lower case, letters and digits only). On a spelling tie, mixed case wins ("iPhone 11").
+- Amounts are used **as typed** (`$`, spaces and commas ignored). The old data doesn't say whether tax was included, so they are not adjusted. Blank or unreadable amounts count as fixed but are left out of prices; the text is still shown in the history.
+- Website: counts and prices include old records. The list shows "· N old", the details say how many old records are included, and old rows in the history carry an **Old** badge (no ticket link). The history shows 100 rows at a time.
+- If the old records can't be loaded (for example, before the database file is applied), the card says so and shows current tickets only.
+- Sample workspace (`?preview=1`) uses fictional old rows.
+
+### Rollback
+Promote the previous production deployment in Vercel. The functions can stay, or drop them: `drop function public.pf_legacy_model_stats(date); drop function public.pf_legacy_model_history(text,date); drop function phonefix_private.can_view_model_stats(); drop function phonefix_private.legacy_model_key(text); drop function phonefix_private.legacy_paid_amount(text);`
+
+## D028 — Clean model names in the Phone models card
+
+### Why
+Models are typed in shorthand ("ip 13 pm", "ip13pm", "13pmx", "sam a14", "rvl 7"), so one model was split across many rows. The owner asked for one name per model, and to be asked about anything unclear.
+
+### How it works
+- `site/assets/model-names.js` turns each typed model into a clean name ("iPhone 13 Pro Max", "Galaxy A14", "REVVL 7", "Moto G Play 2023", "iPad (9th gen)", "PlayStation 5", "HP laptop"…). It was built and checked against every model spelling in old and current records (about 900 spellings → about 280 models).
+- Owner's choices (2026-12-18):
+  - A bare number or letters ("11", "xr", "se", "14 pm") is an iPhone.
+  - "m" after an iPhone number means **mini** ("ip 13m" → iPhone 13 mini). "pm", "pmx", "mx" and "mp" mean Pro Max.
+  - An entry naming two or more devices ("ip 11 and ip 12pm", "ip11 ip13 ipxr") goes to one **Multiple devices** row, so its price doesn't skew any model.
+  - Consoles, laptops and watches keep proper names; nothing is hidden. Unreadable entries ("12:00 PM", "dont know", single letters) go to **Unknown**; perfume, jewelry, cases and phone sales go to **Sales & accessories**.
+- Other rules: 6, 6s, 7 and 8 have no Pro, so "ip7p" is 7 Plus. "iPhone 8/SE" counts as iPhone 8. Bare "n20" counts as Galaxy Note 20. "zf4" counts as Galaxy Z Fold. Moto model codes ("xt2215") are ignored. Brand-only entries show as "(model not noted)".
+- Saved tickets and old records are never changed; only the card's grouping and labels.
+- Database: `pf_legacy_model_history` now takes every raw spelling key grouped under the model (`p_keys text[]`, at most 500). `database/legacy-model-stats.sql` drops the earlier one-key version and is safe to run again.
+
+### Rollback
+Promote the previous production deployment in Vercel.
+
+## D029 — Price sorting and any date range in the Phone models card
+
+Owner request (2026-12-18): sort prices low→high / high→low, and a calendar to view any dates, not only 30/90 days or all time.
+
+- "Prices charged" sorts by most used (default), high to low, or low to high. "Price history" sorts newest first (default), oldest first, price high to low, or low to high. Tickets without a price stay at the bottom when sorting by price.
+- The 📅 button (or "Pick dates…") opens From/To date pickers. Both days are included; either end can be left blank. From after To is refused with a message. Clear goes back to all time.
+- The range filters the model list, the details and the price history, for current tickets and Old Records alike. Old Records functions take `p_to` as well as `p_from`; `database/legacy-model-stats.sql` drops the earlier signatures and is safe to re-run.
