@@ -523,6 +523,13 @@
       $('matchDevicesWrap').style.display = 'none';
     }
 
+    const pastWrap = $('matchPastTickets');
+    if(pastWrap){
+      const past = ltv.records.slice(0, 5);
+      pastWrap.innerHTML = past.length ? '<div class="copy-past-title">Past tickets: copy one for today</div>' + past.map(copyRowHtml).join('') : '';
+      pastWrap.hidden = !past.length;
+    }
+
     const typedClPhone = cleanPhone(pVal);
     const primClPhone = cleanPhone(profile.primaryPhone);
     if(typedClPhone.length >= 10 && typedClPhone !== primClPhone){
@@ -911,6 +918,7 @@
             <button data-id="${escapeHtml(r.id)}" class="row-btn reprintBtn">Print</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn edit editBtn">Edit</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn del delBtn">Delete</button>
+            <button type="button" data-copy-ticket="edit" data-id="${escapeHtml(r.id)}" class="row-btn copy pf-copy-ticket" title="Copy this ticket into a new repair for today, then check and save">Copy today</button>
           </div>
         </td>
         <td class="col-review">${reviewCellHtml}</td>
@@ -958,12 +966,13 @@
           <span style="font-size:0.72rem;color:#9C9585;">Tech: ${escapeHtml(r.fixedBy || '—')}</span>
         </div>
         <div style="display:flex;gap:0.35rem;margin-top:0.55rem;justify-content:flex-end;">
-          <div class="action-grid" style="max-width:140px;width:100%;">
+          <div class="action-grid" style="max-width:170px;width:100%;">
             <button data-cust="${escapeHtml(r.customerId)}" class="row-btn profile profileBtn">Profile</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn rate rateBtn">Rate</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn reprintBtn">Print</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn edit editBtn">Edit</button>
             <button data-id="${escapeHtml(r.id)}" class="row-btn del delBtn">Delete</button>
+            <button type="button" data-copy-ticket="edit" data-id="${escapeHtml(r.id)}" class="row-btn copy pf-copy-ticket" title="Copy this ticket into a new repair for today, then check and save">Copy today</button>
           </div>
         </div>
       `;
@@ -1705,6 +1714,7 @@
           <div style="font-size:0.8rem;font-weight:700;margin-top:0.2rem;">${escapeHtml(r.device)} · <span class="mono">${escapeHtml(dispPrice)}</span></div>
           <div style="font-size:0.72rem;color:var(--ink-soft);margin-top:0.15rem;"><b>Notes:</b> ${escapeHtml(r.notes || 'None')}</div>
           <div style="font-size:0.68rem;color:#6B7280;margin-top:0.2rem;">Tech: ${escapeHtml(r.fixedBy || '—')} · Status: <b>${r.isDelivered ? 'Delivered' : 'In Shop'}</b></div>
+          ${copyButtonsHtml(r.id)}
         `;
         timeline.appendChild(item);
       });
@@ -1717,6 +1727,99 @@
 
   $('profileModalClose').addEventListener('click', () => profileModalOverlay.style.display = 'none');
   profileModalOverlay.addEventListener('click', (e) => { if(e.target === profileModalOverlay) profileModalOverlay.style.display = 'none'; });
+
+  /* ---- Copy an old ticket for today (D030) ----
+     Fills the intake form from a past ticket. "Copy for today" then submits it through the
+     normal intake (new ticket ID, today's date, queue, save, print). "Copy & edit" stops so
+     staff can change details first. Never copied: passcode, payments, delivery, rating, parts. */
+  function copyButtonsHtml(id){
+    const i = escapeHtml(id);
+    return '<span class="copy-btns pf-copy-ticket"><button type="button" class="copy-btn today" data-copy-ticket="today" data-id="' + i + '">Copy for today</button>'
+      + '<button type="button" class="copy-btn" data-copy-ticket="edit" data-id="' + i + '">Copy &amp; edit</button></span>';
+  }
+  function copyRowHtml(r){
+    const when = r.createdAt ? niceDate(new Date(r.createdAt)) : (r.dateDisplay || '');
+    const base = copyBasePrice(r);
+    const bits = [when, r.device || 'No device', base === '' ? '' : formatMoney(base), r.notes || ''].filter(Boolean);
+    return '<div class="copy-row"><span class="copy-what" title="' + escapeHtml(r.id) + '">' + escapeHtml(bits.join(' · ')) + '</span>' + copyButtonsHtml(r.id) + '</div>';
+  }
+  function copyBasePrice(r){
+    const sub = parseFloat(r.subtotal);
+    if (!isNaN(sub)) return sub;
+    const total = parseFloat(r.totalAmount != null ? r.totalAmount : r.price);
+    if (isNaN(total)) return '';
+    return r.isTaxable === false ? total : Math.round(total / 1.08 * 100) / 100;
+  }
+  function showCopyNote(r){
+    let note = $('copyFromNote');
+    if (!note){
+      note = document.createElement('div');
+      note.id = 'copyFromNote';
+      note.className = 'copy-note';
+      note.setAttribute('role', 'status');
+      form.insertBefore(note, form.firstChild);
+    }
+    note.textContent = 'Copied from ticket ' + r.id + '. Check the details, then save. The passcode was not copied.';
+    note.hidden = false;
+  }
+  form.addEventListener('reset', () => { const n = $('copyFromNote'); if (n) n.hidden = true; });
+  function fillIntakeFromTicket(id){
+    const r = getRecords().find(x => isRec(x) && x.id === id);
+    if (!r){ alert('That ticket could not be found. It may have been deleted.'); return null; }
+    profileModalOverlay.style.display = 'none';
+    msHide();
+    const nav = $('pfNewRepair');
+    if (nav && !nav.hidden) nav.click();
+    form.reset();
+    resetPayment();
+    intakeParts = []; renderIntakeParts();
+    $('warrantyPicker').style.display = 'none';
+    fields.phone.value = r.phone || '';
+    fields.name.value = r.name || '';
+    fields.device.value = r.device || '';
+    fields.code.value = '';
+    const base = copyBasePrice(r);
+    fields.price.value = base === '' ? '' : Number(base).toFixed(2);
+    fields.taxToggle.checked = r.isTaxable !== false;
+    fields.fixedBy.value = r.fixedBy || '';
+    fields.notes.value = r.notes || '';
+    $('priorityToggle').checked = false;
+    $('readyByOverride').value = '';
+    setIntakeWarranty(r.warrantyDays != null ? r.warrantyDays : 7);
+    triggerCustomerLookup();
+    const prof = r.customerId ? getProfiles()[r.customerId] : null;
+    if (prof){
+      activeCustomerProfile = prof;
+      fields.boundCustId.value = prof.customerId;
+      $('nextCustBadge').textContent = prof.customerId;
+    }
+    syncPriorityUi();
+    updateReadyByLive();
+    updatePreview();
+    checkRepeatIssue();
+    showCopyNote(r);
+    return r;
+  }
+  function copyTicket(id, mode){
+    if (!PhoneFixAccess.can('repair_create')){ alert('Ticket creation denied: repair creation permission is required.'); return; }
+    const r = fillIntakeFromTicket(id);
+    if (!r) return;
+    if (mode === 'today'){
+      const btn = form.querySelector('button[type="submit"]');
+      if (typeof form.requestSubmit === 'function') form.requestSubmit(btn || undefined);
+      else if (btn) btn.click();
+    } else {
+      const card = $('intakeCard');
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => { fields.price.focus(); fields.price.select && fields.price.select(); }, 300);
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copy-ticket]');
+    if (!b) return;
+    e.preventDefault();
+    copyTicket(b.dataset.id, b.dataset.copyTicket);
+  });
 
   const historyModalOverlay = $('historyModalOverlay');
   const historyForm = $('historyForm');

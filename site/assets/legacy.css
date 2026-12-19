@@ -210,6 +210,25 @@
   }
   .match-title{ font-weight:700; color:var(--green); display:flex; align-items:center; gap:0.4rem; }
 
+  /* COPY A PAST TICKET FOR TODAY (D030) */
+  .copy-past{ margin-top:0.6rem; display:flex; flex-direction:column; gap:0.3rem; }
+  .copy-past[hidden]{ display:none; }
+  .copy-past-title{ font-size:0.68rem; font-weight:700; color:var(--ink-soft); }
+  .copy-row{ display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;
+    background:var(--paper); border:1px solid #A4DBC7; border-radius:7px; padding:0.35rem 0.5rem; }
+  .copy-what{ flex:1 1 12rem; min-width:0; font-size:0.74rem; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .copy-btns{ display:inline-flex; gap:0.3rem; flex-wrap:wrap; }
+  .copy-btns[hidden]{ display:none; }
+  .timeline-item .copy-btns{ margin-top:0.4rem; }
+  .copy-btn{ border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:6px;
+    padding:0.25rem 0.55rem; font-size:0.7rem; font-weight:700; cursor:pointer; min-height:28px; }
+  .copy-btn:hover{ border-color:var(--ink-soft); }
+  .copy-btn.today{ background:var(--green); border-color:var(--green); color:#fff; }
+  .copy-btn:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
+  .copy-note{ background:var(--green-tint); border:1.5px solid #A4DBC7; color:var(--green); border-radius:9px;
+    padding:0.5rem 0.75rem; margin-bottom:0.75rem; font-size:0.76rem; font-weight:700; }
+  .copy-note[hidden]{ display:none; }
+
   .form-foot{
     display:flex; flex-direction:column-reverse; gap:0.75rem;
     align-items:stretch; justify-content:space-between;
@@ -275,13 +294,13 @@
   table.ledger-table tbody tr:hover{ background:#FBF9F4; }
   table.ledger-table tbody tr:last-child td{ border-bottom:none; }
 
-  .col-status{ width:14%; }
-  .col-customer{ width:17%; }
+  .col-status{ width:13%; }
+  .col-customer{ width:16%; }
   .col-device{ width:12%; }
   .col-price{ width:12%; }
-  .col-tech{ width:9%; }
-  .col-action{ width:13%; }
-  .col-review{ width:10%; }
+  .col-tech{ width:8%; }
+  .col-action{ width:17%; }
+  .col-review{ width:9%; }
   .col-ticket{ width:13%; }
 
   .badge{
@@ -321,7 +340,7 @@
   .no-review{ font-size:0.72rem; color:#B8B0A0; }
 
   .action-grid{
-    display:grid; grid-template-columns: 1fr 1fr; gap:0.3rem; max-width:130px;
+    display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:0.3rem; max-width:150px;
   }
   .row-btn{
     font-size:0.7rem; font-weight:600; padding:0.3rem 0.4rem; border-radius:6px;
@@ -335,6 +354,9 @@
   .row-btn.del{ color:#B5342A; border-color:#F0C2BC; background:#FCEBE9; }
   .row-btn.rate{ color:var(--gold); border-color:#EAD9AC; background:#FCF6E6; }
   .row-btn.profile{ color:var(--purple); border-color:#DFD1F5; background:var(--purple-tint); }
+  .row-btn.copy{ color:var(--green); border-color:#A4DBC7; background:var(--green-tint); white-space:nowrap; padding-left:0.15rem; padding-right:0.15rem; letter-spacing:-0.01em; }
+  .row-btn.copy:hover{ background:#D6F0E6; border-color:var(--green); }
+  .row-btn.copy[hidden]{ display:none; }
 
   .mob-card{ padding:0.95rem 1rem; border-bottom:1px solid var(--line-soft); }
   .mob-card:last-child{ border-bottom:none; }

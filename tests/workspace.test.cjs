@@ -213,3 +213,44 @@ test('phone models card: most/least, search + Enter opens details with before-ta
  w.PhoneFixAccess.setPreview({role:'employee',email:'fixture@example.invalid',permissions:['financial_reports_view']});w.PhoneFixModelStats.render();assert.equal(card.hidden,true);assert.equal(det.hidden,true);
  w.PhoneFixAccess.setPreview({role:'manager',email:'fixture@example.invalid',permissions:null});w.PhoneFixModelStats.render();assert.equal(card.hidden,false);
  }finally{dom.window.close();}});
+test('copy a past ticket: Copy for today saves and prints a new ticket without passcode, payments or delivery; Copy & edit only fills the form',async()=>{const{dom,w,errors}=await boot();try{const d=w.document,now=Date.now();
+ let prints=0,printed='';w.print=()=>{prints++;printed=d.body.textContent;};const alerts=[];w.alert=m=>alerts.push(m);
+ const old={id:'FIX-20261101-0007',customerId:'CUST-7777',name:'Copy Fixture',phone:'(215) 555-0177',device:'iPhone 13',code:'SECRET-9911',subtotal:120,subtotalFormatted:'$120.00',taxAmount:9.6,totalAmount:129.6,totalFormatted:'$129.60',price:129.6,isTaxable:true,isPaid:true,payments:[{amount:129.6,method:'Card'}],isDelivered:true,deliveredAt:now-40*86400000,fixedBy:'Rafi',notes:'Screen replacement',rating:5,reviewText:'Great',warrantyDays:30,createdAt:now-40*86400000,dateDisplay:'Nov 01, 2026 10:00 AM',queueStatus:'ready'};
+ w.localStorage.setItem('phoneRepairIntakes',JSON.stringify([old]));
+ const profs=JSON.parse(w.localStorage.getItem('phoneRepairCustomerProfiles')||'{}');profs['CUST-7777']={customerId:'CUST-7777',primaryName:'Copy Fixture',primaryPhone:'(215) 555-0177',phoneHistory:[],changeLog:[]};w.localStorage.setItem('phoneRepairCustomerProfiles',JSON.stringify(profs));
+ w.PhoneFixWorkspace.navigate('intake');await tick();
+ const ph=d.getElementById('custPhone');ph.value='2155550177';ph.dispatchEvent(new w.Event('input',{bubbles:true}));await tick();
+ const past=d.getElementById('matchPastTickets');assert.equal(past.hidden,false);assert.match(past.textContent,/iPhone 13 · \$120\.00 · Screen replacement/);assert.doesNotMatch(past.textContent,/SECRET/);
+ // Copy & edit: fills the form, saves nothing, never copies the passcode
+ past.querySelector('[data-copy-ticket="edit"]').click();await tick();
+ assert.equal(JSON.parse(w.localStorage.getItem('phoneRepairIntakes')).length,1);assert.equal(prints,0);
+ assert.equal(d.getElementById('custName').value,'Copy Fixture');assert.equal(d.getElementById('deviceModel').value,'iPhone 13');assert.equal(d.getElementById('repairPrice').value,'120.00');
+ assert.equal(d.getElementById('taxToggle').checked,true);assert.equal(d.getElementById('fixedBy').value,'Rafi');assert.equal(d.getElementById('repairNotes').value,'Screen replacement');
+ assert.equal(d.getElementById('devicePasscode').value,'');assert.equal(d.getElementById('boundCustomerId').value,'CUST-7777');
+ assert.equal(d.querySelector('input[name="payMode"]:checked').value,'due');assert.match(d.getElementById('copyFromNote').textContent,/FIX-20261101-0007.*passcode was not copied/);
+ // Copy for today: one tap saves a new ticket for today and prints it
+ d.getElementById('repairPrice').value='99';
+ const profBtn=d.createElement('div');profBtn.innerHTML='<button type="button" class="copy-btn today pf-copy-ticket" data-copy-ticket="today" data-id="FIX-20261101-0007">x</button>';d.body.append(profBtn);profBtn.firstChild.click();await tick();await tick();
+ const recs=JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));assert.equal(recs.length,2,alerts.join(' '));const n=recs[1];
+ assert.notEqual(n.id,old.id);const t=new Date();assert.ok(n.id.includes(''+t.getFullYear()+String(t.getMonth()+1).padStart(2,'0')+String(t.getDate()).padStart(2,'0')));
+ assert.equal(n.customerId,'CUST-7777');assert.equal(n.name,'Copy Fixture');assert.equal(n.device,'iPhone 13');assert.equal(n.subtotal,120,'copy uses the old price, not the edited form');assert.equal(n.totalAmount,129.6);
+ assert.equal(n.code,'');assert.equal(n.isPaid,false);assert.equal(n.isDelivered,false);assert.equal(n.rating,0);assert.equal(n.reviewText,'');assert.equal(n.queueStatus,'queued');assert.equal(n.warrantyDays,30);assert.ok(n.createdAt>=now);
+ assert.ok(!(n.payments||[]).length);assert.equal(prints,1);assert.match(printed,/Copy Fixture/);assert.equal(d.getElementById('custName').value,'','form resets after save');assert.equal(d.getElementById('copyFromNote').hidden,true);
+ assert.equal(recs[0].code,'SECRET-9911','old ticket unchanged');assert.equal(recs[0].isPaid,true);
+ // profile timeline has the buttons; a user without repair_create cannot see or use them
+ w.PhoneFixAccess.setPreview({role:'employee',email:'fixture@example.invalid',permissions:['repair_view','customer_history_view']});await tick();
+ const b=d.querySelector('#matchPastTickets .pf-copy-ticket, .timeline-item .pf-copy-ticket, .pf-copy-ticket');assert.ok(b);assert.equal(b.hidden,true);
+ b.querySelector?.('[data-copy-ticket]')?.click();profBtn.firstChild.click();await tick();assert.equal(JSON.parse(w.localStorage.getItem('phoneRepairIntakes')).length,2);
+ assert.deepEqual(errors,[]);
+}finally{dom.window.close();}});
+test('repair history rows and cards have one Copy today button that fills the form for editing',async()=>{const{dom,w,errors}=await boot();try{const d=w.document,now=Date.now();let prints=0;w.print=()=>{prints++;};
+ const old={id:'FIX-20261102-0003',customerId:'CUST-7778',name:'History Copy',phone:'(215) 555-0178',device:'Pixel 7',code:'1234',subtotal:80,totalAmount:86.4,totalFormatted:'$86.40',price:86.4,isTaxable:true,isPaid:true,isDelivered:true,fixedBy:'Anik',notes:'Battery',createdAt:now-50*86400000,dateDisplay:'x'};
+ w.localStorage.setItem('phoneRepairIntakes',JSON.stringify([old]));w.PhoneFixWorkspace.navigate('history');await tick();
+ const sh=d.getElementById('searchHistory');sh.value='History Copy';sh.dispatchEvent(new w.Event('input'));await new Promise(r=>setTimeout(r,250));
+ const row=d.querySelector('#historyBody tr[data-row-id="FIX-20261102-0003"]');assert.equal(row.querySelectorAll('[data-copy-ticket]').length,1,'one Copy today button per row');assert.equal(row.querySelector('[data-copy-ticket]').textContent,'Copy today');assert.ok(d.querySelector('.mob-card[data-row-id="FIX-20261102-0003"] [data-copy-ticket="edit"]'));
+ row.querySelector('[data-copy-ticket="edit"]').click();await tick();
+ assert.equal(JSON.parse(w.localStorage.getItem('phoneRepairIntakes')).length,1);assert.equal(d.getElementById('deviceModel').value,'Pixel 7');assert.equal(d.getElementById('repairPrice').value,'80.00');assert.equal(d.getElementById('devicePasscode').value,'');
+ const f=d.querySelector('#intakeForm');f.dispatchEvent(new w.SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:f.querySelector('button[type=submit]')}));await tick();await tick();
+ const recs=JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));assert.equal(recs.length,2);assert.equal(recs[1].name,'History Copy');assert.equal(recs[1].code,'');assert.equal(recs[1].isPaid,false);assert.equal(prints,1);
+ assert.deepEqual(errors,[]);
+}finally{dom.window.close();}});
