@@ -143,3 +143,15 @@ Checks:
 - New `tests/legacy-model-stats-database.test.cjs` (local PostgreSQL): grouping, amount parsing, cutoff, period, no phone numbers, employee/revoked/anonymous refused, safe to re-run.
 - Model stats unit tests 5/5; workspace 48/49 (known deliverables failure); all other suites pass.
 - Headless Chrome at 1280 px and 390 px: old rows and badges shown, no horizontal scroll, no script errors. A simulated missing database function falls back to current tickets.
+
+## 2026-12-18 — Clean model names (D028)
+
+Same branch `feature/model-stats` (PR #16).
+
+- Phone models groups shorthand under one clean name ("ip 13 pm", "ip13pm", "13pmx" → iPhone 13 Pro Max), for both current and old records. Several-device entries → Multiple devices; unreadable → Unknown; sales → Sales & accessories.
+- `database/legacy-model-stats.sql` updated (history by a list of spellings); needs to be run again.
+- **Asset versions:** new `model-names.js` `20261218a`, `model-stats.js` → `20261218c`.
+
+Checks:
+- New `tests/model-names.test.cjs` (owner's examples and every rule family), model-stats 6/6, database test with several spellings, workspace 48/49 (known deliverables failure), all other suites pass.
+- Headless Chrome at 1280 px and 390 px: merged rows, no horizontal scroll, no script errors.

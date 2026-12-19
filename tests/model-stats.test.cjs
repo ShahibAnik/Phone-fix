@@ -44,3 +44,11 @@ test('old records: amounts parsed as typed, summaries merge into current models 
  assert.equal(lg.name,'LG Stylo 6');assert.equal(lg.count,1);assert.equal(lg.stats.priced,0);assert.equal(lg.stats.unpriced,1);
  assert.equal(M.periodFrom('all',now),null);assert.match(M.periodFrom('30',now),/^2026-11-1[89]$/);
 });
+
+test('clean names merge shorthand across current and old records and keep every old spelling for history',()=>{
+ const old=M.summarizeOld([{date:'2025-01-02',device:'ip 13 pm',paid:'200'},{date:'2025-02-02',device:'ip13pm',paid:'200'},{date:'2025-03-02',device:'13 pmx',paid:'180'}]);
+ const list=M.groupModels([t('iPhone 13 Pro Max',190,1),t('IP 13 PM',190,2)],'all',now,old);
+ assert.equal(list.length,1);const g=list[0];
+ assert.equal(g.name,'iPhone 13 Pro Max');assert.equal(g.count,5);assert.equal(g.stats.oldCount,3);
+ assert.deepEqual(g.oldKeys.sort(),['13pmx','ip13pm']);
+});

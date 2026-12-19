@@ -30,7 +30,7 @@ async function as(db,user,sql,params){
  try{return await db.query(sql,params);}finally{await db.exec('reset role;');}
 }
 const stats=(db,u,from)=>as(db,u,'select public.pf_legacy_model_stats($1) r',[from||null]).then(x=>x.rows[0].r);
-const hist=(db,u,k,from)=>as(db,u,'select public.pf_legacy_model_history($1,$2) r',[k,from||null]).then(x=>x.rows[0].r);
+const hist=(db,u,k,from)=>as(db,u,'select public.pf_legacy_model_history($1::text[],$2) r',[Array.isArray(k)?k:[k],from||null]).then(x=>x.rows[0].r);
 
 test('local PostgreSQL: old model stats group spellings, parse amounts, honour cutoff and period, owner/manager only',async()=>{
  const db=await setup();try{
@@ -38,12 +38,13 @@ test('local PostgreSQL: old model stats group spellings, parse amounts, honour c
   assert.deepEqual(r.models,[
    {key:'iphone11',name:'iPhone 11',count:3,prices:[[90,2,'2026-03-10'],[70,1,'2026-03-09']]},
    {key:'pixel7',name:'Pixel 7',count:2,prices:[[1200,1,'2024-05-05']]}]);
-  assert.equal(M.modelKey('IPHONE 11 '),'iphone11','website and database use the same key');
+  assert.equal(M.modelKey('IPHONE 11 '),'iphone11','website and database use the same raw key');
   assert.deepEqual((await stats(db,MANAGER,'2026-01-01')).models.map(m=>[m.key,m.count]),[['iphone11',2]]);
   const h=await hist(db,OWNER,'iPhone 11');assert.equal(h.count,3);assert.deepEqual(h.rows.map(x=>x.date),['2026-03-10','2026-03-09','2025-01-02']);
   for(const row of h.rows)assert.deepEqual(Object.keys(row).sort(),['date','device','name','paid','service'],'no phone numbers');
   assert.equal((await hist(db,OWNER,'pixel7','2024-05-01')).count,1);
-  await assert.rejects(hist(db,OWNER,' - '),/Choose a phone model/);
+  await assert.rejects(hist(db,OWNER,' - '),/Choose a phone model/);await assert.rejects(hist(db,OWNER,[]),/Choose a phone model/);
+  assert.equal((await hist(db,OWNER,['iphone11','Pixel 7'])).count,5,'several spellings in one call');
   for(const u of [VIEWER,GONE]){await assert.rejects(stats(db,u),/cannot view model statistics/);await assert.rejects(hist(db,u,'iphone11'),/cannot view model statistics/);}
   await assert.rejects(stats(db,null),/permission denied/);
  }finally{await db.close();}

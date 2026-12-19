@@ -171,3 +171,22 @@ The owner wants the Phone models card (D026) to include the old shop's repairs (
 
 ### Rollback
 Promote the previous production deployment in Vercel. The functions can stay, or drop them: `drop function public.pf_legacy_model_stats(date); drop function public.pf_legacy_model_history(text,date); drop function phonefix_private.can_view_model_stats(); drop function phonefix_private.legacy_model_key(text); drop function phonefix_private.legacy_paid_amount(text);`
+
+## D028 — Clean model names in the Phone models card
+
+### Why
+Models are typed in shorthand ("ip 13 pm", "ip13pm", "13pmx", "sam a14", "rvl 7"), so one model was split across many rows. The owner asked for one name per model, and to be asked about anything unclear.
+
+### How it works
+- `site/assets/model-names.js` turns each typed model into a clean name ("iPhone 13 Pro Max", "Galaxy A14", "REVVL 7", "Moto G Play 2023", "iPad (9th gen)", "PlayStation 5", "HP laptop"…). It was built and checked against every model spelling in old and current records (about 900 spellings → about 280 models).
+- Owner's choices (2026-12-18):
+  - A bare number or letters ("11", "xr", "se", "14 pm") is an iPhone.
+  - "m" after an iPhone number means **mini** ("ip 13m" → iPhone 13 mini). "pm", "pmx", "mx" and "mp" mean Pro Max.
+  - An entry naming two or more devices ("ip 11 and ip 12pm", "ip11 ip13 ipxr") goes to one **Multiple devices** row, so its price doesn't skew any model.
+  - Consoles, laptops and watches keep proper names; nothing is hidden. Unreadable entries ("12:00 PM", "dont know", single letters) go to **Unknown**; perfume, jewelry, cases and phone sales go to **Sales & accessories**.
+- Other rules: 6, 6s, 7 and 8 have no Pro, so "ip7p" is 7 Plus. "iPhone 8/SE" counts as iPhone 8. Bare "n20" counts as Galaxy Note 20. "zf4" counts as Galaxy Z Fold. Moto model codes ("xt2215") are ignored. Brand-only entries show as "(model not noted)".
+- Saved tickets and old records are never changed; only the card's grouping and labels.
+- Database: `pf_legacy_model_history` now takes every raw spelling key grouped under the model (`p_keys text[]`, at most 500). `database/legacy-model-stats.sql` drops the earlier one-key version and is safe to run again.
+
+### Rollback
+Promote the previous production deployment in Vercel.

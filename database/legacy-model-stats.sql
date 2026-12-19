@@ -1,4 +1,4 @@
--- Old Records in the Phone models card (D027): two read-only functions over
+-- Old Records in the Phone models card (D027, D028): two read-only functions over
 -- phonefix_private.legacy_repairs (see legacy-repairs.sql). Owner, manager and developer only.
 -- Adds functions and grants only. No table, row, policy or membership is changed.
 -- Safe to run again.
@@ -63,19 +63,23 @@ end
 $$;
 
 -- One model's old repairs, newest first: date, customer name, model, what was fixed, amount paid.
+-- p_keys: every raw spelling key the website groups under that model (model-names.js), at most 500.
 -- Phone numbers are not returned.
-create or replace function public.pf_legacy_model_history(p_key text, p_from date default null)
+drop function if exists public.pf_legacy_model_history(text, date);
+create or replace function public.pf_legacy_model_history(p_keys text[], p_from date default null)
 returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 declare
   cutoff constant date := date '2026-08-01';
-  k text := phonefix_private.legacy_model_key(p_key);
+  ks text[];
   found jsonb;
 begin
   if not phonefix_private.can_view_model_stats() then
     raise exception 'Your account cannot view model statistics' using errcode='42501';
   end if;
-  if k = '' then
+  select coalesce(array_agg(distinct k), '{}') into ks
+    from (select phonefix_private.legacy_model_key(x) k from unnest(coalesce(p_keys, '{}')) x) q where k <> '';
+  if cardinality(ks) = 0 or cardinality(ks) > 500 then
     raise exception 'Choose a phone model' using errcode='22023';
   end if;
   select coalesce(jsonb_agg(jsonb_build_object(
@@ -84,7 +88,7 @@ begin
          order by r.repair_date desc, r.row_no), '[]'::jsonb)
     into found
     from phonefix_private.legacy_repairs r
-   where phonefix_private.legacy_model_key(r.device) = k
+   where phonefix_private.legacy_model_key(r.device) = any(ks)
      and r.repair_date < cutoff and (p_from is null or r.repair_date >= p_from);
   return jsonb_build_object('ok', true, 'count', jsonb_array_length(found), 'rows', found);
 end
@@ -92,9 +96,9 @@ $$;
 
 revoke all on function phonefix_private.can_view_model_stats() from public, anon;
 revoke all on function public.pf_legacy_model_stats(date) from public, anon;
-revoke all on function public.pf_legacy_model_history(text, date) from public, anon;
+revoke all on function public.pf_legacy_model_history(text[], date) from public, anon;
 grant execute on function phonefix_private.can_view_model_stats() to authenticated;
 grant execute on function public.pf_legacy_model_stats(date) to authenticated;
-grant execute on function public.pf_legacy_model_history(text, date) to authenticated;
+grant execute on function public.pf_legacy_model_history(text[], date) to authenticated;
 
 commit;

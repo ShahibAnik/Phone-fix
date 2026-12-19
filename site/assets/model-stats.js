@@ -6,6 +6,12 @@
   'use strict';
   var ROLES = ['owner', 'manager', 'developer'];
   var PAGE = 8, HISTORY_PAGE = 100;
+  // Clean names (model-names.js): "ip 13 pm" and "iPhone 13 Pro Max" are one model.
+  var Names = typeof module !== 'undefined' && module.exports ? require('./model-names.js') : root.PhoneFixModelNames;
+  function cleanName(device){
+    var raw = String(device || '').trim().replace(/\s+/g, ' ');
+    return raw && Names ? Names.canonicalModel(raw) : raw;
+  }
   var DAY = 86400000;
 
   // Same key as the database (database/legacy-model-stats.sql): lower case, letters and digits only.
@@ -58,33 +64,32 @@
         prices: Object.keys(m.freq).map(function(p){ return m.freq[p]; }) };
     });
   }
-  // Group tickets by model, spelling-insensitive, and add old-record summaries (`old`, optional).
-  // The name shown is the most used current spelling, else the old one.
+  // Group tickets by clean model name and add old-record summaries (`old`, optional).
+  // Each old summary is one raw spelling key from the server; `oldKeys` keeps them to fetch history.
   function groupModels(records, period, now, old){
     var from = periodStart(period, now == null ? Date.now() : now), groups = {};
-    function group(key){ return groups[key] || (groups[key] = { key: key, spell: {}, tickets: [], oldCount: 0, oldPrices: [], oldName: '' }); }
+    function group(name){
+      var key = modelKey(name);
+      return groups[key] || (groups[key] = { key: key, name: name, tickets: [], oldCount: 0, oldPrices: [], oldKeys: [] });
+    }
     (records || []).forEach(function(r){
       if (!r || typeof r !== 'object') return;
-      var name = String(r.device || '').trim().replace(/\s+/g, ' '), key = modelKey(name);
-      if (!key) return;
+      var name = cleanName(r.device);
+      if (!modelKey(name)) return;
       var t = +r.createdAt || 0;
       if (from !== -Infinity && (!t || t < from)) return;
-      var g = group(key);
-      g.spell[name] = (g.spell[name] || 0) + 1;
-      g.tickets.push(r);
+      group(name).tickets.push(r);
     });
     (old || []).forEach(function(m){
-      var key = modelKey(m && m.key);
-      if (!key || !(m.count > 0)) return;
-      var g = group(key);
-      g.oldCount += m.count; g.oldPrices = g.oldPrices.concat(m.prices || []); g.oldName = g.oldName || m.name || '';
+      var raw = modelKey(m && m.key), name = cleanName(m && (m.name || m.key));
+      if (!raw || !modelKey(name) || !(m.count > 0)) return;
+      var g = group(name);
+      g.oldCount += m.count; g.oldPrices = g.oldPrices.concat(m.prices || []); g.oldKeys.push(raw);
     });
     return Object.keys(groups).map(function(k){
       var g = groups[k];
-      g.name = Object.keys(g.spell).sort(function(a, b){ return g.spell[b] - g.spell[a] || a.localeCompare(b); })[0] || g.oldName || k;
       g.count = g.tickets.length + g.oldCount;
       g.stats = modelStats(g.tickets, g.oldPrices, g.oldCount);
-      delete g.spell; delete g.oldName;
       return g;
     });
   }
@@ -126,7 +131,7 @@
     };
   }
 
-  var api = { modelKey: modelKey, priceBeforeTax: priceBeforeTax, oldPaid: oldPaid, periodFrom: periodFrom, summarizeOld: summarizeOld,
+  var api = { modelKey: modelKey, cleanName: cleanName, priceBeforeTax: priceBeforeTax, oldPaid: oldPaid, periodFrom: periodFrom, summarizeOld: summarizeOld,
     groupModels: groupModels, sortModels: sortModels, modelStats: modelStats, ROLES: ROLES };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
@@ -165,13 +170,13 @@
      .then(function(){ if (state.period === period) render(); });
     return c;
   }
-  function loadOldHistory(key, period){
-    var id = period + '|' + key, c = oldHistory[id];
+  function loadOldHistory(g, period){
+    var key = g.key, keys = g.oldKeys.slice().sort(), id = period + '|' + key + '|' + keys.join(','), c = oldHistory[id];
     if (c) return c;
     c = oldHistory[id] = { status: 'loading', rows: [] };
     var from = periodFrom(period);
-    var p = PREVIEW ? Promise.resolve({ ok: true, rows: SAMPLE_OLD.filter(function(r){ return modelKey(r.device) === key && (!from || r.date >= from); }) })
-      : (root.PhoneFixAuth ? rpc('pf_legacy_model_history', { p_key: key, p_from: from }) : Promise.reject(new Error('Not signed in')));
+    var p = PREVIEW ? Promise.resolve({ ok: true, rows: SAMPLE_OLD.filter(function(r){ return keys.indexOf(modelKey(r.device)) >= 0 && (!from || r.date >= from); }) })
+      : (root.PhoneFixAuth ? rpc('pf_legacy_model_history', { p_keys: keys, p_from: from }) : Promise.reject(new Error('Not signed in')));
     p.then(function(j){ c.status = 'ok'; c.rows = Array.isArray(j.rows) ? j.rows : []; },
            function(){ c.status = 'error'; setTimeout(function(){ if (oldHistory[id] === c) delete oldHistory[id]; }, 60000); })
      .then(function(){ if (state.open === key && state.period === period) render(); });
@@ -194,8 +199,10 @@
     if (!ok) { if (detail) detail.hidden = true; return; }
     var old = loadOldStats(state.period);
     var list = sortModels(groupModels(records(), state.period, null, old.models), state.order);
-    var q = modelKey(state.query);
-    var shown = q ? list.filter(function(g){ return g.key.indexOf(q) >= 0; }) : list;
+    // Search by typed text or by its clean name: "ip13pm" finds iPhone 13 Pro Max.
+    var q = modelKey(state.query), cq = q ? modelKey(cleanName(state.query)) : '';
+    var shown = q ? list.filter(function(g){ return g.key === cq || g.key.indexOf(q) >= 0; })
+      .sort(function(a, b){ return (b.key === cq) - (a.key === cq); }) : list;
     var page = state.all || q ? shown : shown.slice(0, PAGE);
     doc.querySelectorAll('#hmModelSort button').forEach(function(b){ var on = b.dataset.msort === state.order; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     $('hmDevices').innerHTML = page.length ? page.map(function(g, i){
@@ -224,7 +231,7 @@
       return;
     }
     var s = g.stats;
-    var oh = s.oldCount ? loadOldHistory(g.key, state.period) : { status: 'ok', rows: [] };
+    var oh = s.oldCount ? loadOldHistory(g, state.period) : { status: 'ok', rows: [] };
     box.hidden = false;
     $('hmMdTitle').textContent = g.name;
     $('hmMdSub').textContent = periodLabel() + ' · current prices before tax'
