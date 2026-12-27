@@ -16,3 +16,19 @@ test('public form accepts email only, refuses neither, and sends the email in lo
  const sent=calls.filter(c=>c.url.includes('pf_public_checkin_submit'));assert.equal(sent.length,1);const p=JSON.parse(sent[0].opts.body).payload;assert.equal(p.email,'mail.fixture@example.invalid');assert.equal(p.phone,'');assert.ok(d.body.textContent.includes('FIX-20261219-10002'));
  }finally{dom.window.close();}
 });
+
+test('steps: each one checks its own answers, tapping the phone and the list stay in sync, and notes keep the staff wording',async()=>{
+ const calls=[];const dom=new JSDOM(fs.readFileSync(path.join(__dirname,'../site/intake/index.html'),'utf8'),{url:'https://phone-fix-site.vercel.app/intake',runScripts:'dangerously',virtualConsole:new VirtualConsole(),beforeParse(w){Object.defineProperty(w,'crypto',{value:webcrypto});w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};w.fetch=async(url,opts)=>{calls.push(opts);return {ok:true,json:async()=>({id:'FIX-20261227-0042'})};};}});
+ try{const w=dom.window,$=id=>w.document.getElementById(id),at=()=>$('formCard').dataset.at,next=async()=>{$('nextBtn').click();await new Promise(r=>setTimeout(r,10));};
+  await next();assert.equal(at(),'0');assert.match($('formErr').textContent,/Tap what/);
+  w.document.querySelector('[data-tap="Cracked screen"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+  const chips=[...w.document.querySelectorAll('.chip')];assert.equal(chips[0].getAttribute('aria-pressed'),'true');assert.ok($('phone').classList.contains('is-screen'));
+  for(const c of chips.slice(1))c.click();assert.equal($('phone').className.split(' ').length,10,'every problem changes the phone');for(const c of chips.slice(2))c.click();
+  $('fDetails').value='dropped it';await next();assert.equal(at(),'1');await next();assert.match($('formErr').textContent,/device model/);
+  $('fDevice').value='iPhone 13';$('fDevice').dispatchEvent(new w.Event('input'));$('fCode').value='1234';await next();assert.equal(at(),'2');assert.equal($('faceName').textContent,'iPhone 13');
+  $('backBtn').click();await new Promise(r=>setTimeout(r,40));assert.equal(at(),'1');assert.equal($('fCode').value,'1234');await next();
+  $('fName').value='Maria';$('fPhone').value='2675550100';$('fPriority').click();$('submitBtn').click();await new Promise(r=>setTimeout(r,40));
+  const p=JSON.parse(calls[0].body).payload;assert.equal(p.notes,'Cracked screen, Battery drains fast — dropped it');assert.equal(p.priority,true);
+  assert.equal($('doneCard').hidden,false);assert.equal($('doneTicket').textContent,'FIX-20261227-0042');assert.equal($('doneTrack').getAttribute('href'),'/track/?t=FIX-20261227-0042');
+ }finally{dom.window.close();}
+});

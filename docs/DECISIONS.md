@@ -255,3 +255,13 @@ Owner request (2026-12-27): confirming a self check-in took too much work and wa
 - The inbox is checked every 10 seconds (was 30). Another device that did not receive it first shows it on its next 30-second sync.
 - Sync: an accepted check-in always replaces a waiting copy, even within the same minute. A waiting check-in missing from two downloads in a row is removed; no other ticket is ever removed this way.
 - Try it with sample data: `?preview=1&checkin=7`.
+
+## D036 — New design for customer self check-in
+
+Owner request (2026-12-27): the check-in page looked AI-made and boring.
+
+- Store orange page with one large drawn phone. Tapping a problem breaks the drawn phone that way (cracks, water, low battery, unplugged cable…); tapping the drawn phone's parts works too. The list stays the accessible control.
+- Three short steps: what's wrong, which device and passcode, how to reach you. Browser Back works between steps. The phone's lock screen shows the name and model as they are typed.
+- The confirmation shows the ticket number on the phone's own screen.
+- Same questions, same required fields, same data and problem wording sent to staff. "Fix mine next" is the priority option (+$10).
+- Font: Gabarito (OFL), served from `site/assets/fonts/`. The unused "You already have a ticket" screen was removed.

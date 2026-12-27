@@ -1,4 +1,102 @@
-:root{--amber:#cf4d0c;--amber-tint:#fff0df;--ink:#39271b;--ink-soft:#82644d;--line:#ebdac7;--bg:#faf5ed;--radius:20px}
-body{background:radial-gradient(ellipse at 80% 0%,#ffe0be,transparent 55%),var(--bg)}header{background:linear-gradient(120deg,#3c2418,#a34916);padding:28px max(22px,calc((100vw - 520px)/2));position:relative}header .shop{font-size:25px;letter-spacing:-.045em}header .sub{color:#ffcfaa}header .addr{margin-top:14px;line-height:1.6}header .staff-link{display:inline-block;margin-top:16px;font-size:12px;color:#ffd2ab;text-decoration:none}main{padding-top:26px}.card{padding:27px;box-shadow:0 12px 40px #71380e0a;border-color:#eddcc8}h1{font-size:26px;letter-spacing:-.04em}.hint{line-height:1.6}.chip.on{box-shadow:0 3px 10px #c44e1420}.submit{background:linear-gradient(120deg,#e5681d,#bc4007);box-shadow:0 6px 18px #b8470f20}.fineprint{line-height:1.6;color:#a1846d}label.flabel{color:#926b4e}input,textarea{background:white!important}.prio{border-width:1px;background:#fff9f1}.ticketbox{background:#fff3e4}button:focus-visible,a:focus-visible{outline:3px solid #b94c0d;outline-offset:3px}@media(max-width:480px){.card{padding:22px}header .shop{font-size:23px}}
-
-input[type=password]{width:100%;font:inherit;font-size:1.05rem;padding:.75rem .8rem;border:1.5px solid var(--line);border-radius:10px;color:var(--ink)}.preview-notice{padding:12px 16px;background:#fff0d9;border:1px solid #ebc596;border-radius:10px;margin-bottom:16px;font-size:12px;color:#8a4c17}
+/* Customer self check-in (D036). The drawn phone breaks the way the customer says theirs did. */
+@font-face{font-family:Gabarito;src:url(/assets/fonts/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+:root{--orange:#ff7a1f;--ink:#21140e;--glass:#bde4f4;--water:#2b86d9;--red:#c9161d;--note:#ffd84d}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{background:var(--orange);-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:flex;flex-direction:column;background:var(--orange);color:var(--ink);font:500 17px/1.4 Gabarito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1:focus{outline:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 4px;width:100%;max-width:980px;margin:0 auto}
+.shop{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.count{font-weight:600}
+.preview-notice{width:calc(100% - 40px);max-width:940px;margin:8px auto 0;padding:6px 12px;background:var(--ink);color:#fff;font-size:14px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:8px 20px 28px}
+.stage{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);column-gap:16px}
+h1{font-weight:850;font-size:clamp(34px,10vw,46px);line-height:.98;letter-spacing:-.025em;text-wrap:balance;grid-column:1/-1;padding:10px 0 16px}
+.phone{view-transition-name:phone;grid-column:1;grid-row:2;align-self:start;margin-left:-34px}
+.phone svg{display:block;width:100%;height:auto;overflow:visible}
+.phone text{font-family:Gabarito,system-ui,sans-serif;fill:var(--ink)}
+form{display:contents}
+.step{display:contents}
+.issues{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:space-between;gap:2px;border:0;padding:0;min-width:0}
+.chip{display:flex;align-items:center;min-height:44px;padding:6px 12px;margin-left:-12px;border:0;border-radius:6px;background:none;text-align:left;font-size:18px;font-weight:650;line-height:1.1;cursor:pointer}
+.chip::before{content:"";flex:none;width:20px;height:20px;margin-right:10px;border:2.5px solid var(--ink);border-radius:4px}
+.chip.on{background:#fff}
+.chip.on::before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E") center/14px no-repeat}
+@media(hover:hover){.chip:not(.on):hover{background:#ffffff4d}}
+.wide{grid-column:1/-1}
+.field{margin-top:18px}
+label.name,legend.name{display:block;padding:0;font-weight:700;font-size:18px;margin-bottom:6px}
+.why{font-size:15px;margin-top:6px}
+.contact-req{font-weight:500}
+fieldset.pair{border:0;padding:0;min-width:0}
+.pair .sub{display:block;font-size:15px;margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=email],input[type=password],textarea{display:block;width:100%;min-height:56px;padding:14px 15px;border:0;border-radius:6px;background:#fff;font-size:19px;font-weight:550;outline:0 solid var(--ink)}
+input:focus,textarea:focus{outline:3px solid var(--ink);outline-offset:0}
+textarea{resize:vertical;min-height:58px;line-height:1.35}
+::placeholder{color:#75665e;opacity:1;font-weight:450}
+.prio{display:grid;grid-template-columns:30px 1fr auto;gap:0 12px;align-items:center;margin-top:22px;padding:14px 15px;border:3px solid var(--ink);border-radius:6px;cursor:pointer}
+.prio input{width:26px;height:26px;accent-color:var(--ink)}
+.prio b{font-size:19px;font-weight:750}
+.prio .fee{font-size:22px;font-weight:850}
+.prio small{grid-column:2/-1;font-size:15px}
+.prio.on{background:var(--note)}
+.err{display:none;margin-top:18px;padding:12px 15px;background:#fff;border-left:8px solid var(--red);font-weight:600}
+.go{display:flex;gap:10px;margin-top:20px}
+.go button{min-height:60px;border-radius:6px;border:3px solid var(--ink);font-size:20px;font-weight:750;cursor:pointer}
+.go .main{flex:1;background:var(--ink);color:#fff}
+.go .back{padding:0 20px;background:none}
+.go button:disabled{opacity:.6;cursor:wait}
+.fine{margin-top:12px;font-size:15px}
+/* Steps 2 and 3: the phone slides down behind the counter, beside the question. */
+.stage[data-at="1"],.stage[data-at="2"]{grid-template-columns:minmax(0,1fr) 150px}
+.stage[data-at="1"] h1,.stage[data-at="2"] h1{grid-column:1;grid-row:1;align-self:end;padding-bottom:18px}
+.stage[data-at="1"] .phone,.stage[data-at="2"] .phone{grid-column:2;grid-row:1;margin:0;height:186px;overflow:hidden;padding-top:6px}
+.step:not([data-step="0"])>.wide:first-child{border-top:6px solid var(--ink);margin-top:0;padding-top:18px}
+/* Done: the ticket number is on the phone's own screen. */
+.done{text-align:center}
+.done h1{font-size:clamp(38px,11vw,56px);padding-bottom:4px}
+.done .phone{view-transition-name:phone;width:min(300px,82%);margin:18px auto 0;height:330px;overflow:hidden;position:relative}
+.done .face{position:absolute;inset:13% 5% 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:24px}
+.face .num{display:flex;flex-direction:column;font-weight:700;font-size:20px;line-height:1.05;user-select:all}
+.face .num b{font-size:72px;font-weight:900;letter-spacing:-.04em}
+.face .dev{font-size:17px;font-weight:600;overflow-wrap:anywhere;padding:4px 12px 0}
+.face .star{background:var(--note);padding:3px 10px;font-weight:700;margin-top:6px}
+.done .next{max-width:420px;margin:0 auto;padding:16px 8px 0;border-top:6px solid var(--ink);text-wrap:balance;font-size:18px}
+.done .main{display:flex;align-items:center;justify-content:center;max-width:420px;min-height:60px;margin:20px auto 0;border-radius:6px;background:var(--ink);color:#fff;text-decoration:none;font-size:20px;font-weight:750}
+.done .again{margin-top:12px;min-height:44px;background:none;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:650;cursor:pointer}
+footer{width:100%;max-width:980px;margin:0 auto;padding:16px 20px calc(20px + env(safe-area-inset-bottom));font-size:15px;display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+/* What each problem does to the drawn phone */
+.fx{opacity:0}
+.is-screen .fx-screen,.is-camera .fx-camera,.is-speaker .fx-speaker,.is-other .fx-other,.is-software .fx-software,.is-charge .fx-charge{opacity:1}
+.fx-screen path{stroke-dasharray:1;stroke-dashoffset:1}
+.is-screen .fx-screen path{stroke-dashoffset:0;transition:stroke-dashoffset .32s cubic-bezier(.1,.8,.2,1)}
+.fx-water{transform:translateY(300px);transition:transform .9s cubic-bezier(.3,.9,.4,1)}
+.is-water .fx-water{transform:none}
+.fx-dark{opacity:0;transition:opacity .25s}
+.is-dead .fx-dark{opacity:1}
+.level{transform-origin:73px 0;transition:transform .7s cubic-bezier(.6,0,.3,1),fill .3s}
+.is-battery .level{transform:scaleX(.1);fill:var(--red)}
+.fx-other{transform-origin:170px 410px;transform:scale(1.5) rotate(20deg)}
+.is-other .fx-other{transform:none;transition:transform .22s ease-out}
+.fx-charge{transform:translateY(26px);transition:transform .4s ease-out}
+.is-charge .fx-charge{transform:none}
+.is-software .shake{transform:translateX(9px)}
+[data-tap]{cursor:pointer}
+@media(min-width:760px){
+ main{padding-top:20px}
+ .stage,.stage[data-at="1"],.stage[data-at="2"]{grid-template-columns:280px minmax(0,1fr);column-gap:80px;grid-template-rows:auto;align-content:start}
+ .stage h1,.stage[data-at="1"] h1,.stage[data-at="2"] h1{grid-column:2;grid-row:auto;font-size:60px;padding:14px 0 20px}
+ .stage .phone,.stage[data-at="1"] .phone,.stage[data-at="2"] .phone{grid-column:1;grid-row:1/span 9;margin:0;height:auto;overflow:visible;padding:0}
+ .stage .issues{grid-column:2;grid-row:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
+ .stage .wide{grid-column:2}
+ .chip{font-size:20px;min-height:48px}
+ .step:not([data-step="0"])>.wide:first-child{border-top:0;padding-top:0}
+}
+@media(prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){transition:none!important;animation:none!important}}
+::view-transition-group(phone){animation-duration:.38s;animation-timing-function:cubic-bezier(.3,.8,.3,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}

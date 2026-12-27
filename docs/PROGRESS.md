@@ -210,3 +210,11 @@ Branch `feature/checkin-popup`. Goes live only after a Vercel preview is approve
 Checks:
 - All suites pass except three workspace tests that also fail on `main` without this change (missing deliverables file; hidden-suggestion test; copy-ticket test, on and off).
 - Headless Chrome at 1280 px and 390 px (sample workspace): no page-level horizontal scroll, no script errors, popup hidden in print.
+
+## 2026-12-27 — Self check-in redesign (D036)
+
+Branch `feature/checkin-redesign`. Goes live only after a Vercel preview is approved. No database or Apps Script change.
+
+- `site/intake/index.html` and `checkin.css` (`20261227a`) rewritten; `fonts/gabarito.woff2` added.
+
+Checks: check-in, tracking and email tests pass; new test for the steps, phone and list sync, and notes wording. Headless Chrome at 320, 390 and 1180 px: no horizontal scroll, no script errors.
