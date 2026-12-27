@@ -267,3 +267,21 @@ Owner request (2026-12-27): the page looked AI-made and boring. Owner chose "Sho
 - With reduced motion set on the device, the result shows without the scene. If 3D is not available, the form works without the phone.
 - Same questions, required fields and data as before, plus the new problem. The unused "You already have a ticket" screen was removed.
 - Font: Instrument Sans (OFL), served from `site/assets/fonts/`. 3D: three.js (MIT), bundled, about 145 KB compressed.
+
+## D037 — Track your repair matches the Showroom design
+
+Owner request (2026-12-27), after D036.
+
+- Same studio look and 3D phone as check-in. The phone acts out each stage: a ticket tag lands on it (checked in / in line), a screwdriver works on its bottom screws (fixing), it spins to a check mark with confetti (ready), and it drops into a shop bag (picked up).
+- The phone is never shown broken here, because the repair may not be a screen.
+- Same lookup, information, messages and limits as D034. The 3D phone gets the stage, device and last part of the ticket number, never the phone number or email.
+- `?preview=1` shows stage buttons with sample data and sends nothing.
+
+## D038 — A technician repairs the phone in the "Fixing" stage
+
+Owner request (2026-12-27): show the whole repair, with a technician sitting and doing the work, in 3D. Replaces the screwdriver scene of D037.
+
+- A 17-second loop: takes out two screws, lifts the screen off with a suction cup, removes the old part, fits the new one, puts the screen and screws back, turns the phone on. The view moves closer for the detail work.
+- It is an illustration, not live status. It has no step captions, so customers do not read it as the exact stage of their own repair.
+- Built only when a repair is in the Fixing stage. With reduced motion set on the device, a still picture of the work is shown.
+- Source: `design-src/workshop.js`, bundled into `phone3d.js`.

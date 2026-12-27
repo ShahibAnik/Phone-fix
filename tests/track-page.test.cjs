@@ -48,3 +48,11 @@ test('track page never shows a Sheet date as the ready-by time',async()=>{
  const{dom,w,d}=boot('https://phonefixpenrose.vercel.app/track/?t=FIX-1',()=>({ok:true,ticket:'FIX-1',device:'iPhone 13',stage:'queued',readyByLabel:'1899-12-30T22:56:00.000Z',readyBy:0,total:0,balance:0}));
  try{d.getElementById('tContact').value='2155550101';await submit(w,d);assert.doesNotMatch(d.getElementById('rSub').textContent,/1899|Estimated/);}finally{dom.window.close();}
 });
+test('the 3D phone gets the stage, device and ticket end, never the phone number or email',async()=>{
+ const told=[];const{dom,w,d}=boot('https://phonefixpenrose.vercel.app/track/?t=FIX-20261227-0042',()=>({ok:true,ticket:'FIX-20261227-0042',device:'iPhone 13',stage:'fixing',total:0,balance:0}));
+ try{w.PhoneFix3D={set:x=>told.push(x)};w.dispatchEvent(new w.Event('pf:phone3d'));assert.equal(told.at(-1).track,'search');
+ d.getElementById('tContact').value='2155550101';await submit(w,d);assert.equal(told.at(-1).track,'fixing');assert.equal(told.at(-1).tag,'0042');assert.equal(told.at(-1).again,false);
+ d.getElementById('refreshBtn').click();await tick();assert.equal(told.at(-1).again,true);assert.doesNotMatch(JSON.stringify(told),/2155550101/);
+ const src=fs.readFileSync(path.join(__dirname,'../design-src/phone3d.js'),'utf8');for(const k of ['search','queued','fixing','ready','picked_up'])assert.match(src,new RegExp('\\n  '+k+':\\{d:'));
+ }finally{dom.window.close();}
+});
