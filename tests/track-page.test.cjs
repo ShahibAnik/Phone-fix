@@ -41,7 +41,7 @@ test('track page never names the storage provider on screen and preview mode sen
 });
 test('self check-in confirmation links to tracking with the new ticket number',()=>{
  const s=fs.readFileSync(path.join(__dirname,'../site/intake/index.html'),'utf8');
- assert.match(s,/id="doneTrack" href="\/track\/" target="_blank" rel="noopener"/);assert.match(s,/id="dupeTrack" href="\/track\/" target="_blank" rel="noopener"/);assert.match(s,/\$\('dupeTrack'\)\.href = '\/track\/\?t=' \+ encodeURIComponent\(ticketId/);assert.match(s,/Track your repair status/);
+ assert.match(s,/id="doneTrack" href="\/track\/" target="_blank" rel="noopener"/);assert.match(s,/>Track your repair</);
  assert.match(s,/\$\('doneTrack'\)\.href = '\/track\/\?t=' \+ encodeURIComponent\(ticketId/);
 });
 test('track page never shows a Sheet date as the ready-by time',async()=>{
