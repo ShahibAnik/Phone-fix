@@ -1,5 +1,6 @@
 // The 3D phone on the customer check-in and tracking pages (D036, D037). Build: see README.md.
 import * as T from 'three';
+import {createWorkshop,LOOP} from './workshop.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 const W=7.2,H=15,R=1.2,D=.8,PI=Math.PI,FONT='"Instrument Sans",system-ui,sans-serif';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),seg=(t,a,b)=>clamp((t-a)/(b-a)),lerp=(a,b,p)=>a+(b-a)*p;
@@ -15,7 +16,9 @@ export function createPhone(canvas){
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const gl=new T.WebGLRenderer({canvas,alpha:true,antialias:true});gl.setPixelRatio(Math.min(2,devicePixelRatio||1));gl.toneMapping=T.NeutralToneMapping;
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,1,200),pm=new T.PMREMGenerator(gl);scene.environment=pm.fromScene(new RoomEnvironment(),.03).texture;
- const key=new T.DirectionalLight('#fff',1.6);key.position.set(-8,12,14);scene.add(key);
+ const key=new T.DirectionalLight('#fff',1.6);key.position.set(-8,12,14);key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:60});key.shadow.bias=-.0008;key.shadow.normalBias=.04;gl.shadowMap.type=T.PCFSoftShadowMap;scene.add(key);
+ // The workshop is only built when a repair is being fixed.
+ let shop=null,shopT=0,grow=1;const bench=()=>{if(!shop){shop=createWorkshop({slab,rr,M,B,font:FONT});scene.add(shop.group);}key.castShadow=gl.shadowMap.enabled=!lite;if(!shop.group.visible)shopT=0;};
  const root=new T.Group(),phone=new T.Group();scene.add(root);root.add(phone);
  const add=(g,m,x=0,y=0,z=0,p=phone)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;};
  const texOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{c,x:c.getContext('2d'),t};};
@@ -54,7 +57,6 @@ export function createPhone(canvas){
  const plug=prop();{const white=M('#fff',{roughness:.4});add(slab(.72,.7,.12,.24,.03),steel,0,.35,0,plug);add(slab(1.15,1.5,.25,.55,.1),white,0,-.7,0,plug);add(new T.TubeGeometry(new T.CatmullRomCurve3([[0,-1.4,0],[0,-3,.2],[1.4,-4.6,.8],[4.6,-5.4,.4],[9,-4.4,-1]].map(p=>new T.Vector3(...p))),48,.17,12),white,0,0,0,plug);}
  const lensBox=prop();add(new T.TorusGeometry(2.3,.26,20,60),steel,0,0,0,lensBox);add(new T.CircleGeometry(2.2,48),M('#dff1ff',{transparent:true,opacity:.28,roughness:.02,clearcoat:1}),0,0,0,lensBox);{const h=add(new T.CapsuleGeometry(.42,3.6,8,20),M('#f26a1b',{roughness:.5}),3.2,-3.2,0,lensBox);h.rotation.z=PI/4;}
  // tracking page: screwdriver, queue ticket and shop bag
- const driver=prop();{const o=M('#f26a1b',{roughness:.45}),t=new T.Group();driver.add(t);driver.userData.turn=t;add(new T.CylinderGeometry(.75,.62,3.6,6),o,0,6.4,0,t);add(new T.CylinderGeometry(.6,.6,.45,24),dark,0,8.3,0,t);add(new T.CylinderGeometry(.5,.36,.6,20),dark,0,4.4,0,t);add(new T.CylinderGeometry(.16,.16,4.2,16),steel,0,2.1,0,t);}
  const tagT=texOf(320,420),tag=prop();add(slab(3.4,4.46,.3,.09,.02),M('#fff',{roughness:.6}),0,-2.2,0,tag);add(flat(3.36,4.42,.28),new T.MeshBasicMaterial({map:tagT.t,toneMapped:false}),0,-2.2,.055,tag);add(new T.TorusGeometry(.3,.07,10,30),steel,0,-.25,.06,tag);
  const paintTag=n=>{const c=tagT.x;c.fillStyle='#ffc46b';c.fillRect(0,0,320,420);c.fillStyle='#17191c';c.textAlign='center';c.font=`600 38px ${FONT}`;c.fillText('Ticket',160,150);c.font=`700 116px ${FONT}`;c.fillText(n,160,280,290);c.font=`600 34px ${FONT}`;c.fillText('Phone Fix',160,360);tagT.t.needsUpdate=true;};
  const bag=prop(root);{const p=M('#f26a1b',{roughness:.7,side:T.DoubleSide}),l=texOf(512,512);l.x.fillStyle='#f26a1b';l.x.fillRect(0,0,512,512);l.x.fillStyle='#fff';l.x.textAlign='center';bag.userData.label=()=>{l.x.font=`700 104px ${FONT}`;l.x.fillText('Phone',256,250);l.x.fillText('Fix',256,350);l.t.needsUpdate=true;};bag.userData.label();
@@ -71,8 +73,8 @@ export function createPhone(canvas){
  // ---- flying pieces ----
  const bits=[];
  function pool(n,geo,mats){const a=[];for(let i=0;i<n;i++){const m=add(typeof geo==='function'?geo(i):geo,mats[i%mats.length],0,0,0,root);m.visible=false;a.push(m);}let k=0;
-  return(at,count,o={})=>{phone.updateMatrixWorld();root.updateMatrixWorld();const p=root.worldToLocal(phone.localToWorld(new T.Vector3(...at)));for(let i=0;i<count;i++){const m=a[k++%n],s=o.speed||9,th=Math.random()*PI*2,sp=s*(.35+Math.random()*.8);m.position.copy(p);m.visible=true;m.scale.setScalar(o.size?o.size*(.5+Math.random()*.8):.5+Math.random());m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
-   bits.push({m,s:m.scale.x,v:[Math.cos(th)*sp+(o.vx||0),Math.sin(th)*sp+(o.up??3),2+Math.random()*(o.out??8)],w:[(Math.random()-.5)*14,(Math.random()-.5)*14,(Math.random()-.5)*14],g:o.g??22,life:o.life||1.3,age:0});}};}
+  const from=(p,count,o={})=>{for(let i=0;i<count;i++){const m=a[k++%n],s=o.speed||9,th=Math.random()*PI*2,sp=s*(.35+Math.random()*.8);m.position.copy(p);m.visible=true;m.scale.setScalar(o.size?o.size*(.5+Math.random()*.8):.5+Math.random());m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
+   bits.push({m,s:m.scale.x,v:[Math.cos(th)*sp+(o.vx||0),Math.sin(th)*sp+(o.up??3),2+Math.random()*(o.out??8)],w:[(Math.random()-.5)*14,(Math.random()-.5)*14,(Math.random()-.5)*14],g:o.g??22,life:o.life||1.3,age:0});}},fire=(at,count,o)=>{phone.updateMatrixWorld();root.updateMatrixWorld();from(root.worldToLocal(phone.localToWorld(new T.Vector3(...at))),count,o);};fire.at=(p,count,o)=>{root.updateMatrixWorld();from(root.worldToLocal(p.clone()),count,o);};return fire;}
  const rs=rng(9),tri=()=>{const s=new T.Shape();for(let i=0;i<3+(rs()>.5);i++){const a=i*2+rs(),r=.22+rs()*.4;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}return new T.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false});};
  const shards=pool(44,tri,[M('#cfe6f2',{roughness:.05,clearcoat:1,envMapIntensity:2}),M('#17191c',{roughness:.1,clearcoat:1})]),backShards=pool(44,tri,[backM,M('#fff',{roughness:.1,clearcoat:1})]);
  const sparks=pool(40,new T.SphereGeometry(.11,8,6),[B('#ffd23f'),B('#ff8a1f'),B('#fff')]),splash=pool(50,new T.SphereGeometry(.26,14,10),[M('#5fb4ff',{transparent:true,opacity:.85,roughness:.03,clearcoat:1,envMapIntensity:2})]);
@@ -114,7 +116,7 @@ export function createPhone(canvas){
   [OTHER]:{d:1.7,pose:{rx:-.02,ry:-.2,s:.96},run(t){lensBox.visible=t<1.15;const p=eIO(seg(t,.12,1)),i=eOut(seg(t,0,.2)),o=eIn(seg(t,.95,1.15));lensBox.position.set(lerp(-1.6,1.4,.5-.5*Math.cos(p*PI*3))+(1-i)*-9+o*11,lerp(4.6,-3.6,p),2.4);lensBox.rotation.z=.25*Math.sin(t*5);const q=seg(t,1.08,1.28);note.visible=q>0;note.position.z=FZ+.16+(1-eIn(q))*8;note.rotation.z=-.14+(1-q)*1.3;if(q===1)once('n',()=>thud(.5));},end(o){note.visible=!!o;note.position.z=FZ+.16;note.rotation.z=-.14;lensBox.visible=false;}},
   search:{d:1.5,run(t){S[OTHER].run(Math.min(t,1.07));if(t>1.07){const o=eIn(seg(t,1.07,1.4));lensBox.position.set(1.4+o*12,-3.6-o*2,2.4);}note.visible=false;},end(){lensBox.visible=note.visible=false;}},
   queued:{d:1.6,run(t){const p=seg(t,.15,.5);tag.visible=p>0;tag.position.set(1.3,-1.2+(1-eIn(p))*9,FZ+.25+(1-p)*5);if(p===1)once('q',()=>{thud(.7);});tag.rotation.z=p<1?-.5*(1-p):.5*Math.exp(-(t-.5)*3.2)*Math.sin((t-.5)*11);burst([1.3,-3.2,FZ+.4],'#ffc46b',seg(t,.5,.95),6);fx.z=-1*Math.sin(PI*seg(t,.5,.8));},end(o){tag.visible=!!o;tag.position.set(1.3,-1.2,FZ+.25);tag.rotation.z=0;}},
-  fixing:{d:1.3,run(t){const p=eOut(seg(t,0,.6));driver.visible=true;driver.position.set(1.05+(1-p)*4,-H/2-.02-(1-p)*9,(1-p)*4);if(p===1)once('f',()=>{thud(.35);sparks([1.05,-H/2,.3],14,{speed:8,up:2});});},end(o){driver.visible=!!o;driver.position.set(1.05,-H/2-.02,0);}},
+  fixing:{d:.9,run(t){bench();shop.group.visible=true;const p=eIO(seg(t,0,.45)),q=back(seg(t,.3,.9));phone.visible=p<1;phone.scale.setScalar(Math.max(.001,1-p));fx.ry=PI*2*p;fx.y=-3*p;grow=Math.max(.001,q);},end(o){if(o)bench();if(shop)shop.group.visible=!!o;phone.visible=!o;phone.scale.setScalar(1);grow=1;key.castShadow=gl.shadowMap.enabled=!!o&&!lite;}},
   ready:{d:2,run(t){fx.ry=-2*PI*(1-eOut(seg(t,.35,1.35)));fx.y=Math.sin(PI*seg(t,.35,1.1))*1.3;const p=seg(t,1.05,1.35);v.tick=p?back(p):0;if(p>0)once('r',()=>paper([0,1,1.5],66,{speed:14,up:11,out:9,g:15,life:2.4,size:1.1}));burst([0,-1.6,FZ+.4],'#fff',seg(t,1.05,1.6),9);draw();},end(o){v.tick=o;}},
   picked_up:{d:1.9,run(t){bag.visible=true;const p=back(seg(t,.25,.7));bag.position.set(0,-13+p*8.4,0);const up=eOut(seg(t,0,.4)),dn=eIn(seg(t,.85,1.15));fx.y=(up-dn)*8.6;fx.ry=-2*PI*(1-eIO(seg(t,0,.75)));if(dn===1)once('b',()=>thud(.6));bag.scale.set(1+.05*Math.sin(PI*seg(t,1.15,1.4)),1-.06*Math.sin(PI*seg(t,1.15,1.4)),1);if(t>1.18)once('c',()=>paper([0,5,1.5],40,{speed:11,up:9,out:7,g:15,life:2,size:1}));},end(o){bag.visible=!!o;bag.position.set(0,-4.6,0);bag.scale.setScalar(1);}},
   turn:{d:.95,run(t){fx.ry=-2*PI*(1-eOut(seg(t,0,.95)));fx.y=Math.sin(PI*seg(t,0,.7))*.8;},end(){}},
@@ -126,18 +128,20 @@ export function createPhone(canvas){
  function play(k){finish();if(still||document.hidden){S[k].end(st.issues.includes(k)||st.track===k?1:0);draw();return;}fired=new Set();anim={k,t:0};}
 
  // ---- camera moves ----
- const POSE={wide:{0:{ry:-.62,rx:.1,rz:.05,s:1.04},1:{ry:PI-.62,rx:.08,s:1.04},2:{ry:-.42,rx:.04,s:.98},done:{s:.9,y:-.5}},small:{0:{ry:-.6,rz:.08,s:1.7,y:-3.8},1:{ry:PI-.55,s:1.5,y:-3.4},2:{ry:-.4,s:1.02},done:{s:.96,y:-.5}}},TRACK={search:{ry:-.36,rx:.03,s:.92,y:-.7},queued:{ry:-.3,rx:.04,s:.92,y:-.7},fixing:{ry:-.3,rx:-.3,rz:.05,s:.7,y:3.2},ready:{ry:-.2,s:.92,y:-.7},picked_up:{ry:-.12,s:.76,y:1.3}};
- const cur={rx:.4,ry:-2.4,rz:0,x:0,y:0,s:.8};let spin={x:0,y:0},vel=0,drag=null,last=0,run=true;
+ const POSE={wide:{0:{ry:-.62,rx:.1,rz:.05,s:1.04},1:{ry:PI-.62,rx:.08,s:1.04},2:{ry:-.42,rx:.04,s:.98},done:{s:.9,y:-.5}},small:{0:{ry:-.6,rz:.08,s:1.7,y:-3.8},1:{ry:PI-.55,s:1.5,y:-3.4},2:{ry:-.4,s:1.02},done:{s:.96,y:-.5}}},TRACK={search:{ry:-.36,rx:.03,s:.92,y:-.7},queued:{ry:-.3,rx:.04,s:.92,y:-.7},fixing:{ry:-.3,s:1},ready:{ry:-.2,s:.92,y:-.7},picked_up:{ry:-.12,s:.76,y:1.3}};
+ const cur={rx:.4,ry:-2.4,rz:0,x:0,y:0,s:.8};let lite=false,slow=0,spin={x:0,y:0},vel=0,drag=null,last=0,run=true;
  function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;gl.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();gl.render(scene,cam);/* resizing clears the canvas: redraw now so it never blinks */}
- function tick(t){if(!run)return;requestAnimationFrame(tick);if(t-last<15)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;const narrow=cam.aspect>.95,set=narrow?POSE.small:POSE.wide;
+ function tick(t){if(!run)return;requestAnimationFrame(tick);if(t-last<15)return;const gap=t-last,dt=Math.min(.05,gap/1000||.016);last=t;
+  // Slow device: after about 40 slow frames, draw at lower detail and without shadows.
+  if(!lite&&gap<1000&&(slow=gap>40?slow+1:Math.max(0,slow-1))>40){lite=true;gl.setPixelRatio(1);key.castShadow=gl.shadowMap.enabled=false;resize();}const narrow=cam.aspect>.95,set=narrow?POSE.small:POSE.wide;
   let p=st.track?TRACK[st.track]:st.ticket?set.done:set[st.step];const hold=anim&&S[anim.k].pose?anim.k:st.step===2&&[CAM,GLASS].includes(lastIssue)?lastIssue:null;if(hold&&!st.ticket&&!st.track)p=S[hold].pose;
   const k=still?1:1-Math.exp(-dt*(anim?9:5.2));for(const q in cur)cur[q]+=((p[q]??(q==='s'?1:0))-cur[q])*k;
   if(anim){anim.t+=dt;for(const q in fx)fx[q]=0;S[anim.k].run(anim.t);if(anim.t>=S[anim.k].d)finish();}
   shake*=Math.exp(-dt*9);const jx=(Math.random()-.5)*shake*.9,jy=(Math.random()-.5)*shake*.9;
   if(!drag){spin.y+=vel*dt;vel*=Math.exp(-dt*2.6);const c=Math.round(spin.y/(2*PI))*2*PI;spin.y+=(c-spin.y)*(1-Math.exp(-dt*(anim?6:1.1)));spin.x*=Math.exp(-dt*2);}
   const w=still?0:1;root.position.set(cur.x+jx,cur.y+jy,0);phone.position.set(fx.x,fx.y+Math.sin(t/1500)*.12*w,fx.z);phone.rotation.set(cur.rx+spin.x+fx.rx+Math.sin(t/1700)*.03*w,cur.ry+spin.y+fx.ry+Math.sin(t/2300)*.07*w,cur.rz+fx.rz);shadow.position.y=-2.4+fx.y*.3;
-  if(driver.visible){driver.rotation.set(0,0,PI-.12);const q=(t/900)%1;driver.userData.turn.rotation.y=w*(Math.floor(t/900)+eIO(clamp(q*1.6)))*PI*.75;}
-  if(bag.visible){bag.position.x=cur.x+jx;bag.rotation.y=cur.ry+Math.sin(t/2300)*.07*w;shadow.visible=false;}else shadow.visible=true;
+  if(shop?.group.visible){const at=still?6.9:shopT,was=at%LOOP;shop.pose(at,still?0:t/1000,narrow,spin.x,spin.y);shop.group.scale.multiplyScalar(grow);if(!still&&!anim){const now=(shopT+=dt)%LOOP;shop.events.forEach((e,i)=>{if(was<e&&now>=e)i===4||i===6?0:(i===9?paper:sparks).at(i===9||i===5?shop.center():shop.glow(),i===9?40:i===5?14:6,i===9?{speed:11,up:9,out:5,g:15,life:2,size:.9}:{speed:5,up:3,out:4,size:.8,life:.7});});}}
+  if(bag.visible){bag.position.x=cur.x+jx;bag.rotation.y=cur.ry+Math.sin(t/2300)*.07*w;shadow.visible=false;}else shadow.visible=!shop?.group.visible;
   if(plug.visible&&!anim)plug.position.y=-H/2-1.4+Math.sin(t/260)*.2*w;
   for(let i=bits.length;i--;){const b=bits[i];b.age+=dt;if(b.age>b.life){b.m.visible=false;bits.splice(i,1);continue;}b.v[1]-=b.g*dt;b.m.position.x+=b.v[0]*dt;b.m.position.y+=b.v[1]*dt;b.m.position.z+=b.v[2]*dt;b.m.rotation.x+=b.w[0]*dt;b.m.rotation.y+=b.w[1]*dt;b.m.scale.setScalar(b.s*clamp((b.life-b.age)*4));}
   const vis=16.6/cur.s;cam.position.set(0,0,vis/2/Math.tan(cam.fov*PI/360));if(cam.aspect<.62)cam.position.z*=.62/cam.aspect;cam.updateProjectionMatrix();gl.render(scene,cam);}
@@ -147,7 +151,7 @@ export function createPhone(canvas){
  document.addEventListener('visibilitychange',()=>{const was=run;run=!document.hidden;if(run&&!was)requestAnimationFrame(tick);});
  const paintNote=()=>{const c=noteT.x;c.fillStyle='#ffe14d';c.fillRect(0,0,256,256);c.fillStyle='#17191c';c.font=`700 210px ${FONT}`;c.textAlign='center';c.fillText('?',128,202);noteT.t.needsUpdate=true;};
  frontCrack(0);backCrack(0);paintNote();draw();new ResizeObserver(resize).observe(canvas);resize();requestAnimationFrame(tick);
- document.fonts?.load(`700 40px "Instrument Sans"`).then(()=>{paintNote();bag.userData.label();draw();}).catch(()=>{});
+ document.fonts?.load(`700 40px "Instrument Sans"`).then(()=>{paintNote();bag.userData.label();shop?.label();draw();}).catch(()=>{});
  return{
   set(n){const was=st.issues,step=st.step,tk=st.ticket,tr=st.track;Object.assign(st,n);
    if(n.track){if(n.tag)paintTag(n.tag);if(tr!==st.track){if(anim){const a=anim.k;finish();S[a].end(0);}if(tr)S[tr].end(0);play(st.track);}else if(n.again)play('turn');draw();return;}

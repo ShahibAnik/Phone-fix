@@ -276,3 +276,12 @@ Owner request (2026-12-27), after D036.
 - The phone is never shown broken here, because the repair may not be a screen.
 - Same lookup, information, messages and limits as D034. The 3D phone gets the stage, device and last part of the ticket number, never the phone number or email.
 - `?preview=1` shows stage buttons with sample data and sends nothing.
+
+## D038 — A technician repairs the phone in the "Fixing" stage
+
+Owner request (2026-12-27): show the whole repair, with a technician sitting and doing the work, in 3D. Replaces the screwdriver scene of D037.
+
+- A 17-second loop: takes out two screws, lifts the screen off with a suction cup, removes the old part, fits the new one, puts the screen and screws back, turns the phone on. The view moves closer for the detail work.
+- It is an illustration, not live status. It has no step captions, so customers do not read it as the exact stage of their own repair.
+- Built only when a repair is in the Fixing stage. With reduced motion set on the device, a still picture of the work is shown.
+- Source: `design-src/workshop.js`, bundled into `phone3d.js`.

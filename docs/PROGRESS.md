@@ -223,6 +223,6 @@ Checks: check-in, tracking and email tests pass; new tests for step order, the n
 
 Branch `feature/track-showroom`. Goes live only after a Vercel preview is approved. No database or Apps Script change.
 
-- `site/track/index.html` rewritten; tracking styles added to `checkin.css`; tracking scenes added to `phone3d.js` (both `20261227b` on both pages).
+- `site/track/index.html` rewritten; tracking styles added to `checkin.css`; tracking scenes added to `phone3d.js`, including the technician at the bench, D038 (both `20261227b` on both pages).
 
 Checks: tracking and check-in tests pass, new test for what the 3D phone receives. Headless Chrome at 320, 390 and 1280 px: no horizontal scroll, no script errors.
