@@ -5,7 +5,8 @@
  const KEY='pf.checkin.minimized';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const api=()=>window.PhoneFixCheckins,can=p=>window.PhoneFixAccess?.can(p);
- let box,pill,live,shownId=null,asking=false,lastHtml='',announced=new Set();
+ const PER_PAGE=5;
+ let box,pill,live,page=0,askingId=null,lastHtml='',announced=new Set();
  // Minimized is remembered per check-in, so a new customer still pops up.
  function minimized(){try{return new Set(JSON.parse(sessionStorage.getItem(KEY)||'[]'));}catch(_){return new Set();}}
  function setMinimized(ids){try{sessionStorage.setItem(KEY,JSON.stringify([...ids]));}catch(_){}}
@@ -17,32 +18,40 @@
   pill.addEventListener('click',()=>{setMinimized([]);refresh();});
   box.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
-   if(b.id==='pfCheckinMin'){setMinimized(api().waiting().map(r=>r.id));asking=false;refresh();}
-   else if(b.id==='pfCheckinAccept'){asking=false;api().accept(shownId);}
-   else if(b.id==='pfCheckinDecline'){asking=true;refresh();box.querySelector('#pfCheckinKeep')?.focus();}
-   else if(b.id==='pfCheckinKeep'){asking=false;refresh();}
-   else if(b.id==='pfCheckinDeclineYes'){const id=shownId;asking=false;api().decline(id);refresh();}
+   const id=b.closest('[data-checkin]')?.dataset.checkin,act=b.dataset.checkinAct;
+   if(act==='minimize'){setMinimized(api().waiting().map(r=>r.id));askingId=null;refresh();}
+   else if(act==='page'){page=Number(b.dataset.page);askingId=null;refresh();box.querySelector('.pf-checkin-list').scrollTop=0;}
+   else if(act==='accept'){askingId=null;api().accept(id);}
+   else if(act==='decline'){askingId=id;refresh();box.querySelector('[data-checkin-act="keep"]')?.focus();}
+   else if(act==='keep'){askingId=null;refresh();}
+   else if(act==='decline-yes'){askingId=null;api().decline(id);refresh();}
   });
  }
- function markup(r,count){
-  const priority=api().priority(r);
-  return `<header><b>🔔 New check-in</b>${count>1?`<span>1 of ${count}</span>`:''}<button type="button" id="pfCheckinMin" aria-label="Minimize check-in" title="Minimize">–</button></header>
-  <div class="pf-checkin-body"><strong>${esc(r.name||'—')}</strong><p>${esc(api().contact(r)||'—')}</p><p><b>${esc(r.device||'—')}</b></p><p class="pf-checkin-note">${esc(r.notes||'No issue noted')}</p>${r.code?`<p>Passcode: <b>${esc(r.code)}</b></p>`:''}${priority?'<p class="pf-checkin-prio">⭐ Priority requested · +$10</p>':''}<p class="pf-checkin-when">Checked in ${esc(api().since(r.createdAt||Date.now()))} · ${esc(r.id)}</p></div>
-  ${asking?'<div class="pf-checkin-ask"><p>Decline this check-in? It will be removed from the queue.</p><div class="pf-checkin-actions"><button type="button" id="pfCheckinKeep">Keep it</button><button type="button" id="pfCheckinDeclineYes" class="danger">Yes, decline</button></div></div>'
-  :`<div class="pf-checkin-actions">${can('ticket_delete')?'<button type="button" id="pfCheckinDecline">Decline</button>':''}<button type="button" id="pfCheckinAccept" class="primary">Accept</button></div>`}`;
+ function card(r){
+  const name=esc(r.name||'—');
+  return `<article class="pf-checkin-card" data-checkin="${esc(r.id)}"><div class="pf-checkin-top"><strong>${name}</strong><small>${esc(api().since(r.createdAt||Date.now()))}</small></div>
+  <p><b>${esc(r.device||'—')}</b> · ${esc(api().contact(r)||'—')}</p><p class="pf-checkin-note">${esc(r.notes||'No issue noted')}</p>
+  ${askingId===r.id?'<p class="pf-checkin-ask">Decline this check-in? It will be removed from the queue.</p>':''}<div class="pf-checkin-foot"><p>${r.code?`Passcode: <b>${esc(r.code)}</b>`:''}${api().priority(r)?'<span class="pf-checkin-prio">⭐ Priority +$10</span>':''}</p><div class="pf-checkin-actions">${askingId===r.id?'<button type="button" data-checkin-act="keep">Keep it</button><button type="button" data-checkin-act="decline-yes" class="danger">Yes, decline</button>'
+  :`${can('ticket_delete')?`<button type="button" data-checkin-act="decline" aria-label="Decline ${name}">Decline</button>`:''}<button type="button" data-checkin-act="accept" class="primary" aria-label="Accept ${name}">Accept</button>`}</div></div></article>`;
+ }
+ function markup(list,pages){
+  const buttons=pages>1?`<nav class="pf-checkin-pages" aria-label="Check-in pages">${Array.from({length:pages},(_,i)=>`<button type="button" data-checkin-act="page" data-page="${i}"${i===page?' aria-current="page"':''} aria-label="Page ${i+1}">${i+1}</button>`).join('')}</nav>`:'';
+  return `<header><b>🔔 ${list.length===1?'New check-in':list.length+' new check-ins'}</b><button type="button" data-checkin-act="minimize" aria-label="Minimize check-ins" title="Minimize">–</button></header><div class="pf-checkin-list">${list.slice(page*PER_PAGE,(page+1)*PER_PAGE).map(card).join('')}</div>${buttons}`;
  }
  function refresh(){
   if(!api())return;if(!box)build();
   const allowed=!window.PhoneFixAccess?.locked&&can('repair_status');
-  const list=allowed?api().waiting():[],min=minimized(),fresh=list.filter(r=>!min.has(r.id)),busy=!!api().reviewing;
-  // While the repair box is open the popup steps aside.
-  const show=!busy&&fresh.length>0;
-  const next=show?(fresh.find(r=>r.id===shownId)||fresh[0]):null;
-  if(!next||next.id!==shownId)asking=false;
-  shownId=next?next.id:null;
+  const list=allowed?api().waiting():[],min=minimized(),busy=!!api().reviewing;
+  // One new customer opens the whole waiting list. While the repair box is open the popup steps aside.
+  const show=!busy&&list.some(r=>!min.has(r.id));
+  const pages=Math.ceil(list.length/PER_PAGE);page=Math.max(0,Math.min(page,pages-1));
+  if(!list.some(r=>r.id===askingId))askingId=null;
   box.hidden=!show;
-  if(show){const html=markup(next,fresh.length);if(html!==lastHtml){box.innerHTML=html;lastHtml=html;}
-   if(!announced.has(next.id)){announced.add(next.id);live.textContent='New check-in from '+(next.name||'a customer');}}
+  if(show){
+   const html=markup(list,pages);
+   if(html!==lastHtml){const top=box.querySelector('.pf-checkin-list')?.scrollTop||0;box.innerHTML=html;lastHtml=html;box.querySelector('.pf-checkin-list').scrollTop=top;}
+   const news=list.filter(r=>!announced.has(r.id));if(news.length){news.forEach(r=>announced.add(r.id));live.textContent='New check-in from '+news.map(r=>r.name||'a customer').join(', ');}
+  }
   pill.hidden=busy||show||!list.length;
   if(!pill.hidden){const label=`🔔 ${list.length} check-in${list.length===1?'':'s'} waiting`;if(pill.textContent!==label)pill.textContent=label;}
  }

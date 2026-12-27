@@ -1,19 +1,27 @@
 .pf-checkin[hidden],.pf-checkin-pill[hidden]{display:none!important}
-.pf-checkin{position:fixed;top:76px;right:20px;z-index:350;width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 96px);overflow:auto;background:#fffdf9;color:#30251f;border:1px solid #e5cdb5;border-top:4px solid var(--orange);border-radius:18px;box-shadow:0 24px 70px #301a1150;font:14px/1.45 Inter,system-ui,sans-serif;animation:pfCheckinIn .22s ease-out}
-.pf-checkin header{position:static;display:flex;align-items:center;gap:10px;padding:12px 12px 10px 18px;border-bottom:1px solid #f0e6db;background:none;font-size:15px}
-.pf-checkin header span{font-size:12px;color:#76675d}
-.pf-checkin #pfCheckinMin{margin-left:auto;width:44px;height:36px;border:1px solid #e9ddcf;border-radius:10px;background:#fff;font-size:18px;font-weight:700;cursor:pointer;color:inherit}
-.pf-checkin-body{padding:14px 18px 6px;overflow-wrap:anywhere}
-.pf-checkin-body strong{font-size:18px}
-.pf-checkin-body p{margin:3px 0}
-.pf-checkin-note{background:#fff3e6;border-radius:10px;padding:8px 11px;margin:9px 0!important;white-space:pre-wrap;max-height:9em;overflow:auto}
+.pf-checkin{position:fixed;top:16px;right:20px;z-index:350;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;background:#fffdf9;color:#30251f;border:1px solid #e5cdb5;border-top:4px solid var(--orange);border-radius:18px;box-shadow:0 24px 70px #301a1150;font:14px/1.4 Inter,system-ui,sans-serif;animation:pfCheckinIn .22s ease-out}
+.pf-checkin header{position:static;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px 7px 16px;border-bottom:1px solid #f0e6db;background:none;font-size:15px}
+.pf-checkin header button{width:44px;height:36px;border:1px solid #e9ddcf;border-radius:10px;background:#fff;font-size:18px;font-weight:700;cursor:pointer;color:inherit}
+.pf-checkin-list{overflow:auto;overscroll-behavior:contain;min-height:0}
+.pf-checkin-card{padding:9px 16px;overflow-wrap:anywhere}
+.pf-checkin-card+.pf-checkin-card{border-top:1px solid #ead9c8}
+.pf-checkin-card p{margin:2px 0}
+.pf-checkin-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pf-checkin-top strong{font-size:16px}
+.pf-checkin-top small{color:#76675d;white-space:nowrap}
+.pf-checkin-card .pf-checkin-note{background:#fff3e6;border-radius:9px;padding:3px 9px;margin:4px 0;white-space:pre-wrap;max-height:4.4em;overflow:auto}
 .pf-checkin-prio{color:#a32020;font-weight:700}
-.pf-checkin-when{color:#76675d;font-size:12px}
-.pf-checkin-actions{display:flex;gap:10px;padding:10px 18px 18px}
-.pf-checkin-actions button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid #d9c5b1;background:#fff;color:#30251f;font:inherit;font-weight:700;cursor:pointer}
-.pf-checkin-actions .primary{flex:1.6;background:var(--orange);border-color:var(--orange);color:#fff}
+.pf-checkin-card .pf-checkin-ask{margin-top:8px;font-weight:600}
+.pf-checkin-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:2px}
+.pf-checkin-foot p{min-width:0;font-size:13px}
+.pf-checkin-prio{display:block}
+.pf-checkin-actions{flex:none;display:flex;gap:8px}
+.pf-checkin-actions button{min-height:40px;padding:0 14px;border-radius:11px;border:1.5px solid #d9c5b1;background:#fff;color:#30251f;font:inherit;font-weight:700;cursor:pointer}
+.pf-checkin-actions .primary{padding:0 22px;background:var(--orange);border-color:var(--orange);color:#fff}
 .pf-checkin-actions .danger{background:#b42323;border-color:#b42323;color:#fff}
-.pf-checkin-ask>p{margin:6px 18px 0;font-weight:600}
+.pf-checkin-pages{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:7px;border-top:1px solid #ead9c8}
+.pf-checkin-pages button{min-width:44px;height:40px;border:1.5px solid #d9c5b1;border-radius:10px;background:#fff;color:#30251f;font:inherit;font-weight:700;cursor:pointer}
+.pf-checkin-pages [aria-current]{background:var(--orange);border-color:var(--orange);color:#fff}
 .pf-checkin button:focus-visible,.pf-checkin-pill:focus-visible{outline:3px solid #30251f;outline-offset:2px}
 .pf-checkin-pill{position:fixed;right:20px;bottom:84px;z-index:350;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:var(--orange);color:#fff;font:700 14px Inter,system-ui,sans-serif;box-shadow:0 10px 30px #301a1150;cursor:pointer}
 .pf-checkin-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}

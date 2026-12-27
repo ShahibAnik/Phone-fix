@@ -208,5 +208,5 @@ Branch `feature/checkin-popup`. Goes live only after a Vercel preview is approve
 - **Asset versions:** legacy modules, `workspace.js`, `customization.js`, `permissions.js` → `20261227a`.
 
 Checks:
-- All suites pass except two workspace tests that also fail on `main` without this change (missing deliverables file; hidden-suggestion test).
+- All suites pass except three workspace tests that also fail on `main` without this change (missing deliverables file; hidden-suggestion test; copy-ticket test, on and off).
 - Headless Chrome at 1280 px and 390 px (sample workspace): no page-level horizontal scroll, no script errors, popup hidden in print.

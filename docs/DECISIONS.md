@@ -247,11 +247,11 @@ Customers asked "is it ready?" by phone. Email needs a sending account and domai
 
 Owner request (2026-12-27): confirming a self check-in took too much work and was only visible on the queue.
 
-- A waiting self check-in pops up on every page with the customer's details. It never takes keyboard focus. **Minimize** shrinks it to an "N check-ins waiting" button; a new customer pops it up again. Priority first, then oldest.
+- A waiting self check-in pops up on every page with the customer's details. It never takes keyboard focus. **Minimize** shrinks it to an "N check-ins waiting" button; a new customer pops it up again. Priority first, then oldest. All waiting check-ins are listed, 5 per page with page buttons at the bottom, each with its own Accept and Decline (owner, 2026-12-27).
 - **Accept** opens the repair box: customer note, what we are fixing (filled from what the customer picked), price, who is fixing (technician suggestions), then **Save & print**. All three are required. The queue's Review & price opens the same box.
 - **Decline** asks first, then deletes the waiting ticket and any copies waiting on other devices. No message goes to the customer.
 - Accept needs `repair_status`; Decline needs `repair_delete` and is hidden otherwise.
 - The queue's check-in cards and the customer form are unchanged (owner chose to keep passcode and problem required).
 - The inbox is checked every 10 seconds (was 30). Another device that did not receive it first shows it on its next 30-second sync.
 - Sync: an accepted check-in always replaces a waiting copy, even within the same minute. A waiting check-in missing from two downloads in a row is removed; no other ticket is ever removed this way.
-- Try it with sample data: `?preview=1&checkin=1`.
+- Try it with sample data: `?preview=1&checkin=7`.
