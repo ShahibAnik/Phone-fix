@@ -315,3 +315,67 @@ test('queue never shows a ready-by time that the Sheet turned into a 1899 date',
  w.PhoneFixWorkspace.navigate('intake');await tick();w.PhoneFixWorkspace.navigate('queue');await tick();
  const card=d.querySelector('.qv-card[data-id="'+id+'"]');assert.ok(card);assert.doesNotMatch(card.textContent,/1899/);assert.match(card.textContent,/Ready by 4:30\sPM/);
 }finally{dom.window.close();}});
+
+async function withCheckin(run,extra={}){const{dom,w,errors}=await boot();try{
+ const rows=JSON.parse(w.localStorage.getItem('phoneRepairIntakes')).filter(r=>!r.selfIntake);
+ const rec=(id,x={})=>({id,name:'Popup fixture',phone:'2155550177',device:'iPhone 13',code:'4321',notes:'Cracked screen — dropped it',fixedBy:'',price:0,totalAmount:0,totalFormatted:'$0.00',selfIntake:true,queueStatus:'queued',isPaid:false,isDelivered:false,createdAt:Date.now()-600000,statusChangedAt:'2026-12-27 10:00',...x});
+ const put=list=>{w.localStorage.setItem('phoneRepairIntakes',JSON.stringify(list));w.PhoneFixCheckinPopup.refresh();};
+ const all=()=>JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));
+ w.PhoneFixAccess.setPreview({role:'owner',email:'o@example.invalid',name:'Owner',permissions:null});
+ put([...rows,rec('FIX-20261227-9001')]);
+ await run({w,q:s=>w.document.querySelector(s),rec,put,all,rows,errors});
+}finally{dom.window.close();}}
+test('check-in popup shows on every page, minimizes, and reopens for a new customer',()=>withCheckin(async({w,q,rec,put,all})=>{
+ for(const route of ['inventory','daily','queue','intake']){w.PhoneFixWorkspace.navigate(route);assert.equal(q('#pfCheckinPopup').hidden,false,route);}
+ assert.match(q('#pfCheckinPopup').textContent,/Popup fixture[\s\S]*iPhone 13[\s\S]*dropped it/);
+ q('[data-checkin-act=minimize]').click();assert.equal(q('#pfCheckinPopup').hidden,true);assert.match(q('#pfCheckinPill').textContent,/1 check-in waiting/);
+ put([...all(),rec('FIX-20261227-9002',{name:'Second customer'})]);assert.match(q('#pfCheckinPopup').textContent,/Second customer/);
+ q('[data-checkin-act=minimize]').click();q('#pfCheckinPill').click();assert.match(q('#pfCheckinPopup').textContent,/2 new check-ins/);assert.equal(w.document.querySelectorAll('#pfCheckinPopup [data-checkin]').length,2);
+}));
+test('check-in popup escapes customer text',()=>withCheckin(async({q,rec,put})=>{put([rec('FIX-20261227-9003',{name:'<img src=x onerror=1>',notes:'<b id=evil>x</b>'})]);assert.equal(q('#pfCheckinPopup img'),null);assert.equal(q('#evil'),null);}));
+test('Accept opens the repair box, requires details, then saves once, assigns a queue number and prints',()=>withCheckin(async({w,q,all})=>{
+ let prints=0;const alerts=[];w.print=()=>prints++;w.alert=m=>alerts.push(m);w.PhoneFixAuth.request=async()=>({id:'CUST-9001',seq:9001});
+ q('[data-checkin-act=accept]').click();assert.equal(q('#pfCheckinPopup').hidden,true);assert.equal(q('#reviewModalOverlay').style.display,'flex');
+ assert.match(q('#rvInfo').textContent,/Customer note.*dropped it/);assert.equal(q('#rvService').value,'Cracked screen');assert.equal(q('#rvFixedBy').getAttribute('list'),'techNameList');
+ q('#rvApprove').click();await tick();assert.equal(prints,0);assert.equal(alerts.length,1);
+ q('#rvPrice').value='100';q('#rvFixedBy').value='Kazi';q('#rvApprove').click();await tick();await tick();
+ const r=all().find(x=>x.id==='FIX-20261227-9001');assert.equal(prints,1);assert.equal(r.selfIntake,false);assert.equal(r.fixedBy,'Kazi');assert.equal(r.totalAmount,108);assert.ok(r.queueSerial>0);assert.equal(r.notes,'Cracked screen — dropped it');
+ assert.equal(q('#pfCheckinPopup').hidden,true);assert.equal(q('#pfCheckinPill').hidden,true);
+}));
+test('Closing the repair box keeps the check-in waiting; one handled elsewhere is not saved again',()=>withCheckin(async({w,q,all,put})=>{
+ const alerts=[];let prints=0;w.alert=m=>alerts.push(m);w.print=()=>prints++;
+ q('[data-checkin-act=accept]').click();q('#rvCancel').click();assert.equal(q('#pfCheckinPopup').hidden,false);
+ q('[data-checkin-act=accept]').click();q('#rvPrice').value='50';q('#rvFixedBy').value='Anik';put(all().map(r=>r.selfIntake?{...r,selfIntake:false,fixedBy:'Kazi'}:r));
+ q('#rvApprove').click();await tick();assert.equal(prints,0);assert.match(alerts[0],/already handled/);assert.equal(all().find(r=>r.id==='FIX-20261227-9001').fixedBy,'Kazi');
+}));
+test('Decline asks first, removes only that check-in, and is not imported again',()=>withCheckin(async({w,q,all})=>{
+ const before=all(),gone=before.find(r=>r.selfIntake);q('[data-checkin-act=decline]').click();assert.equal(all().length,before.length);q('[data-checkin-act=keep]').click();
+ q('[data-checkin-act=decline]').click();q('[data-checkin-act=decline-yes]').click();assert.deepEqual(all(),before.filter(r=>r.id!==gone.id));assert.equal(q('#pfCheckinPopup').hidden,true);
+ const ack=[];w.history.replaceState({},'','/#intake');w.PhoneFixAuth.request=async(path,o)=>path.endsWith('_pending')?[{requestId:'d',record:gone}]:path.endsWith('_ack')?(ack.push(JSON.parse(o.body).request_id),null):[];
+ w.dispatchEvent(new w.Event('online'));await tick();await tick();assert.deepEqual(ack,['d']);assert.ok(!all().some(r=>r.id===gone.id));
+}));
+test('Popup follows permissions: no Decline without delete, nothing without status',()=>withCheckin(async({w,q})=>{
+ w.PhoneFixAccess.setPreview({role:'employee',permissions:['repair_create','repair_view','repair_status']});w.PhoneFixCheckinPopup.refresh();assert.ok(q('[data-checkin-act=accept]'));assert.equal(q('[data-checkin-act=decline]'),null);
+ w.PhoneFixAccess.setPreview({role:'employee',permissions:['repair_view']});w.PhoneFixCheckinPopup.refresh();assert.equal(q('#pfCheckinPopup').hidden,true);assert.equal(q('#pfCheckinPill').hidden,true);
+}));
+test('other devices: accepted within the same minute closes the popup; declined elsewhere needs two downloads; other tickets are never removed',async()=>{
+ const ticks=[];const{dom,w}=await boot(undefined,undefined,undefined,win=>{const real=win.setInterval;win.setInterval=(f,ms,...a)=>{if(ms===30000)ticks.push(f);return real.call(win,f,ms,...a);};});
+ try{
+  const base={name:'Sync fixture',phone:'2155550188',device:'iPhone 12',notes:'Battery',price:0,totalFormatted:'$0.00',queueStatus:'queued',isDelivered:false,createdAt:Date.now()-600000,statusChangedAt:'2026-12-27 10:00'};
+  w.localStorage.setItem('phoneRepairIntakes',JSON.stringify([{...base,id:'FIX-20261227-9101',selfIntake:true},{...base,id:'FIX-20261227-9102',selfIntake:true},{...base,id:'FIX-20261227-9103',selfIntake:false}]));w.localStorage.removeItem('phoneRepairDirtyRepairs');
+  const sheet=[{ticketId:'FIX-20261227-9101',customerName:'Sync fixture',phone:'2155550188',deviceModel:'iPhone 12',status:'Queued',statusChangedAt:'2026-12-27 10:00',price:0,createdAtMs:base.createdAt,queueSerial:4,queueDay:'20261227'}];
+  let gets=0;w.fetch=async(u,o)=>{if(!o||o.method!=='POST')gets++;return{ok:true,json:async()=>sheet};};
+  const all=()=>JSON.parse(w.localStorage.getItem('phoneRepairIntakes'));const pull=async()=>{ticks.forEach(f=>f());await tick();await tick();};
+  await pull();assert.ok(gets>0,'download ran');assert.equal(all().find(r=>r.id.endsWith('9101')).selfIntake,false);assert.ok(all().some(r=>r.id.endsWith('9102')),'one missing download is not enough');
+  await pull();assert.ok(!all().some(r=>r.id.endsWith('9102')));assert.ok(all().some(r=>r.id.endsWith('9103')));
+ }finally{dom.window.close();}
+});
+test('check-in popup lists five at a time with pages, and each button acts on its own customer',()=>withCheckin(async({w,q,rec,put,all})=>{
+ const cards=()=>[...w.document.querySelectorAll('#pfCheckinPopup [data-checkin]')].map(x=>x.dataset.checkin.slice(-4)),many=n=>Array.from({length:n},(_,i)=>rec('FIX-20261227-'+(9201+i),{name:'Customer '+i,createdAt:Date.now()-600000+i}));
+ put(many(5));assert.equal(cards().length,5);assert.equal(q('.pf-checkin-pages'),null);
+ put(many(7));assert.deepEqual(cards(),['9201','9202','9203','9204','9205']);assert.equal(w.document.querySelectorAll('.pf-checkin-pages button').length,2);
+ q('[data-page="1"]').click();assert.deepEqual(cards(),['9206','9207']);assert.equal(q('[data-page="1"]').getAttribute('aria-current'),'page');
+ q('[data-checkin$="9207"] [data-checkin-act=decline]').click();q('[data-checkin-act=decline-yes]').click();assert.deepEqual(cards(),['9206']);assert.ok(!all().some(r=>r.id.endsWith('9207')));
+ q('[data-checkin$="9206"] [data-checkin-act=decline]').click();q('[data-checkin-act=decline-yes]').click();assert.equal(cards().length,5,'returns to page 1 when page 2 empties');
+ q('[data-checkin$="9203"] [data-checkin-act=accept]').click();assert.equal(q('#rvTicket').textContent,'FIX-20261227-9203');
+}));

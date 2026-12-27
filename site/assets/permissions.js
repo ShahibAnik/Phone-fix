@@ -5,9 +5,9 @@
  const selectors={
  repair_create:'#intakeForm, #pfNewRepair, #pfHomeIntake, #qvNewIntakeBtn, #intakeFabBtn, .pf-copy-ticket',
  repair_edit:'.editBtn, .rateBtn, #historyForm, #rateBoxForm, .rate-star, #addHistoryBtn, #hmWarrantyBtn, #hmWarrantyApply, #hmPartAddBtn, #hmPartAddGo, [data-edit-record]',
- repair_delete:'.delBtn, .delete-btn, [data-remove-record]',
+ repair_delete:'[data-checkin-act="decline"], [data-checkin-act="decline-yes"], .delBtn, .delete-btn, [data-remove-record]',
  payment_record:'.paid-toggle, .qv-paid-toggle, #queueView [data-act="pay"], #hmTakePay',
- repair_status:'.deliver-toggle, #rvApprove, #rvNoPrio, #qvCarryAll, #queueView [data-act="priority"], #queueView [data-act="status"], #queueView [data-act="back"], #queueView [data-act="carry"], #queueView [data-act="confirm"], #queueView [data-act="review"]',
+ repair_status:'[data-checkin-act="accept"], .deliver-toggle, #rvApprove, #rvNoPrio, #qvCarryAll, #queueView [data-act="priority"], #queueView [data-act="status"], #queueView [data-act="back"], #queueView [data-act="carry"], #queueView [data-act="confirm"], #queueView [data-act="review"]',
  data_export:'#exportCsvBtn, #pfSalesExport, #pfShiftExport, #invExport',
  inventory_add:'#invAdd, #ptAdd, #acAdd, #scAddSO, #scAddCred',
  inventory_edit:'#invList [data-act]:not([data-act=toggle]):not([data-act=receipt]):not([data-act=buyer]):not([data-act=delete]), #fSave, #sSave, #lSave, #lpSave, #pfSave, #afSave, #ptList [data-a]:not([data-a=history]):not([data-a=delete]), #acList [data-a]:not([data-a=delete]), [data-sostatus]',

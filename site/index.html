@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/legacy.css?v=20261219i">
 
-<link rel="stylesheet" href="/assets/workspace.css?v=20261128b"><link rel="stylesheet" href="/assets/old-records.css?v=20261216b"><link rel="stylesheet" href="/assets/orange.css?v=20261026a"><link rel="stylesheet" href="/assets/access.css?v=20261026a"><link rel="stylesheet" href="/assets/operations.css?v=20261124a"><link rel="stylesheet" href="/assets/receipt-mark.css?v=20261128b"><link rel="stylesheet" href="/assets/loaders.css?v=20261128a"></head>
+<link rel="stylesheet" href="/assets/workspace.css?v=20261128b"><link rel="stylesheet" href="/assets/old-records.css?v=20261216b"><link rel="stylesheet" href="/assets/orange.css?v=20261026a"><link rel="stylesheet" href="/assets/access.css?v=20261026a"><link rel="stylesheet" href="/assets/operations.css?v=20261124a"><link rel="stylesheet" href="/assets/receipt-mark.css?v=20261128b"><link rel="stylesheet" href="/assets/checkin-popup.css?v=20261227b"><link rel="stylesheet" href="/assets/loaders.css?v=20261128a"></head>
 <body class="paper-grain pf-locked">
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
@@ -700,23 +700,24 @@
   <div class="modal-box" style="max-width:34rem;position:relative;">
     <button type="button" id="rvClose" class="modal-close" aria-label="Close" style="position:absolute;top:0.55rem;right:0.8rem;z-index:3;font-size:1.25rem;font-weight:800;line-height:1;">&times;</button>
     <div style="padding:1.1rem 1.2rem 1.2rem;">
-      <h3 style="margin:0 0 0.15rem;">💲 Review check-in</h3>
+      <h3 style="margin:0 0 0.15rem;">Repair details</h3>
       <div class="mono" id="rvTicket" style="font-size:0.8rem;color:var(--ink-soft);margin-bottom:0.8rem;"></div>
       <div id="rvPrioBanner" style="display:none;background:#FDECEA;border:1.5px solid var(--red);color:#8F1D1D;border-radius:10px;padding:0.55rem 0.8rem;font-weight:700;margin-bottom:0.9rem;">⭐ Priority requested — this repair goes next (+$10 fee)</div>
       <div id="rvInfo" style="font-size:0.92rem;line-height:1.55;margin-bottom:0.9rem;"></div>
-      <label class="field-label" for="rvFixedBy">Who is fixing? <span style="color:var(--red);">Required</span></label>
-      <input type="text" id="rvFixedBy" required maxlength="80" autocomplete="name" placeholder="Technician name" style="width:100%;font-size:1rem;padding:0.6rem 0.7rem;border:1.5px solid var(--line);border-radius:10px;margin-bottom:0.7rem;">
       <label class="field-label" for="rvService">What are we fixing? <span style="color:var(--red);">Required</span></label>
       <input type="text" id="rvService" required maxlength="160" placeholder="e.g. iPhone 13 screen replacement" style="width:100%;font-size:1rem;padding:0.6rem 0.7rem;border:1.5px solid var(--line);border-radius:10px;margin-bottom:0.7rem;">
-      <label class="field-label" for="rvPrice">Fixing price ($)</label>
-      <input type="number" id="rvPrice" required min="0" step="0.01" inputmode="decimal" placeholder="0.00" style="width:100%;font-size:1.1rem;padding:0.6rem 0.7rem;border:1.5px solid var(--line);border-radius:10px;">
+      <label class="field-label" for="rvPrice">Price ($) <span style="color:var(--red);">Required</span></label>
+      <input type="number" id="rvPrice" required min="0" step="0.01" inputmode="decimal" placeholder="0.00" style="width:100%;font-size:1.1rem;padding:0.6rem 0.7rem;border:1.5px solid var(--line);border-radius:10px;margin-bottom:0.7rem;">
+      <label class="field-label" for="rvFixedBy">Who is fixing? <span style="color:var(--red);">Required</span></label>
+      <input type="text" id="rvFixedBy" required maxlength="80" list="techNameList" autocomplete="off" placeholder="Technician name" style="width:100%;font-size:1rem;padding:0.6rem 0.7rem;border:1.5px solid var(--line);border-radius:10px;margin-bottom:0.45rem;">
+      <div class="preset-chips" id="techChipsReview"></div>
       <label style="display:flex;align-items:center;gap:0.5rem;margin:0.8rem 0;font-weight:600;font-size:0.92rem;cursor:pointer;">
         <input type="checkbox" id="rvTax" checked style="width:1.15rem;height:1.15rem;"> Add 8% tax
       </label>
       <div id="rvBreak" style="border:1.5px solid var(--line);border-radius:10px;padding:0.7rem 0.9rem;font-size:0.95rem;line-height:1.6;"></div>
-      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.1rem;">
-        <button type="button" id="rvApprove" class="qv-btn go-confirm" style="flex:1;min-width:11rem;padding:0.7rem;">✓ Approve &amp; print label</button>
-        <button type="button" id="rvNoPrio" class="qv-btn" style="display:none;padding:0.7rem;">Approve without priority</button>
+      <div class="rv-actions">
+        <button type="button" id="rvApprove" class="qv-btn go-confirm" style="flex:1;min-width:11rem;padding:0.7rem;">Save &amp; print</button>
+        <button type="button" id="rvNoPrio" class="qv-btn" style="display:none;padding:0.7rem;">Save without priority</button>
         <button type="button" id="rvCancel" class="qv-btn" style="padding:0.7rem;">Cancel</button>
       </div>
     </div>
@@ -1255,5 +1256,5 @@
 
 
 
-<script src="/assets/loaders.js?v=20261128a"></script><script src="/assets/receipt-mark.js?v=20261128b"></script><script src="/assets/payments.js?v=20261128b"></script><script src="/assets/access.js?v=20261112a"></script><script src="/assets/permissions.js?v=20261219b"></script><script src="/assets/team.js?v=20261124a"></script><script src="/assets/identity.js?v=20261124a"></script><script src="/assets/sync.js?v=20261112a"></script><script src="/assets/manager.js?v=20261128a"></script><script src="/assets/operations-core.js?v=20261112a"></script><script src="/assets/operations.js?v=20261128a"></script><script src="/assets/commerce.js?v=20261128a"></script><script src="/assets/customization.js?v=20261112a"></script><script src="/assets/workspace.js?v=20261219h"></script><script src="/assets/auth.js?v=20261128a"></script><script src="/assets/old-records.js?v=20261216b"></script><script src="/assets/model-names.js?v=20261218a"></script><script src="/assets/model-stats.js?v=20261218d"></script></body>
+<script src="/assets/loaders.js?v=20261128a"></script><script src="/assets/receipt-mark.js?v=20261128b"></script><script src="/assets/payments.js?v=20261128b"></script><script src="/assets/access.js?v=20261112a"></script><script src="/assets/permissions.js?v=20261227b"></script><script src="/assets/team.js?v=20261124a"></script><script src="/assets/identity.js?v=20261124a"></script><script src="/assets/sync.js?v=20261112a"></script><script src="/assets/manager.js?v=20261128a"></script><script src="/assets/operations-core.js?v=20261112a"></script><script src="/assets/operations.js?v=20261128a"></script><script src="/assets/commerce.js?v=20261128a"></script><script src="/assets/customization.js?v=20261227a"></script><script src="/assets/checkin-popup.js?v=20261227b"></script><script src="/assets/workspace.js?v=20261227b"></script><script src="/assets/auth.js?v=20261128a"></script><script src="/assets/old-records.js?v=20261216b"></script><script src="/assets/model-names.js?v=20261218a"></script><script src="/assets/model-stats.js?v=20261218d"></script></body>
 </html>
