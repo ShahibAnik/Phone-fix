@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Phone Fix: check-in design options</title>
+<link rel="stylesheet" href="/intake/designs/designs.css?v=1">
+</head>
+<body data-design="1" data-step="0">
+<nav class="picker" aria-label="Design options"><span id="pickName">1. Orange</span><span class="picks"><button type="button" data-pick="0" aria-label="Design 1">1</button><button type="button" data-pick="1" aria-label="Design 2">2</button><button type="button" data-pick="2" aria-label="Design 3">3</button><button type="button" data-pick="3" aria-label="Design 4">4</button><button type="button" data-pick="4" aria-label="Design 5">5</button></span></nav>
+<form class="app" id="checkinForm" novalidate autocomplete="on">
+  <header class="top"><span class="shop">Phone Fix</span><span id="stepCount"></span></header>
+  <div class="stage"><canvas id="phone3d" aria-hidden="true"></canvas><i class="bubble" aria-hidden="true"></i></div>
+  <div class="head"><h1 id="stepTitle" tabindex="-1"></h1></div>
+  <div class="scroll" id="scroll">
+    <section class="step" data-step="0">
+      <div class="field"><label for="fName">Your name</label><input type="text" id="fName" required autocomplete="name" maxlength="80"></div>
+      <div class="field"><label for="fPhone">Mobile number</label><input type="tel" id="fPhone" autocomplete="tel" inputmode="tel" placeholder="(267) 555-0100" maxlength="14"></div>
+      <div class="field"><label for="fEmail">Email <span>(phone or email, one is enough)</span></label><input type="email" id="fEmail" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254" autocapitalize="off" spellcheck="false"></div>
+    </section>
+    <section class="step" data-step="1" hidden>
+      <div class="field"><label for="fDevice">Phone, tablet or computer model</label><input type="text" id="fDevice" required placeholder="iPhone 13, Galaxy S23, iPad 10" maxlength="80" autocomplete="off"></div>
+      <div class="field"><label for="fCode">Device passcode</label><input type="password" id="fCode" required maxlength="40" autocomplete="off" aria-describedby="why"><p class="why" id="why">The technician needs it to test the repair. If it has no passcode, type “none”.</p></div>
+    </section>
+    <section class="step" data-step="2" hidden>
+      <div class="issues" id="issueChips" role="group" aria-labelledby="stepTitle"><button type="button" class="chip" aria-pressed="false">Cracked screen</button><button type="button" class="chip" aria-pressed="false">Battery drains fast</button><button type="button" class="chip" aria-pressed="false">Not charging</button><button type="button" class="chip" aria-pressed="false">Camera problem</button><button type="button" class="chip" aria-pressed="false">Speaker / mic</button><button type="button" class="chip" aria-pressed="false">Water damage</button><button type="button" class="chip" aria-pressed="false">Won't turn on</button><button type="button" class="chip" aria-pressed="false">Software issue</button><button type="button" class="chip" aria-pressed="false">Other</button></div>
+      <label class="prio" id="prioBox"><input type="checkbox" id="fPriority"><b>Fix mine next</b><b>+$10</b><small>Skip the line. Staff confirm it with you at the counter.</small></label>
+      <div class="field"><label for="fDetails">Anything we should know? <span>(optional)</span></label><textarea id="fDetails" maxlength="400" rows="2"></textarea></div>
+      <p class="why">Nothing to pay now. We look at it first, then agree the price with you.</p>
+    </section>
+    <section class="done"><p>Show this screen at the counter. We’ll confirm the repair and give you a printed ticket.</p><p class="tick"><b id="doneTicket"></b> <span id="donePrio" hidden>Priority, +$10</span></p><button type="button" class="link" id="againBtn">Check in another device</button></section>
+  </div>
+  <div class="go"><p class="err" id="formErr" role="alert" hidden></p><button type="button" class="back" id="backBtn" hidden>Back</button><button type="submit" class="next" id="nextBtn">Next</button></div>
+</form>
+<script src="/intake/designs/designs.js?v=1"></script>
+</body>
+</html>
