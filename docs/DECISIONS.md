@@ -255,3 +255,15 @@ Owner request (2026-12-27): confirming a self check-in took too much work and wa
 - The inbox is checked every 10 seconds (was 30). Another device that did not receive it first shows it on its next 30-second sync.
 - Sync: an accepted check-in always replaces a waiting copy, even within the same minute. A waiting check-in missing from two downloads in a row is removed; no other ticket is ever removed this way.
 - Try it with sample data: `?preview=1&checkin=7`.
+
+## D036 — Showroom design for customer self check-in, with a 3D phone
+
+Owner request (2026-12-27): the page looked AI-made and boring. Owner chose "Showroom" from five previews.
+
+- Steps in the owner's order: how to reach you; model and passcode; what's wrong. Browser Back works between steps.
+- A 3D phone stays on screen in every step. It shows the first name and model as they are typed, can be dragged to spin, and shows the ticket number at the end. It is never given the passcode.
+- New problem: **Back glass broken**. Notes sent to staff keep the same format.
+- Each problem plays its own scene once (1.5 to 1.8 seconds): hammer breaks the screen; phone drops and the back glass shatters; charge drains away; the charger sparks and pops out; the flash fires and the camera is crossed out; the speaker buzzes and mutes; a water drop splashes; the power button switches it off; error windows pile up; a magnifying glass looks it over. Unticking repairs it. Next spins the phone.
+- With reduced motion set on the device, the result shows without the scene. If 3D is not available, the form works without the phone.
+- Same questions, required fields and data as before, plus the new problem. The unused "You already have a ticket" screen was removed.
+- Font: Instrument Sans (OFL), served from `site/assets/fonts/`. 3D: three.js (MIT), bundled, about 145 KB compressed.

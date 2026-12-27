@@ -3,193 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Phone Fix Accessories — Repair Check-In</title>
+<meta name="theme-color" content="#eceeef">
+<title>Phone Fix Accessories: repair check-in</title>
 <meta name="description" content="Check in your device for repair at Phone Fix Accessories, Penrose Plaza, Philadelphia.">
-<style>
-  :root{
-    --ink:#141A21; --ink-soft:#4A4438; --amber:#E8930C; --amber-tint:#FFF3DF;
-    --line:#E7E0D0; --bg:#FAF7F0; --card:#FFFFFF; --green:#1E9E6A; --red:#D64545;
-    --radius:14px;
-  }
-  *{ box-sizing:border-box; margin:0; padding:0; }
-  body{ font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }
-  header{ background:var(--ink); color:#fff; padding:1.1rem 1.1rem 1rem; }
-  header .shop{ font-size:1.25rem; font-weight:800; letter-spacing:-0.01em; }
-  header .sub{ font-size:0.8rem; opacity:0.75; margin-top:0.15rem; }
-  header .addr{ font-size:0.78rem; opacity:0.9; margin-top:0.45rem; }
-  header .addr a{ color:#FFD9A0; text-decoration:none; font-weight:700; }
-  main{ max-width:560px; margin:0 auto; padding:1rem 1rem 2.5rem; }
-  .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem; box-shadow:0 1px 3px rgba(20,26,33,0.05); }
-  h1{ font-size:1.15rem; font-weight:800; margin-bottom:0.3rem; }
-  .hint{ font-size:0.85rem; color:var(--ink-soft); margin-bottom:1rem; }
-  label.flabel{ display:block; font-size:0.78rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--ink-soft); margin:1rem 0 0.35rem; }
-  label.flabel:first-of-type{ margin-top:0.2rem; }
-  .opt{ text-transform:none; letter-spacing:0; font-weight:500; color:#9C9585; }
-  input[type=text], input[type=tel], input[type=email], textarea{
-    width:100%; font-size:1.05rem; padding:0.75rem 0.8rem; border:1.5px solid var(--line);
-    border-radius:10px; background:#FFFDF8; color:var(--ink); outline:none; font-family:inherit;
-  }
-  input[type=password]{ width:100%;font-size:1.05rem;padding:0.75rem 0.8rem;border:1.5px solid var(--line);border-radius:10px;background:#FFFDF8;color:var(--ink);outline:none;font-family:inherit; }
-  .required-label::after{ content:" · REQUIRED";color:var(--red);font-size:0.7rem;font-weight:900; }
-  .required-field{ border-color:#F0A3A3 !important;background:#FFF9F7 !important; }
-  .required-field:focus{ border-color:var(--amber) !important;box-shadow:0 0 0 3px var(--amber-tint); }
-  input:focus, textarea:focus{ border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-tint); }
-  textarea{ resize:vertical; min-height:56px; font-size:0.95rem; }
-  .chips{ display:flex; flex-wrap:wrap; gap:0.45rem; }
-  .chip{
-    border:1.5px solid var(--line); background:#FFFDF8; color:var(--ink); border-radius:999px;
-    padding:0.5rem 0.85rem; font-size:0.9rem; font-weight:600; cursor:pointer; font-family:inherit;
-  }
-  .chip.on{ background:var(--amber); border-color:var(--amber); color:#fff; }
-  .err{ display:none; background:#FDECEC; border:1.5px solid var(--red); color:#8F1D1D; border-radius:10px; padding:0.6rem 0.8rem; font-size:0.88rem; margin-top:1rem; }
-  .submit{
-    width:100%; margin-top:1.2rem; background:var(--amber); color:#fff; border:none; border-radius:12px;
-    font-size:1.1rem; font-weight:800; padding:0.95rem; cursor:pointer; font-family:inherit;
-  }
-  .submit:disabled{ opacity:0.55; cursor:wait; }
-  .contact-set{ border:0; padding:0; margin:0; min-width:0; }
-  legend.contact-legend{ display:block; padding:0; font-size:0.78rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--ink-soft); margin:1rem 0 0.2rem; }
-  .contact-req{ letter-spacing:0; }
-  .contact-req{ color:var(--red); font-size:0.7rem; font-weight:900; }
-  .contact-hint{ font-size:0.78rem; color:var(--ink-soft); margin:0 0 0.2rem; }
-  label.flabel.contact-sub{ margin-top:0.55rem; font-size:0.72rem; }
-  .fineprint{ font-size:0.75rem; color:#9C9585; text-align:center; margin-top:0.8rem; }
-  .hp{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
-  /* priority option */
-  .prio{ display:flex; gap:0.7rem; align-items:flex-start; margin-top:1.2rem; border:2px solid var(--line); border-radius:12px; padding:0.85rem 0.9rem; cursor:pointer; background:#FFFDF8; }
-  .prio.on{ border-color:var(--red); background:#FDF0EF; }
-  .prio input{ width:1.35rem; height:1.35rem; margin-top:0.1rem; accent-color:var(--red); flex:0 0 auto; cursor:pointer; }
-  .prio .t{ font-weight:800; font-size:1rem; display:block; }
-  .prio .d{ font-size:0.83rem; color:var(--ink-soft); margin-top:0.15rem; display:block; }
-  .prio .fee{ color:var(--red); font-weight:800; }
-  /* queue position on the success screen */
-  .qinfo{ border:1.5px solid var(--line); border-radius:12px; padding:0.85rem 0.9rem; margin:0 0 1rem; background:#FFFDF8; text-align:left; }
-  .qinfo .big{ font-size:1.12rem; font-weight:800; }
-  .qinfo .sub{ font-size:0.88rem; color:var(--ink-soft); margin-top:0.25rem; }
-  .qinfo.prio-yes{ border-color:var(--red); background:#FDF0EF; }
-  /* success / existing screens */
-  .done{ text-align:center; padding:0.6rem 0.2rem; }
-  .done .check{ font-size:2.6rem; }
-  .done h2{ font-size:1.2rem; font-weight:800; margin:0.4rem 0 0.2rem; }
-  .done p{ font-size:0.92rem; color:var(--ink-soft); }
-  .ticketbox{ background:var(--amber-tint); border:2px dashed var(--amber); border-radius:12px; padding:0.9rem; margin:1rem 0; }
-  .ticketbox .lbl{ font-size:0.72rem; font-weight:800; letter-spacing:0.1em; color:var(--ink-soft); }
-  .ticketbox .num{ font-size:1.7rem; font-weight:800; letter-spacing:0.02em; margin-top:0.15rem; }
-  .ticketbox .dev{ font-size:0.9rem; margin-top:0.2rem; }
-  .track-box{ margin-top:1.1rem; background:#FFF6EC; border:1.5px solid #F2C9A0; border-radius:12px; padding:0.8rem 0.9rem; text-align:left; font-size:0.86rem; line-height:1.45; display:grid; gap:0.3rem; }
-  .track-box b{ font-size:0.95rem; }
-  .track-link{ display:block; margin-top:0.35rem; text-align:center; background:var(--amber); color:#fff; font-weight:800; border-radius:10px; padding:0.65rem 0.8rem; text-decoration:none; }
-  .again{ margin-top:1.1rem; background:none; border:none; color:var(--amber); font-weight:700; font-size:0.95rem; cursor:pointer; font-family:inherit; }
-</style>
-<link rel="stylesheet" href="/assets/checkin.css?v=20261024c">
+<link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/checkin.css?v=20261227a">
+<script src="/assets/phone3d.js?v=20261227a" defer></script>
 </head>
-<body>
-<header>
-  <div class="shop">Phone Fix Accessories</div>
-  <div class="sub">Repair check-in · Penrose Plaza</div>
-  <div class="addr">2900 Island Ave #2920, Philadelphia, PA 19153 · <a href="tel:+12673449102">(267) 344-9102</a></div>
-<a class="staff-link" href="/">Staff sign-in ↗</a></header>
-
-<main>
-  <div class="card" id="formCard">
-    <h1>Check in your device</h1>
-    <p class="hint">Fill this out and show your ticket number at the counter. We'll confirm it and print your label — takes about a minute.</p>
-
-    <form id="checkinForm" novalidate>
-      <label class="flabel required-label" for="fName">Your name</label>
-      <input class="required-field" type="text" id="fName" required aria-required="true" autocomplete="name" placeholder="Full name" maxlength="80">
-
-      <fieldset class="contact-set" aria-describedby="contactHint">
-        <legend class="flabel contact-legend">Phone or email <span class="contact-req">· one required</span></legend>
-        <p class="contact-hint" id="contactHint">Give us at least one so we can reach you. Both is fine.</p>
-        <label class="flabel contact-sub" for="fPhone">Mobile phone</label>
-        <input class="required-field" type="tel" id="fPhone" autocomplete="tel" inputmode="tel" placeholder="(267) 555-0100" maxlength="14">
-        <label class="flabel contact-sub" for="fEmail">Email</label>
-        <input class="required-field" type="email" id="fEmail" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254" autocapitalize="off" spellcheck="false">
+<body data-step="0">
+<form class="app" id="checkinForm" novalidate autocomplete="on">
+  <header class="top"><span class="shop">Phone Fix</span><span id="stepCount">Step 1 of 3</span></header>
+  <div class="stage"><canvas id="phone3d" aria-hidden="true"></canvas></div>
+  <div class="head"><h1 id="stepTitle" tabindex="-1">How do we reach you?</h1></div>
+  <div class="scroll" id="scroll">
+    <section class="step" data-step="0">
+      <div class="field"><label for="fName">Your name</label><input type="text" id="fName" required aria-required="true" autocomplete="name" maxlength="80"></div>
+      <fieldset class="field pair"><legend>Phone or email <span class="contact-req">· one required</span></legend>
+      <div class="field"><label for="fPhone">Mobile number</label><input type="tel" id="fPhone" autocomplete="tel" inputmode="tel" placeholder="(267) 555-0100" maxlength="14"></div>
+      <div class="field"><label for="fEmail">Email</label><input type="email" id="fEmail" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254" autocapitalize="off" spellcheck="false"></div>
       </fieldset>
-
-      <label class="flabel required-label" for="fDevice">Device model</label>
-      <input class="required-field" type="text" id="fDevice" required aria-required="true" placeholder="e.g. iPhone 13, Galaxy S23, iPad 10" maxlength="80">
-
-      <label class="flabel">What's wrong with it? <span class="opt">(tap all that apply)</span></label>
-      <div class="chips" id="issueChips">
-        <button type="button" class="chip">Cracked screen</button>
-        <button type="button" class="chip">Battery drains fast</button>
-        <button type="button" class="chip">Not charging</button>
-        <button type="button" class="chip">Camera problem</button>
-        <button type="button" class="chip">Speaker / mic</button>
-        <button type="button" class="chip">Water damage</button>
-        <button type="button" class="chip">Won't turn on</button>
-        <button type="button" class="chip">Software issue</button>
-        <button type="button" class="chip">Other</button>
-      </div>
-
-      <label class="flabel" for="fDetails">Anything else? <span class="opt">(optional)</span></label>
-      <textarea id="fDetails" placeholder="Tell us anything that helps — when it started, how it happened…" maxlength="400"></textarea>
-
-      <label class="flabel required-label" for="fCode">Device passcode</label>
-      <input class="required-field" type="password" id="fCode" required aria-required="true" placeholder="e.g. 123456" maxlength="40" autocomplete="off">
-
-      <label class="prio" id="prioBox">
-        <input type="checkbox" id="fPriority">
-        <span>
-          <span class="t">⭐ Priority service</span>
-          <span class="d">Skip the line — your repair goes next. <span class="fee">+$10</span> · Our staff will confirm your priority at the counter.</span>
-        </span>
-      </label>
-
-      <input type="text" id="fWebsite" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-      <div class="err" id="formErr"></div>
-      <button type="submit" class="submit" id="submitBtn">Check in →</button>
-      <p class="fineprint">No payment now — we check the device first and confirm the price with you at the counter.</p>
-    </form>
+    </section>
+    <section class="step" data-step="1" hidden>
+      <div class="field"><label for="fDevice">Phone, tablet or computer model</label><input type="text" id="fDevice" required aria-required="true" placeholder="iPhone 13, Galaxy S23, iPad 10" maxlength="80" autocomplete="off"></div>
+      <div class="field"><label for="fCode">Device passcode</label><input type="password" id="fCode" required aria-required="true" maxlength="40" autocomplete="off" aria-describedby="why"><p class="why" id="why">The technician needs it to test the repair. If it has no passcode, type “none”.</p></div>
+    </section>
+    <section class="step" data-step="2" hidden>
+      <div class="issues" id="issueChips" role="group" aria-labelledby="stepTitle"><button type="button" class="chip" aria-pressed="false">Cracked screen</button><button type="button" class="chip" aria-pressed="false">Back glass broken</button><button type="button" class="chip" aria-pressed="false">Battery drains fast</button><button type="button" class="chip" aria-pressed="false">Not charging</button><button type="button" class="chip" aria-pressed="false">Camera problem</button><button type="button" class="chip" aria-pressed="false">Speaker / mic</button><button type="button" class="chip" aria-pressed="false">Water damage</button><button type="button" class="chip" aria-pressed="false">Won't turn on</button><button type="button" class="chip" aria-pressed="false">Software issue</button><button type="button" class="chip" aria-pressed="false">Other</button></div>
+      <label class="prio" id="prioBox"><input type="checkbox" id="fPriority"><b>Fix mine next</b><b>+$10</b><small>Skip the line. Staff confirm at the counter.</small></label>
+      <div class="field"><label for="fDetails">Anything we should know? <span>(optional)</span></label><textarea id="fDetails" maxlength="400" rows="2"></textarea></div>
+      <p class="why">Nothing to pay now. We look at it first, then agree the price with you.</p>
+    </section>
+    <section class="done" id="doneCard" hidden><p id="doneNext">Show this screen at the counter. We’ll confirm the repair and give you a printed ticket.</p><p class="tick"><b id="doneTicket"></b> <span id="donePrio" hidden>Priority, +$10</span></p><a class="next" id="doneTrack" href="/track/" target="_blank" rel="noopener">Track your repair</a><button type="button" class="link" id="againBtn">Check in another device</button></section>
   </div>
-
-  <div class="card done" id="doneCard" style="display:none;">
-    <div class="check">✅</div>
-    <h2>You're checked in!</h2>
-    <p>Show this ticket number at the counter:</p>
-    <div class="ticketbox">
-      <div class="lbl">TICKET NUMBER</div>
-      <div class="num" id="doneTicket">—</div>
-      <div class="dev" id="doneDevice"></div>
-    </div>
-    <div class="qinfo" id="doneQueue" style="display:none;">
-      <div class="big" id="doneQueueBig"></div>
-      <div class="sub" id="doneQueueSub"></div>
-    </div>
-    <p>A team member will confirm your ticket and print your label.<br>Questions? Call us at <a href="tel:+12673449102" style="color:var(--amber);font-weight:700;text-decoration:none;">(267) 344-9102</a>.</p>
-    <div class="track-box">
-      <b>Track your repair status</b>
-      <span>Check any time whether your device is being fixed or ready for pickup. Use your ticket number and the phone or email you gave us.</span>
-      <a class="track-link" id="doneTrack" href="/track/" target="_blank" rel="noopener">Track your repair ↗</a>
-    </div>
-    <button class="again" id="againBtn">Check in another device</button>
-  </div>
-
-  <div class="card done" id="dupeCard" style="display:none;">
-    <div class="check">📋</div>
-    <h2>You already have a ticket</h2>
-    <p>This phone number + device was checked in within the last 24 hours:</p>
-    <div class="ticketbox">
-      <div class="lbl">EXISTING TICKET</div>
-      <div class="num" id="dupeTicket">—</div>
-      <div class="dev" id="dupeDevice"></div>
-    </div>
-    <p id="dupePrio" style="display:none;">⭐ Priority was requested on this ticket (<b>+$10</b>) — our staff will confirm it at the counter.</p>
-    <p>Just show this number at the counter — no need to check in again.</p>
-    <div class="track-box">
-      <b>Track your repair status</b>
-      <span>See whether your device is being fixed or ready for pickup.</span>
-      <a class="track-link" id="dupeTrack" href="/track/" target="_blank" rel="noopener">Track your repair ↗</a>
-    </div>
-    <button class="again" id="dupeAgainBtn">This is a different device</button>
-  </div>
-</main>
+  <div class="go"><p class="err" id="formErr" role="alert" hidden></p><input type="text" id="fWebsite" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="button" class="back" id="backBtn" hidden>Back</button><button type="submit" class="next" id="submitBtn">Next</button></div>
+<footer><span>2900 Island Ave #2920</span><a href="tel:+12673449102">(267) 344-9102</a><a class="staff-link" href="/">Staff sign-in</a></footer>
+</form>
 
 <script>
-if(new URLSearchParams(location.search).get("preview")==="1"){const sample=document.createElement("p");sample.className="preview-notice";sample.textContent="Sample check-in · no customer record will be sent";document.querySelector("main").prepend(sample);window.fetch=()=>Promise.resolve(new Response("[]",{status:200}));Object.defineProperty(window,"localStorage",{value:{getItem:()=>null,setItem:()=>{}}});}
+if(new URLSearchParams(location.search).get("preview")==="1"){const sample=document.createElement("p");sample.className="preview-notice";sample.textContent="Sample check-in. Nothing will be sent.";document.body.prepend(sample);window.fetch=()=>Promise.resolve(new Response("[]",{status:200}));Object.defineProperty(window,"localStorage",{value:{getItem:()=>null,setItem:()=>{}}});}
 
 (function(){
   'use strict';
@@ -198,6 +49,8 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
   var IS_PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
   var TZ = 'America/New_York';
   var $ = function(id){ return document.getElementById(id); };
+  var TITLES = ['How do we reach you?', 'Which model is it?', 'What’s wrong with it?'];
+  var step = 0, finished = false;
 
   function cleanPhone(v){ return String(v || '').replace(/\D/g, '').slice(-10); }
   function formatPhone(v){
@@ -206,178 +59,157 @@ if(new URLSearchParams(location.search).get("preview")==="1"){const sample=docum
     if (d.length <= 6) return '(' + d.slice(0,3) + ') ' + d.slice(3);
     return '(' + d.slice(0,3) + ') ' + d.slice(3,6) + '-' + d.slice(6);
   }
-  function normModel(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
-  function pad(n, l){ return String(n).padStart(l, '0'); }
-  function shopNow(){
-    // All stamps in shop time so ticket IDs/dates match the counter app.
-    var now = new Date();
-    var parts = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(now);
-    var p = {}; parts.forEach(function(x){ p[x.type] = x.value; });
-    return {
-      ms: now.getTime(),
-      stamp: p.year + p.month + p.day,
-      dateTime: new Intl.DateTimeFormat('en-US', { timeZone: TZ, month:'short', day:'2-digit', year:'numeric' }).format(now)
-        + ' ' + new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour:'2-digit', minute:'2-digit' }).format(now)
-    };
+  function shopStamp(){
+    var p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: TZ, year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date()).forEach(function(x){ p[x.type] = x.value; });
+    return p.year + p.month + p.day;
   }
-  function showErr(msg){
+  function showErr(msg, field){
     var e = $('formErr');
     e.textContent = msg;
     e.style.display = 'block';
-    e.scrollIntoView({ behavior:'smooth', block:'center' });
+    if (field) $(field).focus();
+    e.scrollIntoView({ behavior:'smooth', block:'nearest' });
   }
-  function hideErr(){ $('formErr').style.display = 'none'; }
+  function hideErr(){ $('formErr').style.display = 'none'; $('formErr').textContent = ''; }
+
+  // ---- steps ----
+  // Everything the 3D phone needs to know. The form works the same without it.
+  function tell(extra){
+    if (!window.PhoneFix3D) return;
+    window.PhoneFix3D.set(Object.assign({ step:step, issues:issues.slice(), name:$('fName').value.trim(), device:$('fDevice').value.trim(),
+      time:new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour:'numeric', minute:'2-digit' }).format(new Date()).replace(/\s?[AP]M/i, '') }, extra || {}));
+  }
+  function show(n){
+    if (n === step) return;
+    hideErr();
+    step = n;
+    document.body.dataset.step = n;
+    document.querySelectorAll('.step').forEach(function(s){ s.hidden = Number(s.dataset.step) !== n; });
+    $('stepTitle').textContent = TITLES[n];
+    $('stepCount').textContent = 'Step ' + (n + 1) + ' of 3';
+    $('backBtn').hidden = n === 0;
+    $('submitBtn').textContent = btnLabel();
+    $('scroll').scrollTop = 0;
+    $('stepTitle').focus({ preventScroll:true });
+    tell();
+  }
+  function check(){
+    var name = $('fName').value.trim(), phone = cleanPhone($('fPhone').value), email = String($('fEmail').value || '').trim().toLowerCase();
+    return [
+      function(){
+        if (name.length < 2) return ['Please enter your name.', 'fName'];
+        if (!phone && !email) return ['Please enter your phone number or your email so we can reach you.', 'fPhone'];
+        if (phone && phone.length !== 10) return ['Please enter a 10-digit mobile number, or leave it empty and use your email.', 'fPhone'];
+        if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return ['Please check your email address (for example name@gmail.com).', 'fEmail'];
+      },
+      function(){
+        if ($('fDevice').value.trim().length < 2) return ['Please enter your device model, for example iPhone 13.', 'fDevice'];
+        if (!$('fCode').value.trim()) return ['Please enter the device passcode so the technician can test the repair.', 'fCode'];
+      },
+      function(){ if (!issues.length && !$('fDetails').value.trim()) return ['Tap what’s wrong with the device, or write a short note.']; }
+    ];
+  }
+  function next(){
+    hideErr();
+    var bad = check()[step]();
+    if (bad) return showErr(bad[0], bad[1]);
+    history.pushState({ step: step + 1 }, '');
+    show(step + 1);
+  }
+  history.replaceState({ step: 0 }, '');
+  window.addEventListener('popstate', function(e){ if (!finished) show((e.state && e.state.step) || 0); });
+  $('backBtn').addEventListener('click', function(){ history.back(); });
+
+  // ---- what's wrong ----
+  var issues = [];
+  $('issueChips').addEventListener('click', function(e){
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    var v = b.textContent.trim(), on = issues.indexOf(v) < 0;
+    issues = on ? issues.concat(v) : issues.filter(function(x){ return x !== v; });
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    hideErr();
+    tell();
+  });
+  ['fName', 'fDevice'].forEach(function(id){ $(id).addEventListener('input', function(){ tell(); }); });
+  window.addEventListener('pf:phone3d', function(){ tell(); });
+  setInterval(function(){ if (!finished) tell(); }, 20000);
 
   $('fPhone').addEventListener('input', function(e){ e.target.value = formatPhone(e.target.value); });
   var prioOn = false;
-  function btnLabel(){ return prioOn ? 'Check in — ⭐ Priority (+$10)' : 'Check in →'; }
+  function btnLabel(){ return step < 2 ? 'Next' : prioOn ? 'Check in, priority +$10' : 'Check in'; }
   $('fPriority').addEventListener('change', function(e){
     prioOn = !!e.target.checked;
     $('prioBox').classList.toggle('on', prioOn);
     $('submitBtn').textContent = btnLabel();
   });
-  var issues = [];
-  $('issueChips').addEventListener('click', function(e){
-    var b = e.target.closest('.chip');
-    if (!b) return;
-    b.classList.toggle('on');
-    var v = b.textContent.trim();
-    if (b.classList.contains('on')) issues.push(v);
-    else issues = issues.filter(function(x){ return x !== v; });
-  });
 
-  // repairs currently in the line (waiting or being fixed) = people ahead of a new check-in
-  function lineAhead(arr){
-    var n = 0;
-    (arr || []).forEach(function(o){
-      if (!o) return;
-      var s = String(o.status || '').toLowerCase();
-      if (s === 'queued' || s === 'fixing') n++;
-    });
-    return n;
-  }
-  function isPrioRow(o){ return !!o && (o.priority === true || String(o.priority).toUpperCase() === 'TRUE'); }
-
-  function showDone(ticketId, device, info){
-    $('formCard').style.display = 'none';
-    $('dupeCard').style.display = 'none';
+  function showDone(ticketId, device){
+    finished = true;
+    document.body.classList.add('is-done');
+    $('stepTitle').textContent = 'You’re checked in';
+    $('stepCount').textContent = '';
+    document.querySelectorAll('.step').forEach(function(s){ s.hidden = true; });
     $('doneTicket').textContent = ticketId;
-    $('doneDevice').textContent = device || '';
-    var q = $('doneQueue');
-    if (info){
-      q.style.display = 'block';
-      q.classList.toggle('prio-yes', !!info.priority);
-      if (info.ahead == null){
-        // Line position is unknown here; staff confirm it when they print the label.
-        $('doneQueueBig').textContent = info.priority ? '⭐ Priority requested' : 'You\'re checked in';
-        $('doneQueueSub').textContent = info.priority
-          ? 'Show your ticket at the counter — staff will confirm your priority (+$10) and your repair goes next.'
-          : 'Show your ticket at the counter. We\'ll give you your printed queue number there.';
-      } else if (info.priority){
-        $('doneQueueBig').textContent = '⭐ Priority requested — you\'re next in line!';
-        $('doneQueueSub').textContent = 'People ahead of you: 0.'
-          + (info.ahead > 0 ? ' You skip the ' + info.ahead + ' repair' + (info.ahead === 1 ? '' : 's') + ' waiting right now.' : ' Nobody else is waiting right now.')
-          + ' Show your ticket at the counter — staff will confirm your priority (+$10) and your repair goes next.';
-      } else {
-        $('doneQueueBig').textContent = 'You\'re #' + (info.ahead + 1) + ' in line';
-        $('doneQueueSub').textContent = info.ahead === 0
-          ? 'Nobody is ahead of you right now. We\'ll confirm your printed queue number at the counter.'
-          : 'People ahead of you: ' + info.ahead + '. We\'ll confirm your printed queue number at the counter.';
-      }
-    } else {
-      q.style.display = 'none';
-    }
+    $('donePrio').hidden = !prioOn;
+    if (prioOn) $('doneNext').textContent = 'Show this screen at the counter. We’ll confirm priority (+$10) and fix yours next.';
     $('doneTrack').href = '/track/?t=' + encodeURIComponent(ticketId || '');
-    $('doneCard').style.display = 'block';
-    window.scrollTo(0, 0);
-  }
-  function showDupe(ticketId, device, prio){
-    $('formCard').style.display = 'none';
-    $('doneCard').style.display = 'none';
-    $('dupeTicket').textContent = ticketId;
-    $('dupeTrack').href = '/track/?t=' + encodeURIComponent(ticketId || '');
-    $('dupeDevice').textContent = device || '';
-    $('dupePrio').style.display = prio ? 'block' : 'none';
-    $('dupeCard').style.display = 'block';
-    window.scrollTo(0, 0);
+    $('doneCard').hidden = false;
+    $('scroll').scrollTop = 0;
+    $('stepTitle').focus({ preventScroll:true });
+    tell({ ticket:ticketId, device:device });
   }
   $('againBtn').addEventListener('click', function(){ location.reload(); });
   try { localStorage.removeItem('pfSelfIntakeCache'); } catch(err){}
-  var forceNew = false;
   var submissionId = null, submissionInput = null;
-  $('dupeAgainBtn').addEventListener('click', function(){
-    forceNew = true;
-    $('dupeCard').style.display = 'none';
-    $('formCard').style.display = 'block';
-    window.scrollTo(0, 0);
-  });
 
   $('checkinForm').addEventListener('submit', function(e){
     e.preventDefault();
     hideErr();
-    // honeypot: real customers never see or fill this field
-    if ($('fWebsite').value){
-      showDone('—', $('fDevice').value.trim());
-      return;
-    }
-    var name = $('fName').value.trim();
-    var phoneRaw = $('fPhone').value;
-    var phone = cleanPhone(phoneRaw);
-    var email = String($('fEmail').value || '').trim().toLowerCase();
     var device = $('fDevice').value.trim();
-    var details = $('fDetails').value.trim();
-    var code = $('fCode').value.trim();
-
-    if (name.length < 2) return showErr('Please enter your name.');
-    if (!phone && !email) return showErr('Please enter your phone number or your email so we can reach you.');
-    if (phone && phone.length !== 10) return showErr('Please enter a 10-digit mobile number, or leave it empty and use your email.');
-    if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return showErr('Please check your email address (for example name@gmail.com).');
-    if (device.length < 2) return showErr('Please enter your device model (e.g. iPhone 13).');
-    if (!code) return showErr('Please enter the device passcode so the technician can test the repair.');
-    if (!issues.length && !details) return showErr('Please tap what\'s wrong with the device, or write a short note.');
+    // honeypot: real customers never see or fill this field
+    if ($('fWebsite').value) return showDone('—', device);
+    if (step < 2) return next();
+    var checks = check();
+    for (var i = 0; i < checks.length; i++){
+      var bad = checks[i]();
+      if (bad) { show(i); return showErr(bad[0], bad[1]); }
+    }
+    var name = $('fName').value.trim(), phone = cleanPhone($('fPhone').value), email = String($('fEmail').value || '').trim().toLowerCase();
+    var details = $('fDetails').value.trim(), code = $('fCode').value.trim();
 
     // simple rate limit: one check-in per minute from this browser
     var last = 0;
     try { last = Number(localStorage.getItem('pfSelfIntakeLast') || 0); } catch(err){}
-    if (Date.now() - last < 60000) return showErr('You just checked in a moment ago — please show your ticket number at the counter.');
+    if (Date.now() - last < 60000) return showErr('You just checked in a moment ago. Please show your ticket number at the counter.');
     try { localStorage.setItem('pfSelfIntakeLast', String(Date.now())); } catch(err){}
 
     var btn = $('submitBtn');
-    btn.disabled = true;
+    btn.disabled = $('backBtn').disabled = true;
     btn.textContent = 'Checking in…';
-
     function fail(msg){
       try { localStorage.removeItem('pfSelfIntakeLast'); } catch(err){}
-      btn.disabled = false;
+      btn.disabled = $('backBtn').disabled = false;
       btn.textContent = btnLabel();
       showErr(msg);
     }
 
     // IDs are issued only as part of a durable, validated public submission.
-    function buildAndPost(arr, t, ticketId){
-      showDone(ticketId, device, { priority: prioOn, ahead: arr ? lineAhead(arr) : null });
-      var when=document.createElement('p');when.className='fineprint';when.textContent='Submitted '+new Date(t.ms).toLocaleString();$('doneCard').appendChild(when);
-    }
-    function reserveTicket(arr, t){
-      var notes = issues.join(', ');if(details)notes=notes?notes+' — '+details:details;
-      var fields={name:name,phone:phone,device:device,code:code,notes:notes,priority:prioOn};
-      if(email)fields.email=email;
-      var input=JSON.stringify(fields);
-      if(input!==submissionInput){submissionInput=input;submissionId=crypto.randomUUID();}
-      if(IS_PREVIEW)return Promise.resolve('FIX-'+t.stamp+'-DEMO');
-      return fetch(SUPABASE_URL+'/rest/v1/rpc/pf_public_checkin_submit',{
-        method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},
-        body:JSON.stringify({payload:Object.assign({requestId:submissionId},fields)})
-      }).then(function(r){return r.json().then(function(data){if(!r.ok)throw new Error(data.message||'Check-in submission failed');return data;});})
-        .then(function(data){if(!data||!data.id)throw new Error('Check-in confirmation missing');return data.id;});
-    }
-
-    // Submit straight to the check-in service. The page no longer downloads the
-    // store's whole repair list: it grew every day (slow check-ins) and it held
-    // other customers' details. The service limits repeat check-ins per phone.
-    var t = shopNow();
-    reserveTicket(null,t).then(function(ticketId){ buildAndPost(null,t,ticketId); })
-      .catch(function(err){ fail('Check-in submission failed: '+err.message+'. Please retry or visit the counter.'); });
+    // The page never downloads the store's repair list: it grew every day and
+    // held other customers' details. The service limits repeat check-ins.
+    var notes = issues.join(', '); if (details) notes = notes ? notes + ' — ' + details : details;
+    var fields = { name:name, phone:phone, device:device, code:code, notes:notes, priority:prioOn };
+    if (email) fields.email = email;
+    var input = JSON.stringify(fields);
+    if (input !== submissionInput){ submissionInput = input; submissionId = crypto.randomUUID(); }
+    var sent = IS_PREVIEW ? Promise.resolve({ id:'FIX-' + shopStamp() + '-0012' }) : fetch(SUPABASE_URL + '/rest/v1/rpc/pf_public_checkin_submit', {
+      method:'POST', headers:{ apikey:SUPABASE_KEY, 'Content-Type':'application/json' },
+      body:JSON.stringify({ payload:Object.assign({ requestId:submissionId }, fields) })
+    }).then(function(r){ return r.json().then(function(data){ if (!r.ok) throw new Error(data.message || 'Check-in submission failed'); return data; }); });
+    sent.then(function(data){ if (!data || !data.id) throw new Error('Check-in confirmation missing'); return data.id; })
+      .then(function(id){ showDone(id, device); }, function(err){ fail('Check-in submission failed: ' + err.message + '. Please try again or visit the counter.'); });
   });
 })();
 </script>
