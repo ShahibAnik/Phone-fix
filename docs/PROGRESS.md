@@ -199,3 +199,14 @@ Same branch `feature/model-stats` (PR #16).
 Checks:
 - New `tests/model-names.test.cjs` (owner's examples and every rule family), model-stats 6/6, database test with several spellings, workspace 48/49 (known deliverables failure), all other suites pass.
 - Headless Chrome at 1280 px and 390 px: merged rows, no horizontal scroll, no script errors.
+
+## 2026-12-27 — Check-in popup (D035)
+
+Branch `feature/checkin-popup`. Goes live only after a Vercel preview is approved. No database or Apps Script change.
+
+- New `checkin-popup.js` and `checkin-popup.css`; repair box reordered; faster inbox check; sync fixes for accepted and declined check-ins.
+- **Asset versions:** legacy modules, `workspace.js`, `customization.js`, `permissions.js` → `20261227a`.
+
+Checks:
+- All suites pass except two workspace tests that also fail on `main` without this change (missing deliverables file; hidden-suggestion test).
+- Headless Chrome at 1280 px and 390 px (sample workspace): no page-level horizontal scroll, no script errors, popup hidden in print.

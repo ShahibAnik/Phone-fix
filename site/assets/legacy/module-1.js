@@ -161,21 +161,26 @@
   // Durable public check-ins are imported by an authorized staff session.
   // The stable ID and local dirty queue make retries safe; never replace an existing ticket.
   let publicCheckinBusy=false;
+  // Check-ins declined on this device: never import them again if the inbox still lists them.
+  const DECLINED_KEY='pf.declinedCheckins';
+  function declinedIds(){try{const v=JSON.parse(localStorage.getItem(DECLINED_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+  function rememberDeclined(id){try{localStorage.setItem(DECLINED_KEY,JSON.stringify([...declinedIds().filter(x=>x!==id),id].slice(-200)));}catch(e){}}
   async function syncPublicCheckins(){
     if(publicCheckinBusy || new URLSearchParams(location.search).get('preview')==='1' || !PhoneFixAccess.can('repair_create') || PhoneFixAccess.locked)return;
     publicCheckinBusy=true;
     try{
       const pending=await PhoneFixAuth.request('/rest/v1/rpc/pf_public_checkin_pending',{method:'POST',body:'{}'});
       for(const item of pending){
+        if(declinedIds().includes(item.record.id)){await PhoneFixAuth.request('/rest/v1/rpc/pf_public_checkin_ack',{method:'POST',body:JSON.stringify({request_id:item.requestId})});continue;}
         const rows=getRecords();let record=rows.find(r=>r.id===item.record.id);
         if(!record){record=item.record;rows.push(record);if(!saveRecords(rows))break;}
         if(await pushRepair(record))await PhoneFixAuth.request('/rest/v1/rpc/pf_public_checkin_ack',{method:'POST',body:JSON.stringify({request_id:item.requestId})});
       }
-      if(pending.length){renderHistory($('searchHistory').value);renderQueue();window.dispatchEvent(new Event('pf:data'));}
+      if(pending.length){renderHistory($('searchHistory').value);renderQueue();window.PhoneFixCheckinPopup?.refresh();window.dispatchEvent(new Event('pf:data'));}
     }catch(err){console.warn('Public check-in sync pending:',err.message);}
     finally{publicCheckinBusy=false;}
   }
-  setTimeout(syncPublicCheckins,2000);setInterval(syncPublicCheckins,30000);window.addEventListener('online',syncPublicCheckins);
+  setTimeout(syncPublicCheckins,2000);setInterval(syncPublicCheckins,10000);window.addEventListener('online',syncPublicCheckins);
 
   /* ---- repeat-issue detection: same phone + same model in within the last 30 days ---- */
   function normModel_(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
@@ -319,6 +324,8 @@
     r.subtotal = p; r.subtotalFormatted = formatMoney(p); r.taxAmount = 0; r.taxFormatted = '$0.00';
     r.totalAmount = p; r.totalFormatted = formatMoney(p); r.priceFormatted = formatMoney(p); r.isTaxable = false;
   }
+  // Self check-ins missing from the shared list in the previous download (declined elsewhere?).
+  var selfMissing = {};
   function pullRepairs(){
     if(!GOOGLE_SHEET_URL) return;
     try { if(!navigator.onLine) return; } catch(e){}
@@ -379,7 +386,9 @@
           fillMoney(mapped);
           var cur = byId[id];
           if(!cur){ fillMoney(mapped); records.push(mapped); byId[id] = mapped; changed = true; }
-          else if(stampMs(mapped.statusChangedAt) > stampMs(cur.statusChangedAt)){
+          // Stamps are per minute, so a check-in accepted within its first minute on
+          // another device has an equal stamp: accepted always beats waiting.
+          else if(stampMs(mapped.statusChangedAt) > stampMs(cur.statusChangedAt) || (cur.selfIntake && !mapped.selfIntake)){
             if(!mapped.customerId) mapped.customerId = cur.customerId || '';
             if (!mapped.totalFormatted && Number(mapped.price) !== Number(cur.totalAmount)) { ['subtotal','subtotalFormatted','taxAmount','taxFormatted','totalAmount','totalFormatted','priceFormatted'].forEach(function(k){ delete cur[k]; }); }
             Object.assign(cur, mapped); fillMoney(cur); changed = true;
@@ -401,6 +410,16 @@
             changed = true;
           }
         });
+        // A waiting self check-in that is gone from two downloads in a row was declined
+        // or deleted on another device. Only waiting check-ins are ever removed here.
+        var listed = {}, missingNow = {};
+        arr.forEach(function(o){ if(o && o.ticketId) listed[String(o.ticketId)] = true; });
+        records = records.filter(function(r){
+          if (!r || !r.selfIntake || r.isDelivered || listed[r.id] || dirtyNow[r.id] || (localPushAt[r.id] || 0) >= pullStartedAt || pullStartedAt - (Number(r.createdAt) || 0) < 120000) return true;
+          if (selfMissing[r.id]) { changed = true; return false; }
+          missingNow[r.id] = true; return true;
+        });
+        selfMissing = missingNow;
         if(changed){
           saveRecords(records);
           var sh = $('searchHistory');
@@ -2784,30 +2803,34 @@
     $('rvInfo').innerHTML =
       '<div><b>' + escapeHtml(r.name || '—') + '</b> · <span class="mono">' + escapeHtml(contactText(r) || '—') + '</span></div>'
       + '<div>📱 ' + escapeHtml(r.device || '—') + '</div>'
-      + '<div>🛠 ' + (r.notes ? escapeHtml(r.notes) : 'No issue noted') + '</div>'
+      + '<div class="rv-note"><small>Customer note</small>' + (r.notes ? escapeHtml(r.notes) : 'No issue noted') + '</div>'
       + (r.code ? '<div>🔑 Passcode: <b>' + escapeHtml(r.code) + '</b></div>' : '')
       + '<div style="color:var(--ink-soft);">Submitted ' + escapeHtml(sinceText(r.createdAt || Date.now())) + '</div>';
     $('rvPrice').value = (Number(r.fixingPrice) > 0) ? r.fixingPrice : '';
     $('rvFixedBy').value = r.fixedBy || PhoneFixAccess.member?.name || '';
-    $('rvService').value = r.repairService || '';
+    // Start from what the customer picked, so staff only correct it.
+    $('rvService').value = r.repairService || String(r.notes || '').split(' — ')[0].trim().slice(0, 160);
     $('rvTax').checked = (Number(r.fixingPrice) > 0 && r.isTaxable !== undefined) ? !!r.isTaxable : true;
     rvRenderBreak();
     $('reviewModalOverlay').style.display = 'flex';
+    window.PhoneFixCustomization?.applySuggestions?.();
+    window.PhoneFixCheckinPopup?.refresh();
     setTimeout(() => { try { $('rvPrice').focus(); } catch(e){} }, 30);
   }
-  function closeReview(){ $('reviewModalOverlay').style.display = 'none'; rvId = null; }
+  function closeReview(){ $('reviewModalOverlay').style.display = 'none'; rvId = null; window.PhoneFixCheckinPopup?.refresh(); }
   async function rvApprove(dropPriority){
     if(!PhoneFixAccess.can('ticket_edit')) { alert("You don't have permission for this."); return; }
     const fixedBy = $('rvFixedBy').value.trim(), service = $('rvService').value.trim();
     if (!fixedBy || !service || $('rvPrice').value === '') {
-      alert('Enter who is fixing it, the repair/service, and the fixing price before approval.');
-      (!fixedBy ? $('rvFixedBy') : !service ? $('rvService') : $('rvPrice')).focus();
+      alert('Enter what you are fixing, the price, and who is fixing it.');
+      (!service ? $('rvService') : $('rvPrice').value === '' ? $('rvPrice') : $('rvFixedBy')).focus();
       return;
     }
     const b = rvBreakdown(); if (!b || !rvId) { closeReview(); return; }
     const records = getRecords();
     const i = records.findIndex(x => isRec(x) && x.id === rvId);
-    if (i < 0) { closeReview(); return; }
+    // Another device may have accepted or declined it while this box was open.
+    if (i < 0 || !records[i].selfIntake) { closeReview(); alert('This check-in was already handled on another device.'); return; }
     const rec = records[i];
     if (dropPriority) rec.priority = false;
     const fee = dropPriority ? 0 : b.fee;
@@ -2815,7 +2838,7 @@
     rec.fixingPrice = b.fixing;
     rec.fixedBy = fixedBy;
     rec.repairService = service;
-    if (!String(rec.notes || '').includes('Service: ' + service)) rec.notes = [rec.notes, 'Service: ' + service].filter(Boolean).join('\n');
+    if (!String(rec.notes || '').includes(service)) rec.notes = [rec.notes, 'Service: ' + service].filter(Boolean).join('\n');
     rec.priorityFee = fee;
     rec.subtotal = pricing.subtotal; rec.subtotalFormatted = pricing.subtotalFormatted;
     rec.taxAmount = pricing.tax; rec.taxFormatted = pricing.taxFormatted;
@@ -2830,6 +2853,23 @@
     try { await confirmSelfIntake(id); }
     catch (err) { alert(err && err.message ? err.message : 'Could not confirm this check-in.'); }
   }
+  function declineCheckin(id){
+    if(!PhoneFixAccess.can('ticket_delete')) { alert("You don't have permission for this."); return false; }
+    const records = getRecords(), rec = records.find(r => isRec(r) && r.id === id);
+    if (!rec || !rec.selfIntake) return false;
+    if (!saveRecords(records.filter(r => r !== rec))) return false;
+    rememberDeclined(id);
+    pushRepair({ id: id }, true);
+    renderHistory($('searchHistory').value);
+    queueTick(true);
+    return true;
+  }
+  // Used by checkin-popup.js, which shows waiting check-ins on every page.
+  window.PhoneFixCheckins = {
+    waiting: () => getRecords().filter(r => isRec(r) && r.selfIntake && !r.isDelivered).sort((a, b) => (qPriority(b) - qPriority(a)) || ((a.createdAt || 0) - (b.createdAt || 0))),
+    accept: openReview, decline: declineCheckin, priority: qPriority, contact: contactText, since: sinceText,
+    get reviewing(){ return rvId; }
+  };
   $('rvClose').addEventListener('click', closeReview);
   $('rvCancel').addEventListener('click', closeReview);
   $('reviewModalOverlay').addEventListener('click', (e) => { if (e.target === $('reviewModalOverlay')) closeReview(); });
@@ -3185,6 +3225,7 @@
     queueLastRaw = raw; queueLastBucket = bucket;
     updateQueueBadge();
     updateReadyByLive();
+    window.PhoneFixCheckinPopup?.refresh();
     if (queueIsOpen()) renderQueue();
   }
   window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY || e.key === null) queueTick(); });

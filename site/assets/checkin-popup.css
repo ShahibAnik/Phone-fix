@@ -1,0 +1,30 @@
+.pf-checkin[hidden],.pf-checkin-pill[hidden]{display:none!important}
+.pf-checkin{position:fixed;top:76px;right:20px;z-index:350;width:min(370px,calc(100vw - 24px));max-height:calc(100dvh - 96px);overflow:auto;background:#fffdf9;color:#30251f;border:1px solid #e5cdb5;border-top:4px solid var(--orange);border-radius:18px;box-shadow:0 24px 70px #301a1150;font:14px/1.45 Inter,system-ui,sans-serif;animation:pfCheckinIn .22s ease-out}
+.pf-checkin header{position:static;display:flex;align-items:center;gap:10px;padding:12px 12px 10px 18px;border-bottom:1px solid #f0e6db;background:none;font-size:15px}
+.pf-checkin header span{font-size:12px;color:#76675d}
+.pf-checkin #pfCheckinMin{margin-left:auto;width:44px;height:36px;border:1px solid #e9ddcf;border-radius:10px;background:#fff;font-size:18px;font-weight:700;cursor:pointer;color:inherit}
+.pf-checkin-body{padding:14px 18px 6px;overflow-wrap:anywhere}
+.pf-checkin-body strong{font-size:18px}
+.pf-checkin-body p{margin:3px 0}
+.pf-checkin-note{background:#fff3e6;border-radius:10px;padding:8px 11px;margin:9px 0!important;white-space:pre-wrap;max-height:9em;overflow:auto}
+.pf-checkin-prio{color:#a32020;font-weight:700}
+.pf-checkin-when{color:#76675d;font-size:12px}
+.pf-checkin-actions{display:flex;gap:10px;padding:10px 18px 18px}
+.pf-checkin-actions button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid #d9c5b1;background:#fff;color:#30251f;font:inherit;font-weight:700;cursor:pointer}
+.pf-checkin-actions .primary{flex:1.6;background:var(--orange);border-color:var(--orange);color:#fff}
+.pf-checkin-actions .danger{background:#b42323;border-color:#b42323;color:#fff}
+.pf-checkin-ask>p{margin:6px 18px 0;font-weight:600}
+.pf-checkin button:focus-visible,.pf-checkin-pill:focus-visible{outline:3px solid #30251f;outline-offset:2px}
+.pf-checkin-pill{position:fixed;right:20px;bottom:84px;z-index:350;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:var(--orange);color:#fff;font:700 14px Inter,system-ui,sans-serif;box-shadow:0 10px 30px #301a1150;cursor:pointer}
+.pf-checkin-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#rvInfo .rv-note{background:#fff3e6;border-radius:10px;padding:8px 11px;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#rvInfo .rv-note small{display:block;font-weight:700;color:#80634e}
+#techChipsReview{display:flex;flex-wrap:wrap;gap:6px}
+@keyframes pfCheckinIn{from{opacity:0;transform:translateY(-12px)}}
+@media(max-width:560px){.pf-checkin{top:auto;bottom:12px;right:12px;left:12px;width:auto}.pf-checkin-pill{right:12px}}
+@media(prefers-reduced-motion:reduce){.pf-checkin{animation:none}}
+@media print{.pf-checkin,.pf-checkin-pill,.pf-checkin-live{display:none!important}}
+#techChipsReview .preset-chip{min-height:38px;padding:8px 14px;font-size:14px;display:inline-flex;align-items:center}
+/* Save & print stays in view while the box scrolls. */
+.rv-actions{display:flex;gap:.6rem;flex-wrap:wrap;position:sticky;bottom:0;margin:1rem -1.2rem -1.2rem;padding:.8rem 1.2rem calc(.9rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #f0e6db}
+.rv-actions .qv-btn{font-size:14px!important;min-height:44px}
