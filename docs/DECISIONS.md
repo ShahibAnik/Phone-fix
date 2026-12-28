@@ -285,3 +285,14 @@ Owner request (2026-12-27): show the whole repair, with a technician sitting and
 - It is an illustration, not live status. It has no step captions, so customers do not read it as the exact stage of their own repair.
 - Built only when a repair is in the Fixing stage. With reduced motion set on the device, a still picture of the work is shown.
 - Source: `design-src/workshop.js`, bundled into `phone3d.js`.
+
+## D039 — Price breakdown and unofficial receipt on the tracking page
+
+Owner request (2026-12-28), so customers are not confused about the price.
+
+- "What you pay" lists fixing price, priority fee (only when it was charged), tax, total, already paid, and left to pay or paid in full. Without a saved fee split it shows "Repair price"; if the saved lines do not add up to the total, only the total is shown. Nothing is guessed.
+- **Save receipt** makes a picture on the customer's own device: share sheet on phones, download on computers. Nothing is uploaded or stored.
+- Every copy says **Unofficial receipt** and "Not proof of payment", even when paid. Owner's reason: an employee can mark a payment by mistake in the app. It shows Unpaid, Partly paid or Paid, and when it was saved.
+- The receipt has the ticket number, device, price and store details. It never has the name, phone, email, passcode, notes or technician.
+- `database/track-repair.sql` now also returns paid, subtotal, tax, fixing price and priority fee. The page also works with the older version (total and balance only). Apply only after approval.
+- Owner request, same day: the phone model is large on the page and on the receipt, and the receipt carries the ticket number as a Code 128 barcode, the same type as the store labels, so staff can scan it.

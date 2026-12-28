@@ -22,7 +22,7 @@ async function setup(){
 const track=async(db,t,c)=>(await db.query('select public.pf_track_repair($1,$2) j',[t,c])).rows[0].j;
 test('tracking returns only status fields for a matching phone or email',async()=>{const db=await setup();try{
  const a=await track(db,' fix-1 ','215-555-0101');
- assert.deepEqual(a,{ok:true,ticket:'FIX-1',device:'iPhone 13',stage:'fixing',readyByLabel:'4:30 PM',readyBy:1797000000000,deliveredAt:'',total:108,balance:58});
+ assert.deepEqual(a,{ok:true,ticket:'FIX-1',device:'iPhone 13',stage:'fixing',readyByLabel:'4:30 PM',readyBy:1797000000000,deliveredAt:'',total:108,balance:58,paid:50,subtotal:null,tax:null,fixingPrice:null,priorityFee:null});
  const txt=JSON.stringify(a);for(const bad of ['9999','secret','Tech','Fixture','555'])assert.ok(!txt.includes(bad),bad);
  const b=await track(db,'FIX-2','  MAIL@example.invalid ');assert.equal(b.stage,'ready');assert.equal(b.balance,0);assert.equal(b.total,64.8);
  const c=await track(db,'FIX-3','+1 215 555 0103');assert.equal(c.stage,'picked_up');assert.equal(c.deliveredAt,'2026-12-18T15:00:00Z');assert.equal(c.total,0);
@@ -39,4 +39,13 @@ test('wrong contact, unknown and deleted tickets get the same refusal, and tries
  assert.equal((await track(db,'FIX-2','mail@example.invalid')).ok,true);// other tickets unaffected
  const anon=await db.query("select has_function_privilege('anon','public.pf_track_repair(text,text)','execute') a, has_table_privilege('anon','phonefix_private.track_attempts','select') b");
  assert.equal(anon.rows[0].a,true);assert.equal(anon.rows[0].b,false);
+}finally{await db.close();}});
+test('price lines are sent only when they add up to the total',async()=>{const db=await setup();try{
+ const add=(id,d)=>db.query("insert into public.pf_records values('philadelphia','repairs',$1,$2::jsonb,false)",[id,JSON.stringify({id,phone:'2155550110',...d})]);
+ const lines=async id=>{const{subtotal,tax,fixingPrice,priorityFee,paid,balance}=await track(db,id,'2155550110');return[fixingPrice,priorityFee,subtotal,tax,paid,balance];};
+ await add('FIX-P1',{totalAmount:129.6,subtotal:120,taxAmount:9.6,fixingPrice:110,priorityFee:10,payments:[{amount:50}]});assert.deepEqual(await lines('FIX-P1'),[110,10,120,9.6,50,79.6]);
+ await add('FIX-P2',{totalAmount:108,subtotal:100,taxAmount:8,fixingPrice:100,priorityFee:0,priority:true,isPaid:true});assert.deepEqual(await lines('FIX-P2'),[null,null,100,8,108,0]);
+ await add('FIX-P3',{totalAmount:140.4,subtotal:130,taxAmount:10.4,fixingPrice:110,priorityFee:10});assert.deepEqual(await lines('FIX-P3'),[null,null,130,10.4,0,140.4]);
+ await add('FIX-P4',{totalAmount:200,subtotal:100,taxAmount:8,fixingPrice:90,priorityFee:10});assert.deepEqual(await lines('FIX-P4'),[null,null,null,null,0,200]);
+ await add('FIX-P5',{totalAmount:50,subtotal:50,taxAmount:0});assert.deepEqual(await lines('FIX-P5'),[null,null,50,0,0,50]);
 }finally{await db.close();}});

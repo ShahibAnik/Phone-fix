@@ -1,6 +1,7 @@
 -- Track your repair (D034): a public lookup for the /track page.
 -- The customer gives a ticket number plus the phone number or email on that ticket.
--- Returns only: ticket, device, stage, ready-by, total and balance due, picked-up time.
+-- Returns only: ticket, device, stage, ready-by, picked-up time, and the price: total, balance due,
+-- amount paid, and (D039) fixing price, priority fee, subtotal and tax when they add up to the total.
 -- Never returns the passcode, notes, technician, name or contact details.
 -- Read-only on repairs. Safe to run more than once.
 begin;
@@ -31,6 +32,7 @@ declare
   d jsonb; was_deleted boolean; pending boolean := false;
   rec_phone text; rec_email text; matched boolean;
   stage text; qs text; total numeric; paid numeric; balance numeric;
+  subtotal numeric; tax numeric; fixing numeric; fee numeric; has_split boolean; has_fee boolean;
   not_found constant text := 'We couldn''t find a repair with that ticket number and phone or email. Please check both and try again.';
 begin
   if length(t) < 4 or length(t) > 40 or length(c) > 254 or (position('@' in c) = 0 and length(digits) < 10) then
@@ -90,6 +92,14 @@ begin
   end if;
   balance := greatest(0, total - coalesce(paid, 0));
 
+  -- Price lines are sent only when they add up, so a customer never sees a breakdown that does not match the total.
+  subtotal := phonefix_private.track_num(d->>'subtotal');
+  tax := phonefix_private.track_num(d->>'taxAmount');
+  fixing := phonefix_private.track_num(d->>'fixingPrice');
+  fee := phonefix_private.track_num(d->>'priorityFee');
+  has_split := total > 0 and subtotal > 0 and tax >= 0 and abs(subtotal + tax - total) < 0.011;
+  has_fee := has_split and fee > 0 and coalesce(d->>'fixingPrice','') <> '' and abs(fixing + fee - subtotal) < 0.011;
+
   return jsonb_build_object(
     'ok', true,
     'ticket', coalesce(d->>'id', t),
@@ -99,7 +109,12 @@ begin
     'readyBy', case when stage in ('queued','fixing') then phonefix_private.track_num(d->>'readyBy') else 0 end,
     'deliveredAt', case when stage = 'picked_up' then coalesce(d->>'deliveredAt','') else '' end,
     'total', round(total, 2),
-    'balance', round(balance, 2));
+    'balance', round(balance, 2),
+    'paid', round(coalesce(paid, 0), 2),
+    'subtotal', case when has_split then round(subtotal, 2) end,
+    'tax', case when has_split then round(tax, 2) end,
+    'fixingPrice', case when has_fee then round(fixing, 2) end,
+    'priorityFee', case when has_fee then round(fee, 2) end);
 end
 $$;
 
