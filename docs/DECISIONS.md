@@ -295,3 +295,4 @@ Owner request (2026-12-28), so customers are not confused about the price.
 - Every copy says **Unofficial receipt** and "Not proof of payment", even when paid. Owner's reason: an employee can mark a payment by mistake in the app. It shows Unpaid, Partly paid or Paid, and when it was saved.
 - The receipt has the ticket number, device, price and store details. It never has the name, phone, email, passcode, notes or technician.
 - `database/track-repair.sql` now also returns paid, subtotal, tax, fixing price and priority fee. The page also works with the older version (total and balance only). Apply only after approval.
+- Owner request, same day: the phone model is large on the page and on the receipt, and the receipt carries the ticket number as a Code 128 barcode, the same type as the store labels, so staff can scan it.
