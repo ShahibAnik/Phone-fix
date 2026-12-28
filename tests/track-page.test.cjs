@@ -13,7 +13,7 @@ test('track page fills the ticket from the link, asks the server, and shows stat
  assert.deepEqual(JSON.parse(calls[0].o.body),{p_ticket:'FIX-20261219-0013',p_contact:'(215) 555-0101'});
  assert.equal(d.getElementById('trackResult').hidden,false);assert.equal(d.getElementById('trackCard').hidden,true);
  assert.equal(d.getElementById('rBig').textContent,'Your device is being fixed.');assert.equal(d.getElementById('rSub').textContent,'Estimated ready by 4:30 PM.');assert.doesNotMatch(d.getElementById('trackResult').textContent,/1899/);
- assert.match(d.getElementById('rMoney').textContent,/Total\$108\.00/);assert.equal(d.querySelector('#rMoney .tr-due b').textContent,'$58.00');assert.equal(d.querySelector('a[href="/"]'),null,'no staff sign-in link');
+ assert.match(d.getElementById('rMoney').textContent,/Total\$108\.00/);assert.equal(d.querySelector('#rMoney .due b').textContent,'$58.00');assert.match(d.getElementById('rMoney').textContent,/Already paid−\$50\.00/);assert.doesNotMatch(d.getElementById('rMoney').textContent,/Priority|Tax/,'no lines are guessed');assert.equal(d.querySelector('a[href="/"]'),null,'no staff sign-in link');
  assert.equal(d.querySelector('.tr-step.now').textContent,'Fixing');assert.equal(d.querySelectorAll('.tr-step.done').length,1);
  assert.equal(d.getElementById('rReady').hidden,true);
  d.getElementById('refreshBtn').click();await tick();assert.equal(calls.length,2);
@@ -54,5 +54,17 @@ test('the 3D phone gets the stage, device and ticket end, never the phone number
  d.getElementById('tContact').value='2155550101';await submit(w,d);assert.equal(told.at(-1).track,'fixing');assert.equal(told.at(-1).tag,'0042');assert.equal(told.at(-1).again,false);
  d.getElementById('refreshBtn').click();await tick();assert.equal(told.at(-1).again,true);assert.doesNotMatch(JSON.stringify(told),/2155550101/);
  const src=fs.readFileSync(path.join(__dirname,'../design-src/phone3d.js'),'utf8');for(const k of ['search','queued','fixing','ready','picked_up'])assert.match(src,new RegExp('\\n  '+k+':\\{d:'));
+ }finally{dom.window.close();}
+});
+test('price breakdown: priority only when it was charged, tax line, and paid, partly paid or unpaid',async()=>{
+ const base={ok:true,ticket:'FIX-20261228-0012',device:'iPhone 13',stage:'ready',deliveredAt:'',total:129.6,balance:129.6,paid:0,subtotal:120,tax:9.6,fixingPrice:110,priorityFee:10};let reply=base;
+ const{dom,w,d}=boot('https://phonefixpenrose.vercel.app/track/?t=FIX-20261228-0012',()=>reply);
+ try{d.getElementById('tContact').value='2155550101';const show=async x=>{reply={...base,...x};d.getElementById('trackResult').hidden?await submit(w,d):(d.getElementById('refreshBtn').click(),await tick());return [...d.querySelectorAll('#rMoney .tr-line')].map(e=>e.textContent);};
+ assert.deepEqual(await show({}),['Fixing price$110.00','Priority fee$10.00','Tax (8%)$9.60','Total$129.60','Left to pay$129.60']);assert.equal(d.getElementById('receiptBtn').hidden,false);
+ assert.deepEqual((await show({balance:79.6,paid:50})).slice(-2),['Already paid−$50.00','Left to pay$79.60']);
+ assert.deepEqual((await show({balance:0,paid:129.6})).slice(-2),['Total$129.60','Paid in full$129.60']);
+ assert.deepEqual((await show({fixingPrice:null,priorityFee:null})).slice(0,2),['Repair price$120.00','Tax (8%)$9.60']);
+ assert.deepEqual(await show({total:0,balance:0}),[]);assert.match(d.getElementById('rMoney').textContent,/confirmed at the counter/);assert.equal(d.getElementById('receiptBtn').hidden,true);
+ const src=fs.readFileSync(path.join(__dirname,'../site/track/index.html'),'utf8');assert.match(src,/text\('Unofficial receipt'/);assert.match(src,/Not proof of payment/);
  }finally{dom.window.close();}
 });

@@ -8,7 +8,7 @@
 <meta name="description" content="Check the status of your repair at Phone Fix Accessories, Penrose Plaza, Philadelphia.">
 <meta name="robots" content="noindex">
 <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/checkin.css?v=20261227b">
+<link rel="stylesheet" href="/assets/checkin.css?v=20261228a">
 <script src="/assets/phone3d.js?v=20261227b" defer></script>
 </head>
 <body class="track">
@@ -36,7 +36,9 @@
         <li class="tr-step" data-step="4">Picked up</li>
       </ol>
       <p class="ready" id="rReady" hidden>Pick it up at <b>2900 Island Ave #2920, Philadelphia, PA 19153</b> (Penrose Plaza).</p>
+      <h2 class="pay-title">What you pay</h2>
       <div class="money" id="rMoney"></div>
+      <button type="button" class="get" id="receiptBtn" hidden>Save receipt <span>unofficial copy</span></button>
       <p class="which"><b id="rTicket"></b> <span id="rDevice"></span></p>
       <div class="actions"><button type="button" class="next" id="refreshBtn">Refresh status</button><button type="button" class="link" id="otherBtn">Track another repair</button></div>
       <p class="why" id="rUpdated"></p>
@@ -44,6 +46,11 @@
   </div>
   <footer><span>2900 Island Ave #2920, Philadelphia</span><a href="tel:+12673449102">(267) 344-9102</a></footer>
 </main>
+<dialog id="receiptDialog" aria-label="Unofficial receipt">
+  <div class="rc-view"><img id="receiptImg" alt=""></div>
+  <p id="receiptMsg" role="status"></p>
+  <div class="rc-go"><button type="button" class="back" id="receiptClose">Close</button><button type="button" class="next" id="receiptSave">Save to my device</button></div>
+</dialog>
 
 <script>
 (function(){
@@ -94,6 +101,81 @@
     var label = String(d.readyByLabel || '').trim();
     return /^\d{4}-\d{2}-\d{2}T/.test(label) ? '' : label;
   }
+  // ---- price and unofficial receipt (D039) ----
+  var shown = null, receiptFile = null, receiptUrl = '';
+  function price(d){
+    var total = Number(d.total) || 0, balance = Math.max(0, Number(d.balance) || 0);
+    if (!(total > 0)) return null;
+    var paid = d.paid != null ? Number(d.paid) : total - balance, lines = [];
+    if (d.subtotal != null && d.tax != null) {
+      if (d.priorityFee != null && d.fixingPrice != null) lines.push(['Fixing price', money(d.fixingPrice)], ['Priority fee', money(d.priorityFee)]);
+      else lines.push(['Repair price', money(d.subtotal)]);
+      lines.push([Math.abs(d.tax - d.subtotal * 0.08) < 0.011 ? 'Tax (8%)' : 'Tax', money(d.tax)]);
+    }
+    lines.push(['Total', money(total), 'total']);
+    var status = balance <= 0 ? 'Paid' : paid > 0 ? 'Partly paid' : 'Unpaid';
+    if (status === 'Partly paid') lines.push(['Already paid', '−' + money(paid)]);
+    return { lines: lines, status: status, label: status === 'Paid' ? 'Paid in full' : 'Left to pay', amount: status === 'Paid' ? total : balance };
+  }
+  function line(box, label, value, cls){
+    var el = document.createElement('div'), l = document.createElement('span'), v = document.createElement('b');
+    el.className = 'tr-line' + (cls ? ' ' + cls : ''); l.textContent = label; v.textContent = value; el.append(l, v); box.appendChild(el);
+  }
+  function drawReceipt(d, p, when){
+    var W = 1080, M = 84, F = '"Instrument Sans",system-ui,sans-serif', top = 610, rowsY = top + 270, y = rowsY;
+    p.lines.forEach(function(l){ y += l[2] === 'total' ? 134 : 84; });
+    var H = y + 360, cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = W; cv.height = H;
+    function text(t, x, yy, size, weight, color, align, max){ c.font = weight + ' ' + size + 'px ' + F; c.fillStyle = color; c.textAlign = align || 'left'; if (max) c.fillText(t, x, yy, max); else c.fillText(t, x, yy); }
+    var paid = p.status === 'Paid', g = c.createLinearGradient(0, 0, W, top + 60);
+    (paid ? ['#06281d', '#12633f', '#2f9e63'] : ['#4a0f28', '#b8390f', '#ee7a2c']).forEach(function(k, i){ g.addColorStop(i / 2, k); });
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.fillStyle = g; c.fillRect(0, 0, W, top + 60);
+    // a phone leaning out of the corner
+    c.save(); c.translate(905, 420); c.rotate(-0.24); c.fillStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.roundRect(-165, -240, 330, 700, 58); c.fill(); c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.roundRect(-146, -221, 292, 662, 42); c.fill(); c.restore();
+    text('Phone Fix', M, 128, 58, 700, '#fff'); text('Unofficial receipt', M, 190, 46, 600, '#fff');
+    c.font = '700 38px ' + F; var pw = c.measureText(p.status).width + 64; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(W - M - pw, 84, pw, 74, 37); c.fill(); text(p.status, W - M - pw / 2, 134, 38, 700, paid ? '#0d5134' : '#a3200f', 'center');
+    text(p.label, M, 372, 44, 500, '#fff'); text(money(p.amount), M - 6, 528, 168, 700, '#fff', 'left', W - M * 2);
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect(0, top, W, H, 60); c.fill();
+    text(d.device || 'Repair', M, top + 112, 56, 700, '#17191c', 'left', W - M * 2); text(d.ticket || '', M, top + 166, 36, 500, '#565c62');
+    y = rowsY;
+    p.lines.forEach(function(l){
+      if (l[2] === 'total') { c.fillStyle = '#17191c'; c.fillRect(M, y - 36, W - M * 2, 4); y += 34; text(l[0], M, y + 16, 52, 700, '#17191c'); text(l[1], W - M, y + 16, 52, 700, '#17191c', 'right'); y += 100; }
+      else { text(l[0], M, y, 42, 500, '#3b4046'); text(l[1], W - M, y, 42, 600, '#17191c', 'right'); y += 84; }
+    });
+    y += 10; c.fillStyle = '#eceef0'; c.beginPath(); c.roundRect(M, y, W - M * 2, 158, 28); c.fill();
+    text('Saved ' + when.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }), M + 36, y + 66, 36, 650, '#17191c');
+    text('Payment status can change after this. Not proof of payment.', M + 36, y + 116, 32, 500, '#3b4046', 'left', W - M * 2 - 72);
+    text('2900 Island Ave #2920, Philadelphia, PA 19153', M, y + 246, 34, 500, '#3b4046'); text('(267) 344-9102', M, y + 294, 34, 500, '#3b4046');
+    return cv;
+  }
+  function openReceipt(){
+    if (!shown) return;
+    var s = shown, dlg = $('receiptDialog');
+    $('receiptMsg').textContent = '';
+    var fonts = document.fonts ? Promise.all(['500', '700'].map(function(w){ return document.fonts.load(w + ' 40px "Instrument Sans"'); })).catch(function(){}) : Promise.resolve();
+    fonts.then(function(){ return new Promise(function(ok, no){ drawReceipt(s.d, s.p, new Date()).toBlob(function(b){ b ? ok(b) : no(new Error('no picture')); }, 'image/png'); }); }).then(function(blob){
+      receiptFile = new File([blob], 'PhoneFix-unofficial-receipt-' + String(s.d.ticket || '').replace(/[^A-Za-z0-9-]/g, '') + '.png', { type: 'image/png' });
+      if (receiptUrl) URL.revokeObjectURL(receiptUrl);
+      receiptUrl = URL.createObjectURL(blob);
+      $('receiptImg').src = receiptUrl;
+      $('receiptImg').alt = 'Unofficial receipt for ticket ' + s.d.ticket + '. ' + s.p.lines.map(function(l){ return l[0] + ' ' + l[1]; }).join(', ') + '. ' + s.p.label + ' ' + money(s.p.amount) + '.';
+      dlg.showModal();
+    }).catch(function(){ $('rUpdated').textContent = 'The receipt could not be made. Please take a screenshot instead.'; });
+  }
+  function saveReceipt(){
+    if (!receiptFile) return;
+    // Phones: the share sheet has "Save Image". Computers: a normal download.
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [receiptFile] })) {
+      navigator.share({ files: [receiptFile] }).catch(function(e){ if (e.name !== 'AbortError') download(); });
+    } else download();
+  }
+  function download(){
+    var a = document.createElement('a'); a.href = receiptUrl; a.download = receiptFile.name; document.body.appendChild(a); a.click(); a.remove();
+    $('receiptMsg').textContent = 'Saved to your downloads.';
+  }
+  $('receiptBtn').addEventListener('click', openReceipt);
+  $('receiptSave').addEventListener('click', saveReceipt);
+  $('receiptClose').addEventListener('click', function(){ $('receiptDialog').close(); });
+
   function render(d){
     var s = STAGES[d.stage] || STAGES.queued;
     $('rTicket').textContent = d.ticket || '';
@@ -113,15 +195,14 @@
     }
     $('rSub').textContent = sub;
     $('rReady').hidden = d.stage !== 'ready';
-    var m = $('rMoney'); m.textContent = ''; m.className = 'money';
-    function box(cls, label, value){ var el = document.createElement('div'); el.className = 'tr-box' + (cls ? ' ' + cls : ''); var l = document.createElement('small'); l.textContent = label; var v = document.createElement('b'); v.textContent = value; el.appendChild(l); el.appendChild(v); m.appendChild(el); }
-    if (!(Number(d.total) > 0)) {
-      m.className = 'money none'; m.textContent = 'Price will be confirmed at the counter.';
-    } else {
-      box('', 'Total', money(d.total));
-      if (Number(d.balance) > 0) box('tr-due', 'Balance due', money(d.balance));
-      else box('tr-paid', 'Balance', 'Paid in full');
+    var p = price(d), m = $('rMoney'); m.textContent = ''; m.className = 'money';
+    if (!p) { m.className = 'money none'; m.textContent = 'Price will be confirmed at the counter.'; }
+    else {
+      p.lines.forEach(function(l){ line(m, l[0], l[1], l[2]); });
+      line(m, p.label, money(p.amount), p.status === 'Paid' ? 'due paid' : 'due');
     }
+    $('receiptBtn').hidden = !p;
+    shown = p ? { d: d, p: p } : null;
     $('rUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     $('trackCard').hidden = true;
     $('trackResult').hidden = false;
@@ -131,8 +212,9 @@
   }
 
   function sample(ticket, picked){
-    var stage = picked || params.get('stage') || 'ready';
-    return { ok: true, ticket: ticket || 'FIX-20261227-0012', device: 'iPhone 13', stage: stage, readyByLabel: '1899-12-30T22:56:00.000Z', readyBy: new Date().setHours(16, 30, 0, 0), deliveredAt: stage === 'picked_up' ? String(Date.now() - 3600000) : '', total: 129.6, balance: stage === 'picked_up' ? 0 : 79.6 };
+    var stage = picked || params.get('stage') || 'ready', paid = stage === 'picked_up' ? 129.6 : stage === 'ready' ? 50 : 0;
+    return { ok: true, ticket: ticket || 'FIX-20261228-0012', device: 'iPhone 13', stage: stage, readyByLabel: '1899-12-30T22:56:00.000Z', readyBy: new Date().setHours(16, 30, 0, 0), deliveredAt: stage === 'picked_up' ? String(Date.now() - 3600000) : '',
+      total: 129.6, balance: 129.6 - paid, paid: paid, subtotal: 120, tax: 9.6, fixingPrice: 110, priorityFee: 10 };
   }
 
   function lookup(ticket, contact){
