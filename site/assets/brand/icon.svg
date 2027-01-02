@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="3" y1="0" x2="29" y2="32"><stop offset="0" stop-color="#5A1230"/><stop offset=".5" stop-color="#E4521B"/><stop offset="1" stop-color="#FFC46B"/></linearGradient></defs>
+<rect x="1" width="25" height="32" rx="6.5" fill="#17191C"/><rect x="2.9" y="1.9" width="21.2" height="28.2" rx="4.7" fill="url(#g)"/>
+<path fill="#fff" fill-rule="evenodd" transform="translate(13 13.4) scale(1.02) translate(-16 -16)" d="M10.2 5.85h6.6a6.9 6.9 0 0 1 0 13.8h-3.4v4.6a1.9 1.9 0 0 1-1.9 1.9h-1.3a1.9 1.9 0 0 1-1.9-1.9V7.75a1.9 1.9 0 0 1 1.9-1.9zM13.4 10.45v4.6h3.1a2.3 2.3 0 0 0 0-4.6z"/>
+<g transform="translate(22.5 22.4) rotate(38) scale(.6) translate(-16 -15.8)"><g fill="#17191C" stroke="#17191C" stroke-width="6.4" stroke-linejoin="round"><path d="M12.6 1.6A7 7 0 0 0 11 14h10A7 7 0 0 0 19.4 1.6V7.4h-6.8z"/><rect x="12.4" y="11" width="7.2" height="19" rx="3.6"/></g><g fill="#ECEEF0"><path d="M12.6 1.6A7 7 0 0 0 11 14h10A7 7 0 0 0 19.4 1.6V7.4h-6.8z"/><rect x="12.4" y="11" width="7.2" height="19" rx="3.6"/></g></g>
+</svg>

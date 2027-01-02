@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2027-01-02 — New icon and logo for the staff system (D040)
+
+Branch `feature/app-icon`. Tab icon, home screen icon, and logo on the login page, menu and opening screen. No database or print change.
+
+- Checked: screenshots at 1280px and 390px (login, menu, opening screen), no script errors, no sideways scroll, full test suites.
+
 ## 2026-12-19 — Fix "Estimated ready by 1899-12-30…"; tracking link opens a new tab (D034 update)
 
 Branch `fix/track-ready-time`. Needs `database/track-repair.sql` run again (adds `readyBy` to the lookup); until then the tracking page hides the broken time instead of showing it.
