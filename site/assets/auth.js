@@ -82,11 +82,10 @@
   if (preview) { window.PhoneFixLoaders?.showBoot(); window.PhoneFixWorkspace.boot({ preview: true }).then(()=>window.PhoneFixAccess.attachProfile()); return; }
   const login = document.createElement('div'); login.id = 'pfLogin';
   login.innerHTML = `<section class="pf-login-brand">
-    <div class="pf-brand" role="img" aria-label="Phone Fix store workspace"><img class="pf-brand-p" src="/assets/brand/icon.svg?v=20270102a" alt="" width="46" height="46"><div aria-hidden="true"><b>hone Fix</b><small>Store workspace</small></div></div>
+    <div class="pf-brand"><span class="pf-brand-mark">${PhoneFixWorkspace.icon('phone',22)}</span><div><b>phonefix<span style="color:#72936d">.</span></b><small>Store workspace</small></div></div>
     <div><span class="pf-badge">MADE FOR YOUR EVERYDAY</span><h1>Less busywork.<br>More good repairs.</h1><p>Your customers, repairs, inventory, and team. Together in one calm workspace.</p><div class="pf-login-art">${PhoneFixWorkspace.icon('check',25)}<div><b style="font-size:12px;color:#476c4e">Everything in its place.</b><div style="font-size:10px;color:#81947d;margin-top:4px">From the first hello to the final pickup.</div></div></div></div>
     <small>PHONE FIX ACCESSORIES · PHILADELPHIA</small>
   </section><section class="pf-login-panel"><form class="pf-login-form" id="pfAuthForm">
-    <div class="pf-brand pf-login-logo" role="img" aria-label="Phone Fix store workspace"><img class="pf-brand-p" src="/assets/brand/icon.svg?v=20270102a" alt="" width="46" height="46"><div aria-hidden="true"><b>hone Fix</b><small>Store workspace</small></div></div>
     <h2 id="pfAuthTitle">Welcome back</h2><p id="pfAuthSubtitle">Sign in to your store workspace.</p>
     <label for="pfEmail">Work email</label><input id="pfEmail" type="email" autocomplete="username" placeholder="you@example.com" required>
     <label for="pfPassword">Password</label><input id="pfPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Enter your password" required>

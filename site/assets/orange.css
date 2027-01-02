@@ -20,7 +20,3 @@
  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 }
 @media screen{.hm-grid2{grid-template-columns:minmax(0,1fr)}.hm-card{min-width:0}.hm-bars{min-width:0}.hm-cal-views button.on{background:#c65312;border-color:#c65312;color:#fff}.hm-donut:after{display:grid;place-items:center}.hm-grid2 .hm-bar span{font-size:9px}@media(min-width:1000px){.hm-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.hm-grid2 .hm-bar span{font-size:7px;letter-spacing:-.05em}.hm-bars{gap:3px}.hm-card{padding:19px}.hm-cal-grid{min-width:0}.hm-cal-cell{min-width:0}.hm-donut-wrap{gap:15px}}}
-/* Phone Fix logo: the icon is the P (D040) */
-.pf-brand:has(.pf-brand-p){gap:4px}.pf-brand-p{display:block;width:46px;height:46px;flex:none}.pf-brand-p+div b{font-size:28px;line-height:1;letter-spacing:-.045em;white-space:nowrap}.pf-brand-p+div small{margin-top:4px}
-#pfLogin .pf-login-logo{display:none;padding:0 0 26px}#pfLogin .pf-login-logo b{color:var(--ink)}
-@media(max-width:900px){#pfLogin .pf-login-logo{display:flex}}

@@ -6,7 +6,6 @@
 .pfb-mark{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#ff9b47,#e85a15);animation:pfbFloat 3s ease-in-out infinite,pfbHalo 3s ease-out infinite}
 .pfb-word{font-family:'Space Grotesk',Inter,sans-serif;font-size:36px;letter-spacing:-.05em;line-height:1;background:linear-gradient(100deg,#fff2e2 0 40%,#ffb06c 50%,#fff2e2 60% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pfbShine 3s linear infinite}
 .pfb-word span{-webkit-text-fill-color:#ff9b47;color:#ff9b47}
-.pfb-logo{display:flex;align-items:center;gap:4px}.pfb-logo img{display:block;animation:pfbFloat 3s ease-in-out infinite}
 .pfb-brand small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#e1bc9d}
 .pfb-cap,.pfb-caps{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#f4cba9;text-align:center}
 @keyframes pfbFloat{50%{transform:translateY(-4px)}}

@@ -2,9 +2,10 @@
 // Pure HTML + CSS animations: nothing is downloaded and nothing waits on them.
 (function(){
  'use strict';
+ const PHONE='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg>';
  const CRACKS=cls=>`<svg class="${cls}" viewBox="0 0 60 110" preserveAspectRatio="none" aria-hidden="true"><path d="M34 40 L20 18 M34 40 L48 12 M34 40 L56 50 M34 40 L10 58 M34 40 L40 76 L30 100 M20 18 L8 10 M48 50 L56 70"/></svg>`;
  const WRENCH='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#ffd0a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
- const BRAND=`<div class="pfb-brand"><div class="pfb-logo" role="img" aria-label="Phone Fix"><img src="/assets/brand/icon.svg?v=20270102a" alt="" width="64" height="64"><b class="pfb-word" aria-hidden="true">hone Fix</b></div><small>Store workspace</small></div>`;
+ const BRAND=`<div class="pfb-brand"><div class="pfb-mark">${PHONE}</div><b class="pfb-word">phonefix<span>.</span></b><small>Store workspace</small></div>`;
 
  const BOOT=[
   // 1. A broken phone comes in and gets fixed
