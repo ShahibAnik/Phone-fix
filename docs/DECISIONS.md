@@ -296,3 +296,16 @@ Owner request (2026-12-28), so customers are not confused about the price.
 - The receipt has the ticket number, device, price and store details. It never has the name, phone, email, passcode, notes or technician.
 - `database/track-repair.sql` now also returns paid, subtotal, tax, fixing price and priority fee. The page also works with the older version (total and balance only). Apply only after approval.
 - Owner request, same day: the phone model is large on the page and on the receipt, and the receipt carries the ticket number as a Code 128 barcode, the same type as the store labels, so staff can scan it.
+
+## D040 — Favicon for the staff system
+
+Owner picked design 44, "Big wrench" (2027-01-02): a phone with a big white P and a silver wrench.
+
+- Browser tab icon and phone home screen icon for the staff system only. Check-in and tracking pages are unchanged.
+- The logo inside the website stays as it was. Owner: "i only ask for favicon, keep the website logo as before."
+- Files: `site/assets/brand/`.
+- The owner asked to publish without a separate preview step for this change.
+
+### Rollback
+
+Promote the previous production deployment in Vercel.

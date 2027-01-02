@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what changed, where it stands, and how it was checked.
 
+## 2027-01-02 — Favicon for the staff system (D040)
+
+Branch `feature/app-icon`. Browser tab and home screen icon only. The logo in the website, database and printing are unchanged.
+
+- Checked: icons load on the staff page, no script errors, same test results as `main`.
+
 ## 2026-12-19 — Fix "Estimated ready by 1899-12-30…"; tracking link opens a new tab (D034 update)
 
 Branch `fix/track-ready-time`. Needs `database/track-repair.sql` run again (adds `readyBy` to the lookup); until then the tracking page hides the broken time instead of showing it.
